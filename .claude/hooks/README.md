@@ -208,7 +208,7 @@ grep -c $'\tsession\t' "${TMPDIR:-/tmp}/spec-composer-firings-${CLAUDE_CODE_SESS
 
 ### `biome-plugins/` の GritQL プラグイン
 
-- **`object-null-guard.grit`**: `null` でないオブジェクトかの判定（`typeof v === "object" && v !== null` とその否定）を `src/utils/ObjectEx.ts` の外で書き写した箇所を報告する（分類 `ownership`、PR #1256 で人のレビューが 4 か所を寄せた形）。配列まで外す判定は別の述語なので見ない。`biome.json` の `plugins` から読むので、`pnpm exec biome check` の配線（編集後・push 前・CI）にそのまま乗る。プラグインを変更したら `.github/scripts/biome-plugin-cases.sh` にケースを足す
+- **`object-null-guard.grit`**: `null` でないオブジェクトかの判定（`typeof v === "object" && v !== null` とその否定）を `src/utils/object-ex/index.ts` の外で書き写した箇所を報告する（分類 `ownership`、PR #1256 で人のレビューが 4 か所を寄せた形）。配列まで外す判定は別の述語なので見ない。`biome.json` の `plugins` から読むので、`pnpm exec biome check` の配線（編集後・push 前・CI）にそのまま乗る。プラグインを変更したら `.github/scripts/biome-plugin-cases.sh` にケースを足す
 - **`inline-non-empty-tuple.grit`**: 空でない読み取り専用の並び（`readonly [T, ...T[]]` / `readonly [T, T, ...T[]]`）を `src/types/` の外で書き写した箇所を報告する（分類 `duplication`、PR #1091 で人のレビューが `src/types/NonEmptyArray.ts` へ 9 か所を寄せた形）。先頭と残りの要素型が違う並び・`readonly` の無い並びは見ない。配線と判定表は `object-null-guard.grit` と同じ
 - **`react-node-return.grit`**: 描画の戻り値に書いた `ReactNode` を報告する（#1549）。規範との関係はプラグイン冒頭のコメント、見る範囲と取りこぼしは `.github/scripts/biome-plugin-cases.sh` の deny / pass / miss 行が持つ
 - **lint の時間**: `.github/scripts/biome-plugin-cases.sh` の末尾が、`biome.json` の各プラグインを 1 本だけ登録した `src` 全体の lint 時間を、何にも当たらない基準プラグインの 3 倍以内に収める（分類 `なし`、#1549 の PR で走査の組み方が lint を 1 秒台から 16 秒台へ延ばし、bot の性能の指摘で直した形）。比の理由と上限はスクリプトのコメントが持つ

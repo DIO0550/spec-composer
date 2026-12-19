@@ -37,7 +37,7 @@
 ## ファイル名
 
 - **ファイル名を関数名や React API 名にしない。** モジュールとして意味のある名前（フックは返すもの）を付ける
-- `src/domains/` `src/services/` `features/` のモジュールフォルダはケバブケース + `index.ts` とする
+- `src/domains/` `src/services/` `features/` `src/utils/` のモジュールフォルダはケバブケース + `index.ts` とする
 
 ## メソッド名を既存のドメインに揃える
 

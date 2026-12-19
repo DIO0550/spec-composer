@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { Option } from "../Option";
+import { Option } from "../index";
 
 test.each([
   [0],
@@ -70,11 +70,11 @@ test("equals は片方だけ値を持てば、比べ方にかかわらず false"
 });
 
 test("定義元が評価し直されても、それ以前に作った値を判定できる", async () => {
-  const before = await import("../Option");
+  const before = await import("../index");
   const old = before.Option.some(1);
 
   vi.resetModules();
-  const after = await import("../Option");
+  const after = await import("../index");
 
   expect(after.Option).not.toBe(before.Option);
   expect(after.Option.isSome(old)).toBe(true);

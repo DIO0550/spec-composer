@@ -11,7 +11,7 @@
 [arena の手順](../../.claude/skills/arena/SKILL.md)で内容を確認した2〜3件のパッチを、ルートから入力順に試す。例では `$runs` に親が用意したパッチと共通の検査用スクリプトを置く。
 
 ```bash
-python3 harness/evals/arena.py --allow src/utils/Result.ts \
+python3 harness/evals/arena.py --allow src/utils/result/index.ts \
   "$runs/A.patch" "$runs/B.patch" -- python3 "$runs/check.py"
 ```
 

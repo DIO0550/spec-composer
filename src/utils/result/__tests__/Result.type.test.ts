@@ -1,5 +1,5 @@
 import { expect, expectTypeOf, test } from "vitest";
-import { type Err, type Ok, Result } from "../Result";
+import { type Err, type Ok, Result } from "../index";
 
 /*
  * 絞り込みが効くことを固定する（`rules/coding.md`「型レベルの保証が仕様の一部であるとき
@@ -48,7 +48,7 @@ test("定義元の外では値リテラルで結果を作れない", () => {
 });
 
 test("成否の判別子のキーは定義元から持ち出せない", async () => {
-  const module = await import("../Result");
+  const module = await import("../index");
 
   // @ts-expect-error 判別子のキーは export しない（TS2339）
   expect(module.OkTag).toBeUndefined();

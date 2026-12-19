@@ -43,9 +43,8 @@ import 325 箇所が書き換わったのに説明の中の 14 箇所が残り�
 意図した取りこぼしが 7 つある。
 
 - **PascalCase のセグメントを含む綴りは見ない。ただし末尾が拡張子を持つときは見る。**
-  フォルダ名はケバブケースなので `components/ContextMenu` のような綴りは名前（story の
-  `title`・コンポーネント名）を指しているが、`src/utils/` は PascalCase 1 ファイルなので
-  （`rules/naming.md`「ファイル名」）、`src/utils/Result.ts` は綴りとして見る
+  `components/ContextMenu` のような綴りは story の `title` やコンポーネント名として扱う。
+  `src/types/Brand.ts` のように末尾がファイル名ならパスとして調べる
 - **`-` で終わる綴りは見ない。** `harness/records/pr-<番号>.md` のようなプレースホルダが
   `<` で切れた形で、パスの名指しではない
 - **相対の綴りは見ない**（第 1 セグメントがフォルダ名でないもの）
@@ -111,7 +110,7 @@ PLACEHOLDER_TAIL = "-"
 # フォルダ名として書かれうるセグメント。PascalCase を含むものは名前なので外れる。
 FOLDER_SEGMENT = re.compile(r"^[a-z0-9_.@-]+$")
 
-# 拡張子を持つファイル名。`src/utils/` の PascalCase 1 ファイルがこれに当たる。
+# 拡張子を持つファイル名では PascalCase も許可する。
 FILE_SEGMENT = re.compile(r"^[@A-Za-z0-9_-]+\.[A-Za-z0-9]+$")
 
 # 末尾セグメントの接頭辞一致を認める区切り。`01` が `01-file-format.md` を、`test-setup` が

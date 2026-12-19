@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { Option } from "../Option";
+import { Option } from "../index";
 
 test("some で生成した値は存在する値として保持される", () => {
   const option = Option.some(42);

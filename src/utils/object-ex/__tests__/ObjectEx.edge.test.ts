@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { ObjectEx } from "@/utils/ObjectEx";
+import { ObjectEx } from "../index";
 
 test("null はオブジェクトと判定しない", () => {
   expect(ObjectEx.isObject(null)).toBe(false);
