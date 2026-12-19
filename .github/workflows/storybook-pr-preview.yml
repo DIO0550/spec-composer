@@ -1,0 +1,147 @@
+# PR ごとの Storybook プレビューを gh-pages/pr-preview/pr-{番号}/ へ配置
+# (gh-pages ブランチが無ければ空の orphan として自動作成する)
+# 閉じた PR と記録 PR には置かず、置いたものを消す(判定は .github/scripts/select-pr-pages-treatment.sh)
+name: Storybook PR Preview
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+# PR ごとに独立したグループにする(共有グループだと待機中の run が
+# 別 PR の run に置き換えられ、closed 時の削除が消失することがある)。
+# gh-pages への push 競合は更新ステップ内のリトライで吸収する
+concurrency:
+  group: storybook-pr-preview-${{ github.event.number }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    # フォークや Dependabot の PR では GITHUB_TOKEN が read-only になり
+    # gh-pages へ push できないためスキップする
+    if: >-
+      vars.ENABLE_STORYBOOK_PAGES == 'true' && (
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]'
+      )
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      # 置くか消すかの判定と理由は .github/scripts/select-pr-pages-treatment.sh の冒頭
+      - name: Decide Storybook gh-pages treatment
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_ACTION: ${{ github.event.action }}
+          PR_NUMBER: ${{ github.event.number }}
+        run: |
+          treatment="$(bash .github/scripts/select-pr-pages-treatment.sh)"
+          echo "treatment=$treatment" >> "$GITHUB_OUTPUT"
+
+      - name: Setup pnpm
+        if: steps.pages.outputs.treatment == 'publish'
+        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
+
+      - name: Setup Node.js
+        if: steps.pages.outputs.treatment == 'publish'
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Build Storybook
+        if: steps.pages.outputs.treatment == 'publish'
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build-storybook
+
+      - name: Update gh-pages
+        env:
+          PR: ${{ github.event.number }}
+          REMOVE: ${{ steps.pages.outputs.treatment == 'remove' }}
+          OUTPUT_DIR: storybook-static
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          if [ "$REMOVE" = "true" ]; then ACTION=removed; else ACTION=updated; fi
+
+          success=false
+          for attempt in 1 2 3 4 5; do
+            git worktree remove --force /tmp/gh-pages 2>/dev/null || true
+            git branch -D gh-pages 2>/dev/null || true
+
+            # gh-pages ブランチが無ければ空の orphan として作成
+            if git fetch origin +gh-pages:refs/remotes/origin/gh-pages 2>/dev/null; then
+              git worktree add --detach /tmp/gh-pages origin/gh-pages
+            else
+              git worktree add --detach /tmp/gh-pages
+              git -C /tmp/gh-pages checkout --orphan gh-pages
+              git -C /tmp/gh-pages rm -rf --quiet . || true
+            fi
+
+            cd /tmp/gh-pages
+
+            rm -rf "pr-preview/pr-$PR"
+            if [ "$REMOVE" != "true" ]; then
+              mkdir -p "pr-preview/pr-$PR"
+              cp -r "$GITHUB_WORKSPACE/$OUTPUT_DIR/." "pr-preview/pr-$PR/"
+            fi
+            touch .nojekyll
+
+            git add -A
+            if ! git commit -m "PR preview #$PR ($ACTION)"; then
+              echo "no changes"
+              success=true
+              break
+            fi
+
+            # 他ワークフローの push と競合したら fetch からやり直す
+            if git push origin HEAD:gh-pages; then
+              success=true
+              break
+            fi
+            echo "push failed (attempt $attempt), retrying..."
+            cd "$GITHUB_WORKSPACE"
+            sleep $((attempt * 2))
+          done
+          [ "$success" = "true" ]
+
+          # gh-pages への push だけで Pages のビルドは走るので、ここでは何もしない。
+          # かつては「GITHUB_TOKEN の push ではビルドされない」という前提で
+          # `POST /pages/builds` を足していたが、実際には push でも走っており、
+          # 1 コミットにつきデプロイが 2 本作られていた(全履歴で 673 本 / 338 コミット)。
+          # Pages は同時に 1 つしかデプロイできないため、余分な 1 本が
+          # `deployment_queued` のまま 10 分でタイムアウトし、公開が止まる(#109)。
+
+      - name: Comment preview URL
+        if: steps.pages.outputs.treatment == 'publish'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.number }}
+        run: |
+          REPO_NAME="${GITHUB_REPOSITORY#*/}"
+          OWNER="${GITHUB_REPOSITORY%%/*}"
+          URL="https://${OWNER}.github.io/${REPO_NAME}/pr-preview/pr-${PR_NUMBER}/"
+
+          # 解説ページは pr-explain.yml が枠と地図を置き、解説(explain.json)はセッションが書く(.claude/skills/pr-explain/)。
+          # 告知の固定コメントをもう 1 本増やさないよう、ここに相乗りする。
+          EXPLAIN_URL="https://${OWNER}.github.io/${REPO_NAME}/pr-explain/pr-${PR_NUMBER}/"
+
+          BODY_FILE=preview-comment.md
+          {
+            echo "📖 Storybook preview: ${URL}"
+            echo "📘 PR 解説: ${EXPLAIN_URL}"
+          } > "$BODY_FILE"
+
+          bash .github/scripts/upsert-sticky-comment.sh \
+            --marker '<!-- storybook-preview -->' \
+            --body-file "$BODY_FILE" --if-missing post

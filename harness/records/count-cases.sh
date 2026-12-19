@@ -884,4 +884,6 @@ append_line 10 '- 出どころ: `レビュー（人）`'
 report "内部" "$(comment_counted_with_control)" \
   '同じ指摘に出どころが 2 行あり先頭が内部なら内部に数える'
 
+build_tree 0 0
+report "振り返り記録 0 件" "$(bash "$work/harness/records/count.sh")" "記録追加前に空の集計を返す"
 exit "$cases_failed"

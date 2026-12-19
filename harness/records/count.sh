@@ -344,8 +344,19 @@ if [ "${1:-}" = "--ratchet" ]; then
   exit $?
 fi
 
+if [ "${1:-}" = "--list" ] && [ -z "${2:-}" ]; then
+  echo "usage: count.sh --list <分類>" >&2
+  exit 2
+fi
+
+# 最初の振り返りが追加されるまでは集計対象がない。
+if ! compgen -G 'pr-*.md' >/dev/null; then
+  [ "${1:-}" != "--shrink" ] || check_budgets
+  echo '振り返り記録 0 件'
+  exit 0
+fi
+
 if [ "${1:-}" = "--list" ]; then
-  [ -n "${2:-}" ] || { echo "usage: count.sh --list <分類>" >&2; exit 2; }
   list_findings "$2"
   exit 0
 fi

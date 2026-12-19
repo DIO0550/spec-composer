@@ -15,7 +15,7 @@ pnpm check
 
 ## 変更を進める
 
-1. [Issue テンプレート](../.github/ISSUE_TEMPLATE)から作業の種類を選ぶ。実装タスクには `flow:feature`、`flow:bugfix`、`flow:refactor`、`flow:perf`、`flow:investigation` のいずれかを付ける。分割用の親には `epic` を使う。
+1. [Issue テンプレート](../.github/ISSUE_TEMPLATE)から作業の種類を選ぶ。実装タスクには `flow:feature`、`flow:bugfix`、`flow:refactor`、`flow:perf`、`flow:investigation` のいずれかを付ける。未登録のラベルは初回の Issue labels ワークフローで追加する。分割用の親には `epic` を使う。
 2. [実装フロー](../.claude/skills/implementation-flow/SKILL.md)に沿って既存ブランチ・PR と仕様の該当箇所を探す。計画と却下した案の理由を Issue に残す。仕様の正本は [SPEC.md](../SPEC.md) とそこから参照する文書。
 3. [規約](../AGENTS.md)を確認し、変更対象に応じたレビューと検証を行う。1 Issue を 1 PR で閉じ、本文に `Closes #番号` を書く。マージ後は [振り返り](../harness/records/README.md) を追加する。
 4. [CI](../.github/workflows/frontend.yml) は main への push と PR で動作する。PR では閉じる Issue と重複も調べる。Actions のジョブを必須にするには GitHub のルールセットに登録する。

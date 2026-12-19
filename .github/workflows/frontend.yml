@@ -1,0 +1,368 @@
+name: frontend
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: frontend-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    # main の保護を設定する場合はこのジョブと rules-check を指定する。
+    name: lint / typecheck / test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 1
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: 仕様のリンクと YAML 例
+        run: pnpm check:spec
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Biome check
+        run: pnpm exec biome check
+
+      - name: Lint
+        run: pnpm run lint
+
+      - name: 仮引数の上限の判定表
+        run: node .github/scripts/check-max-params-cases.mjs
+
+      - name: if 文の判定表
+        run: node .github/scripts/check-if-statement-cases.mjs
+
+      # 実物の oxlint を node_modules から呼ぶので、依存を入れない rules-check ではなくここに置く
+      # (.claude/hooks/README.md「判定表をどの層へ置くか」)。
+      - name: oxlint の設定の判定表
+        run: bash .github/scripts/oxlint-config-cases.sh
+
+      # 実物の Biome を node_modules から呼ぶので、oxlint の設定の判定表と同じくここに置く。
+      - name: Biome のプラグインの判定表
+        run: bash .github/scripts/biome-plugin-cases.sh
+
+      - name: UI 案と Storybook の画像比較の判定表
+        run: node .github/scripts/visual-parity-cases.mjs
+
+      - name: UI 案と Storybook の比較 CLI の実ブラウザ検査
+        run: node --test .github/scripts/visual-parity-browser-cases.mjs .github/scripts/verify-storybook-browser-cases.mjs
+
+      - name: Cucumber でブラウザ E2E を実行
+        if: hashFiles('e2e/features/**/*.feature') != ''
+        run: |
+          pnpm exec playwright install --with-deps --only-shell chromium
+          pnpm test:e2e
+
+      # json レポーターでテスト実行時間(ファイル別 / テスト別)も計測する
+      - name: Test with coverage
+        run: >-
+          pnpm test:coverage
+          --reporter=default
+          --reporter=json
+          --outputFile=vitest-report.json
+
+      - name: Upload coverage artifact
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: frontend-coverage
+          path: |
+            coverage/
+            vitest-report.json
+          if-no-files-found: ignore
+          retention-days: 1
+
+  lint-suppress:
+    # ジョブ名は最初の検査(lint 抑制コメント)のまま。必須チェックではないので改名してよい(必須チェックの一覧は check ジョブのコメント)。
+    name: lint 抑制コメントの追加チェック
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      # 追加行を base と突き合わせるため、履歴ごと取得する
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+
+      # .claude/hooks/block-lint-suppress.sh と同じ判定を、フックが発火しない
+      # 実行環境でも通す（.claude/hooks/README.md「強制力の序列」）
+      - name: Check added lint suppressions
+        run: bash .github/scripts/check-added-lint-suppressions.sh "${{ github.event.pull_request.base.sha || github.event.before || github.sha }}"
+
+      # 追加された行だけを見るテストヘルパーの重複検査。src 全体を見る rules-check の
+      # 「テストヘルパーの重複」より前から置いているもので、いまはその一部を二重に落とす。
+      # 位置づけは .claude/hooks/README.md「例外(エスケープハッチ)」
+      - name: Check added test helper duplication
+        run: bash .github/scripts/check-added-test-helper-duplication.sh "${{ github.event.pull_request.base.sha || github.event.before || github.sha }}"
+
+      # 上の 2 つの判定（追加行の違反の有無 × 検査を走らせられるか）の判定表。
+      # ゲートに載せる理由は rules-check ジョブの「集計の判定表」ステップと同じ。
+      - name: 追加された分の検査の判定表
+        run: bash .github/scripts/check-added-cases.sh
+
+      # 固定コミットを読むので、全履歴を取得するこのジョブで実行する。
+      # 一時 clone はチェックアウトの外に置く。
+      - name: ハーネス評価の回帰テスト
+        env:
+          TMPDIR: ${{ runner.temp }}
+        run: python3 -m unittest discover -s harness/evals -v
+
+  rules-check:
+    # ジョブ名は検査が増えても据え置く(理由は check ジョブのコメント)。
+    name: doc コメント / テスト規約 / import 規約のチェック
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      # 追加されたコンポーネントのストーリーの検査が base との共通の祖先を求めるため、履歴ごと取得する
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+
+      # 解説ページの核の判定表が node で固定スクリプトを評価する。ランナーの image の node には
+      # 頼らない(image は変わりうる)。版は check ジョブと揃える。
+      - name: Setup Node.js
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: 24
+
+      # push 前の検査（harness/githooks/pre-push）と同じスクリプトを呼ぶ。
+      # この 2 つは git hooks と Claude Code のフックにしか無く、どちらも
+      # 発火しない実行環境がある（クローン直後は core.hooksPath が未設定で、
+      # リモート実行環境では .claude/settings.json の配線が読まれないことがある）。
+      # 無条件に効く層へ上げる（.claude/hooks/README.md「強制力の序列」）。
+      - name: doc コメント
+        run: python3 .claude/hooks/lib/missing-doc-comments.py --all src
+
+      - name: テスト規約
+        run: bash .claude/hooks/lib/test-rules-scan.sh src
+
+      # 公開 API を迂回する import と循環参照（#257 のゴール 1・2・6）。
+      # 層と方向の対は oxlint（check ジョブ）が見るので、ここで見るのは
+      # import グラフを組まないと判定できないものだけ。
+      - name: import 規約
+        run: python3 .claude/hooks/lib/import-rule-violations.py src
+
+      # story の title とフォルダ階層の食い違い（#669 / #701）。Storybook のツリーは
+      # title の綴りだけで組まれ、フォルダからは導出されないので、フォルダを動かしても
+      # 黙って古い位置に残る。
+      - name: story の title
+        run: python3 .claude/hooks/lib/story-title-violations.py src
+
+      # コメント・doc が名指ししているパスと実体の食い違い（#690 / #699）。フォルダを
+      # 動かしても書き換わるのは import だけで、説明の中の綴りは古い位置を指したまま残る。
+      - name: 名指ししたパス
+        run: python3 .claude/hooks/lib/named-path-violations.py
+
+      # 本体が一字一句同じテストヘルパー。触っていないファイルも含めて src 全体を見る
+      # （理由は .claude/hooks/README.md「例外(エスケープハッチ)」）。
+      - name: テストヘルパーの重複
+        run: python3 .claude/hooks/lib/duplicate-test-helpers.py --all src
+
+      # PR で components に足したコンポーネント（index.tsx のモジュール）のストーリーの有無（#1583）。足したかは
+      # base との差分で決めるので、PR の base を渡す。
+      - name: 追加されたコンポーネントのストーリー
+        run: python3 .claude/hooks/lib/added-component-story-violations.py "${{ github.event.pull_request.base.sha || github.event.before || github.sha }}"
+
+      # 常時ロードと harness-growth スキルの行数の予算（AGENTS.md「常時ロードは増やさない」）。
+      # 実測と予算がずれていれば落ちる（超過なら削る、下回ったら予算を下げる）。
+      - name: 行数のラチェット
+        run: bash harness/records/count.sh --ratchet
+
+      # ここから下は判定表。どの判定表をどの層へ置くかと、その理由は
+      # .claude/hooks/README.md「カバー範囲と残る穴」。
+      - name: 集計の判定表
+        run: bash harness/records/count-cases.sh
+
+      - name: import 規約の判定表
+        run: bash .claude/hooks/lib/import-rule-cases.sh
+
+      - name: story の title の判定表
+        run: bash .claude/hooks/lib/story-title-cases.sh
+
+      - name: 名指ししたパスの判定表
+        run: bash .claude/hooks/lib/named-path-cases.sh
+
+      - name: doc コメントの判定表
+        run: bash .claude/hooks/lib/missing-doc-comments-cases.sh
+
+      - name: テストヘルパーの重複の判定表
+        run: bash .claude/hooks/lib/duplicate-test-helpers-cases.sh
+
+      - name: 追加されたコンポーネントのストーリーの判定表
+        run: bash .claude/hooks/lib/added-component-story-cases.sh
+
+      - name: Issue の作業の種類の判定表
+        run: bash .claude/hooks/lib/issue-flow-kind-cases.sh
+
+      # 実物の gh と openssl を使う(ランナーの image にある)。pre-push に置かない理由は
+      # .claude/hooks/README.md「カバー範囲と残る穴」。
+      - name: Issue の作業の種類を実物の gh で確かめる判定表
+        run: bash .claude/hooks/lib/issue-flow-kind-real-gh-cases.sh
+
+      # pre-push は jq の無い環境で飛ばすが、ランナーの image には jq がある
+      # (ci-trace.yml も素の jq を呼ぶ)ので、ここは無条件に走らせる。
+      - name: カナリアの判定表
+        run: bash .claude/hooks/lib/canary-cases.sh
+
+      - name: push 前の検査フックの判定表
+        run: bash .claude/hooks/lib/pre-push-detector-cases.sh
+
+      - name: 編集時の検査フックの判定表
+        run: bash .claude/hooks/lib/edit-detector-cases.sh
+
+      - name: Issue の assign の拒否の判定表
+        run: bash .claude/hooks/lib/issue-assign-cases.sh
+
+      - name: Issue コメントの書式の判定表
+        run: bash .claude/hooks/lib/issue-comment-format-cases.sh
+
+      - name: 作業ツリーを書き換えるサブエージェントの実行中フラグの判定表
+        run: bash .claude/hooks/lib/verification-agent-cases.sh
+
+      - name: 親セッションの編集の判定表
+        run: bash .claude/hooks/lib/parent-session-edit-cases.sh
+
+      - name: git add -A の拒否の判定表
+        run: bash .claude/hooks/lib/git-add-all-cases.sh
+
+      # `#` の前に空白がある名前は、引用符で囲まないと YAML が ` #` から後ろをコメントとして捨てる。
+      - name: "コミット本文の行頭 # の拒否の判定表"
+        run: bash .claude/hooks/lib/commit-md-heading-cases.sh
+
+      - name: 保護ブランチの編集の拒否の判定表
+        run: bash .claude/hooks/lib/protected-branch-edit-cases.sh
+
+      - name: 判定の読み取りと報告と種別の照合の判定表
+        run: bash .claude/hooks/lib/cases-report-cases.sh
+
+      - name: pre-push の結果行の判定表
+        run: bash harness/githooks/lib/check-tally-cases.sh
+
+      # pr-closing-issue.yml が呼ぶ検査の判定表。**検査対象と別のワークフローに置く。**
+      # あちらは本文の編集(`edited`)でも再実行するが、判定表は実際の PR を問い合わせない(JSON を
+      # 渡すか gh を差し替える)ので本文を読まず、本文の手直しのたびに走らせても結果が変わらない
+      # (`on: pull_request` を既定のまま使うこのワークフローは `edited` を含まない)。
+      - name: PR が閉じる Issue の検査の判定表
+        run: bash .github/scripts/check-pr-closing-issue-cases.sh
+
+      # pr-closing-issue.yml が呼ぶもう 1 本の検査の判定表。検査対象と別のワークフローに置く理由は
+      # 上と同じ(こちらも gh を差し替える)。pre-push に無い理由は `.claude/hooks/README.md`
+      # 「カバー範囲と残る穴」の `check-duplicate-issue-pr-cases.sh` の箇条。
+      - name: 同じ Issue を閉じる他の PR の検査の判定表
+        run: bash .github/scripts/check-duplicate-issue-pr-cases.sh
+
+      # PR が変えた判定をここで確かめる理由は `record-auto-merge.yml` の冒頭。
+      - name: 記録 PR の auto-merge の付け外しの判定表
+        run: bash .github/scripts/sync-record-auto-merge-cases.sh
+
+      - name: Storybook プレビューと VRT レポートの置き方の判定表
+        run: bash .github/scripts/select-pr-pages-treatment-cases.sh
+
+      - name: sticky コメントの投稿・差し替えの判定表
+        run: bash .github/scripts/upsert-sticky-comment-cases.sh
+
+      - name: VRT の比較元の取得の判定表
+        run: bash .github/scripts/fetch-visual-baseline-cases.sh
+
+      - name: VRT の承認の判定表
+        run: bash .github/scripts/check-visual-approval-cases.sh
+
+      - name: レビューエージェントの選定の判定表
+        run: bash .github/scripts/select-reviewers-cases.sh
+
+      # PR の解説ページ(pr-explain.yml・pr-explain-list.yml とセッションの pr-explain スキル)が使う 5 本の判定表。
+      - name: 変更の地図の判定表
+        run: bash .github/scripts/build-pr-change-map-cases.sh
+
+      - name: 解説ページの置き場の判定表
+        run: bash .github/scripts/pr-explain-pages-cases.sh
+
+      - name: 解説の検査の判定表
+        run: bash .github/scripts/build-pr-explain-cases.sh
+
+      - name: 解説ページの枠の検査の判定表
+        run: bash .github/scripts/check-pr-explain-template-cases.sh
+
+      - name: 解説ページの核の判定表
+        run: bash .github/scripts/pr-explain-core-cases.sh
+
+      - name: Storybook の動作検証の判定表
+        run: node .github/scripts/verify-storybook-cases.mjs
+
+  report-comment:
+    name: post ci report comment
+    needs: check
+    if: always() && github.event_name == 'pull_request' && needs.check.result != 'cancelled'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      # レポート生成スクリプト(.github/scripts/)を使うため checkout する
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 1
+
+      - name: Download coverage artifact
+        continue-on-error: true
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: frontend-coverage
+          path: ci-artifact
+
+      # カバレッジ合計 + ファイル別の不足箇所(未カバー行) + テスト実行時間を
+      # 1つの Markdown にまとめる。入力欠損時もフォールバック表示で続行する
+      - name: Build report markdown
+        run: node .github/scripts/build-frontend-report.mjs ci-artifact > coverage.md
+
+      # レポートの投稿はチェックではないので、3 回とも失敗(exit 1)しただけでは赤にしない。
+      # exit 1 が何を含むかは `upsert-sticky-comment.sh` の「終了コード」
+      - name: Post report comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          if [ ! -f coverage.md ]; then
+            echo "coverage.md not found; skipping"
+            exit 0
+          fi
+          bash .github/scripts/upsert-sticky-comment.sh \
+            --marker '<!-- sticky-comment: frontend-coverage -->' \
+            --body-file coverage.md --if-missing post || {
+            status=$?
+            [ "$status" = 1 ] || exit "$status"
+            echo '::warning::カバレッジのレポートを PR に貼れなかった(3 回とも失敗)'
+          }
