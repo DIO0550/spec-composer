@@ -214,7 +214,7 @@ checkout_site() {
     0) ;;
     2)
       [ "$mode" = put-list ] && return 4
-      git init --quiet "$work/site" &&
+      git init --quiet --object-format="$(git -C "$scripts_dir" rev-parse --show-object-format)" "$work/site" &&
         git -C "$work/site" checkout --quiet --orphan "$branch" &&
         git -C "$work/site" remote add origin "$remote" &&
         touch "$work/site/.nojekyll" &&
