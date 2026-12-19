@@ -155,3 +155,30 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+# tsc -b (tsconfig.node.json) build output for vite.config.ts
+/vite.config.js
+/vite.config.d.ts
+
+# Build output
+dist/
+dist-ssr/
+
+# Storybook
+storybook-static/
+visual-actual/
+visual-baseline/
+visual-report/
+
+# Tauri (Rust) build artifacts
+src-tauri/target/
+src-tauri/gen/
+
+# vitest json レポーター出力(CI 計測用)
+vitest-report.json
+
+# 検査スクリプト(.claude/hooks/lib/)が共有モジュールを import したときの中間ファイル
+__pycache__/
+
+# Claude Code のプラグインがセッションごとに書き出す会話ログ(プロンプトの全文を含む)
+# sessions/ に絞らないのは、プラグインの旧版(v1.x)が書く approved-commands/・session-logs/ も同じディレクトリに置かれ、移行後も消されずに残るため
+.claude/plugin-workspace/

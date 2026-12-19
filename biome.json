@@ -1,0 +1,40 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.4.10/schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "includes": [
+      "src/**/*.{ts,tsx}",
+      "e2e/**/*.ts",
+      "vite.config.ts",
+      "package.json",
+      "tsconfig*.json",
+      "biome.json",
+      ".devcontainer/**/*.json"
+    ]
+  },
+  "plugins": [
+    "./biome-plugins/object-null-guard.grit",
+    "./biome-plugins/inline-non-empty-tuple.grit",
+    "./biome-plugins/react-node-return.grit"
+  ],
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2
+  },
+  "linter": {
+    "rules": {
+      "recommended": true
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["**/*.json", "**/*.jsonc", "tsconfig*.json", "biome.json"],
+      "formatter": { "indentWidth": 2 }
+    }
+  ]
+}

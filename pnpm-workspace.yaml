@@ -1,0 +1,43 @@
+packages:
+  - '.'
+
+# 公開直後のバージョンを入れない（7 日 = 10080 分）。npm のサプライチェーン攻撃は
+# 乗っ取ったアカウントから新バージョンを publish する形が多く、発覚と unpublish は
+# 数時間〜数日で起きる。その窓を跨いでから取り込む。
+# 単位は分。ロックに載っているバージョンの install には効かず、解決するとき
+# （pnpm add / update）にだけ効くので、CI の --frozen-lockfile は素通りする。
+minimumReleaseAge: 10080
+
+# 前の版より信頼の根拠（Trusted Publishing・provenance）が弱い版は入れない。
+# 乗っ取ったアカウントから手元で publish された版を止める。
+trustPolicy: no-downgrade
+
+# 依存の依存が git リポジトリや tarball の URL を指すのを拒否する（pnpm 10 の既定は false）。
+blockExoticSubdeps: true
+
+# 依存のインストールスクリプト（postinstall など）は、allowBuilds で true にしたものだけ実行する。
+# true とも false とも決めていないスクリプトを持つ依存が入ったら、黙って無視せず install を失敗させる
+# （pnpm 10 の既定は false で、警告を出して無視する）。
+strictDepBuilds: true
+allowBuilds:
+  # package.json の pnpm.onlyBuiltDependencies から移した。4.5.0 はインストールスクリプトを持たず、
+  # バイナリは optionalDependencies の @odiff/* から入る
+  odiff-bin: true
+  # postinstall は、optionalDependencies で入るプラットフォーム別バイナリ（@esbuild/*）を確かめ、
+  # 無ければ npm から取りに行く処理。これまでも実行していなかったので、実行しないことを明示する
+  esbuild: false
+
+# package.json に ^ を付けず、入った版をそのまま書く
+saveExact: true
+
+# 依存の engines と合わない Node.js では install しない
+engineStrict: true
+
+supportedArchitectures:
+  os:
+    - linux
+    - darwin
+    - win32
+  cpu:
+    - x64
+    - arm64
