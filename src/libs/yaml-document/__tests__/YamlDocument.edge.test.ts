@@ -27,3 +27,8 @@ test("キーが重複したときは後の宣言行と原因を示す", () => {
     error: { line: 2, message: expect.stringMatching(/重複|unique/i) },
   });
 });
+
+test("解決できた参照に続いて未定義のエイリアスがあるときは後者の行を示す", () => {
+  const source = "name: &book 図書\ntitle: *book\ninitial: *missing";
+  expect(YamlDocument.parse(source)).toMatchObject({ error: { line: 3 } });
+});

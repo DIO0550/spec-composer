@@ -5,6 +5,7 @@ import {
   LineCounter,
   type ParsedNode,
   parseAllDocuments,
+  visit,
 } from "yaml";
 import { Option } from "@/utils/option";
 import { Result } from "@/utils/result";
@@ -40,14 +41,41 @@ function findKeyLine(
   if (!isMap<ParsedNode>(parent)) {
     return Option.none;
   }
+
   const name = path[path.length - 1];
-  const key = parent.items.find(
-    ({ key }) => isScalar(key) && key.value === name,
-  )?.key;
+  const matchesKeyName = ({ key }: { key: ParsedNode }) =>
+    isScalar(key) && key.value === name;
+  const key = parent.items.find(matchesKeyName)?.key;
   if (!key) {
     return Option.none;
   }
   return Option.some(lines.linePos(key.range[0]).line);
+}
+
+/**
+ * 先行するアンカーがない最初のエイリアスを探す。
+ *
+ * @param document 解析済みの構文木
+ * @returns 未定義エイリアスの開始位置。該当しなければ None
+ */
+function findUnresolvedAliasOffset(document: Document.Parsed): Option<number> {
+  const anchors = new Set<string>();
+  let offset: Option<number> = Option.none;
+  visit(document, {
+    Value(_, node) {
+      if (node.anchor) {
+        anchors.add(node.anchor);
+      }
+    },
+    Alias(_, node) {
+      if (anchors.has(node.source)) {
+        return;
+      }
+      offset = Option.fromNullable(node.range?.[0]);
+      return visit.BREAK;
+    },
+  });
+  return offset;
 }
 
 /** YAML ファイルの読み込み。 */
@@ -59,12 +87,15 @@ export const YamlDocument = {
    * @returns 1 文書として読み込めた結果、または読込エラー
    */
   parse(source: string): Result<YamlDocument, YamlDiagnostic> {
+    const lines = new LineCounter();
+    let parsed: Option<Document.Parsed> = Option.none;
+
     try {
-      const lines = new LineCounter();
       const [document, second] = parseAllDocuments(source, {
         lineCounter: lines,
         prettyErrors: false,
       });
+
       if (!document) {
         return Result.err({ line: 1, message: "YAML 文書がありません。" });
       }
@@ -74,6 +105,7 @@ export const YamlDocument = {
           message: "1 ファイルに複数の YAML 文書があります。",
         });
       }
+
       // 未解決のタグは警告として解析を通過するため、値に変換する前に拒否する。
       const problem =
         document.errors[0] ??
@@ -84,15 +116,21 @@ export const YamlDocument = {
           message: problem.message,
         });
       }
+
+      parsed = Option.some(document);
       return Result.ok({
         source,
         value: document.toJS(),
         keyLine: (path) => findKeyLine(document, lines, path),
       });
     } catch (error) {
-      // 値への変換例外など、位置情報を持たない失敗はファイルの先頭を示す。
+      // toJS の例外はエイリアスの位置を含まないので、参照エラーのときだけ構文木をたどる。
+      const offset =
+        error instanceof ReferenceError
+          ? Option.flatMap(parsed, findUnresolvedAliasOffset)
+          : Option.none;
       return Result.err({
-        line: 1,
+        line: Option.isSome(offset) ? lines.linePos(offset.value).line : 1,
         message: error instanceof Error ? error.message : String(error),
       });
     }
