@@ -16,9 +16,9 @@ or {
     }
   }
 } as $hit where {
-  not $filename <: r".*src/utils/ObjectEx\.ts",
+  not $filename <: r".*src/utils/object-ex/index\.ts",
   register_diagnostic(
     span=$hit,
-    message="`null` でないオブジェクトかの判定は `ObjectEx.isObject`（src/utils/ObjectEx.ts）を通してください（判例 utils-form）。"
+    message="`null` でないオブジェクトかの判定は `ObjectEx.isObject`（src/utils/object-ex/index.ts）を通してください（判例 utils-form）。"
   )
 }

@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { Result } from "../Result";
+import { Result } from "../index";
 
 test.each([
   [0],
@@ -58,11 +58,11 @@ test("値が undefined の成功と失敗は、比べると別物になる", () 
 });
 
 test("定義元が評価し直されても、それ以前に作った値を判定できる", async () => {
-  const before = await import("../Result");
+  const before = await import("../index");
   const old = before.Result.ok(1);
 
   vi.resetModules();
-  const after = await import("../Result");
+  const after = await import("../index");
 
   expect(after.Result).not.toBe(before.Result);
   expect(after.Result.isOk(old)).toBe(true);

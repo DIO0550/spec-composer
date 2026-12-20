@@ -1,4 +1,4 @@
-import { Result } from "../../../src/utils/Result.ts";
+import { Result } from "../../../src/utils/result/index.ts";
 
 /** 許可したフラグと値を、重複しないペアとして読む。 */
 export function parseOptionPairs(args, allowedFlags) {

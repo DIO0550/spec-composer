@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
-import { Result } from "../../src/utils/Result.ts";
+import { Result } from "../../src/utils/result/index.ts";
 import { parseOptionPairs } from "./lib/cli-options.mjs";
 import {
   captureFrame, evaluateInPage, requestJson, setCaptureViewport, waitForPageFonts, withChrome, withChromeTab, withStaticFiles,

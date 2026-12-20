@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { Result } from "../../src/utils/Result.ts";
+import { Result } from "../../src/utils/result/index.ts";
 import { resolveStory, runSteps } from "./verify-storybook.mjs";
 
 const CanvasStory = {

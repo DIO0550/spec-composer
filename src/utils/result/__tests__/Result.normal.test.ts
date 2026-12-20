@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { Result } from "../Result";
+import { Result } from "../index";
 
 test("ok で生成した結果は成功として値を保持する", () => {
   const success = Result.ok(42);

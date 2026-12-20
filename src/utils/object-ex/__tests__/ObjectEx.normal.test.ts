@@ -1,5 +1,5 @@
 import { expect, expectTypeOf, test } from "vitest";
-import { ObjectEx } from "@/utils/ObjectEx";
+import { ObjectEx } from "../index";
 
 test("オブジェクトはオブジェクトと判定する", () => {
   expect(ObjectEx.isObject({ message: "failed" })).toBe(true);

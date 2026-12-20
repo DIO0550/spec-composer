@@ -60,8 +60,8 @@ deny|`typeof v === "object" && v !== null` を書き写した(#1256 の再発形
 deny|否定の形(`!==` と `=== null` を論理和でつなぐ)を書き写した|src/libs/ipc/index.ts|export const f = (v: unknown) => {\n  if (typeof v !== "object" || v === null) {\n    return 0;\n  }\n  return 1;\n};\n
 deny|.tsx の中で書き写した|src/features/x/components/y/index.tsx|export const f = (v: unknown) => typeof v === "object" && v !== null;\n
 deny|配列を外す判定が別の値に掛かっている|src/libs/ipc/index.ts|export const f = (v: unknown, w: unknown) => typeof v === "object" && v !== null && !Array.isArray(w);\n
-pass|`ObjectEx.isObject` の定義そのもの|src/utils/ObjectEx.ts|export const isObject = (v: unknown) => typeof v === "object" && v !== null;\n
-pass|`ObjectEx.isObject` を通している|src/libs/ipc/index.ts|import { ObjectEx } from "@/utils/ObjectEx";\nexport const f = (v: unknown) => ObjectEx.isObject(v);\n
+pass|`ObjectEx.isObject` の定義そのもの|src/utils/object-ex/index.ts|export const isObject = (v: unknown) => typeof v === "object" && v !== null;\n
+pass|`ObjectEx.isObject` を通している|src/libs/ipc/index.ts|import { ObjectEx } from "@/utils/object-ex";\nexport const f = (v: unknown) => ObjectEx.isObject(v);\n
 pass|配列まで外す判定は別の述語なので見ない|src/libs/ipc/index.ts|export const f = (v: unknown) => typeof v === "object" && v !== null && !Array.isArray(v);\n
 pass|配列まで外す否定の判定は別の述語なので見ない|src/libs/ipc/index.ts|export const f = (v: unknown) => typeof v !== "object" || v === null || Array.isArray(v);\n
 pass|配列まで外す判定の間に別の条件が挟まる|src/libs/ipc/index.ts|export const f = (v: unknown) => typeof v === "object" && v !== null && "key" in v && !Array.isArray(v);\n

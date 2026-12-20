@@ -13,7 +13,7 @@
 
 ## エラーと不在の表現（Result / Option）
 
-**例外を投げない。** 失敗しうる処理は `Result<T, E>` を、値が不在になりうる処理は `Option<T>` を返す（`src/utils/Result.ts` / `src/utils/Option.ts`）。
+**例外を投げない。** 失敗しうる処理は `Result<T, E>` を、値が不在になりうる処理は `Option<T>` を返す（`src/utils/result/index.ts` / `src/utils/option/index.ts`）。
 
 - `throw` / `try-catch` と、不在表現としての `T | undefined` / `T | null` 戻り値は使わない
 - 在／不在・成否の判定は `Option.isSome` / `Result.isOk` を通す

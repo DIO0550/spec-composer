@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { compare } from "odiff-bin";
-import { Result } from "../../src/utils/Result.ts";
+import { Result } from "../../src/utils/result/index.ts";
 import { resolveDesignScreen, runVisualParity } from "./visual-parity.mjs";
 
 const DesignLabels = ["Default", "Contents", "Dependencies", "Definition", "Error", "Context menu"];

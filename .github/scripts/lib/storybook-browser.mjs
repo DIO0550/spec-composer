@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { Result } from "../../../src/utils/Result.ts";
+import { Result } from "../../../src/utils/result/index.ts";
 
 const ContentTypes = {
   ".html": "text/html",
