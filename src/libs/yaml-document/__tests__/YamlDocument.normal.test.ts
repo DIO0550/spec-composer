@@ -38,3 +38,9 @@ test("二冊の仕様書を記述順に読み込む", () => {
   );
   expect(document.value).toEqual({ books: [{ title: "Z" }, { title: "A" }] });
 });
+
+test("数値風のキーを文字列でたどれて数値と真偽値の型を保つ", () => {
+  const document = Result.unwrap(YamlDocument.parse("1: 25\n2: false"));
+  expect(document.keyLine(["2"])).toEqual(Option.some(2));
+  expect(document.value).toEqual({ "1": 25, "2": false });
+});

@@ -47,3 +47,14 @@ test("複数文書のときは二つ目の文書の開始行を示す", () => {
   const result = YamlDocument.parse("title: 貸出\n---\ntitle: 返却");
   expect(result).toMatchObject({ error: { line: 2 } });
 });
+
+test("数値風のキーは引用符の有無だけが違っても後の行で重複になる", () => {
+  const result = YamlDocument.parse('"1": A\n1: B');
+  expect(result).toMatchObject({
+    error: { line: 2, message: expect.stringMatching(/重複|unique/i) },
+  });
+});
+
+test("配列をマッピングのキーにすると読込エラーになる", () => {
+  expect(Result.isOk(YamlDocument.parse("? [a, b]\n: 貸出"))).toBe(false);
+});

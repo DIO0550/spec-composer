@@ -94,6 +94,8 @@ export const YamlDocument = {
       const [document, second] = parseAllDocuments(source, {
         lineCounter: lines,
         prettyErrors: false,
+        // toJS で同じプロパティ名になるキーは、解析時に重複として検出する。
+        stringKeys: true,
       });
 
       if (!document) {
