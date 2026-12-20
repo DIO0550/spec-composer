@@ -32,3 +32,18 @@ test("解決できた参照に続いて未定義のエイリアスがあると�
   const source = "name: &book 図書\ntitle: *book\ninitial: *missing";
   expect(YamlDocument.parse(source)).toMatchObject({ error: { line: 3 } });
 });
+
+test.each([
+  ["二冊目", 1, Option.some(3)],
+  ["範囲外の三冊目", 2, Option.none],
+])("%s の title の宣言行を配列の添字で区別する", (_, index, expected) => {
+  const document = Result.unwrap(
+    YamlDocument.parse("books:\n  - title: Z\n  - title: A"),
+  );
+  expect(document.keyLine(["books", index, "title"])).toEqual(expected);
+});
+
+test("複数文書のときは二つ目の文書の開始行を示す", () => {
+  const result = YamlDocument.parse("title: 貸出\n---\ntitle: 返却");
+  expect(result).toMatchObject({ error: { line: 2 } });
+});
