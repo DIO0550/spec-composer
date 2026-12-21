@@ -30,9 +30,8 @@ function resolvePath(
   path: string,
   directory: readonly string[],
 ): Result<readonly string[], string> {
-  const hasForbiddenPrefix = /^[\\/]/.test(path) || Scheme.test(path);
-  if (hasForbiddenPrefix) {
-    return Result.err("絶対パス、ドライブ付きのパス、URL は指定できません。");
+  if (/^[\\/]/.test(path)) {
+    return Result.err("絶対パスは指定できません。");
   }
 
   const segments = path.split(/[\\/]+/);
@@ -54,8 +53,7 @@ function resolvePath(
       parts.pop();
       continue;
     }
-    const isRootScheme = parts.length === 0 && Scheme.test(segment);
-    if (isRootScheme) {
+    if (Scheme.test(segment)) {
       return Result.err("URL やドライブ付きのパスは指定できません。");
     }
     parts.push(segment);

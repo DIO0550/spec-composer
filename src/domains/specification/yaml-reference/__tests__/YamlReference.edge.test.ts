@@ -44,3 +44,17 @@ test("連続する区切りを階層に数えずルートを越える参照を�
   });
   expect(Result.isOk(result)).toBe(false);
 });
+
+test.each([
+  ["src", "../https://host/x.yaml"],
+  ["src", "../C:/x.yaml"],
+  ["stateSrc", "./https://host/x.yaml"],
+  ["expirySrc", "shared\\C:\\x.yaml"],
+] as const)("深い階層の %s でも参照途中の URL やドライブを拒否する（%j）", (key, value) => {
+  const result = YamlReference.resolve({
+    from: "books/sections/library.yaml",
+    key,
+    value,
+  });
+  expect(Result.isOk(result)).toBe(false);
+});
