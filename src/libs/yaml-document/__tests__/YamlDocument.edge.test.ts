@@ -58,3 +58,12 @@ test("数値風のキーは引用符の有無だけが違っても後の行で�
 test("配列をマッピングのキーにすると読込エラーになる", () => {
   expect(Result.isOk(YamlDocument.parse("? [a, b]\n: 貸出"))).toBe(false);
 });
+
+test.each([
+  ["YAML 1.2 の <<", "<<: {count: 1}"],
+  ["YAML 1.1 で引用した <<", '%YAML 1.1\n---\n"<<": {count: 1}'],
+])("%s は子のキーをルートにマージしない", (_, source) => {
+  const document = Result.unwrap(YamlDocument.parse(source));
+  expect(document.keyLine(["count"])).toEqual(Option.none);
+  expect(document.isIntegerAt(["count"])).toBe(false);
+});

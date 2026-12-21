@@ -115,6 +115,7 @@ export const SchemaVersion = {
         return Result.err({ ...VersionLocation, kind: "unsupported", line });
       }
     }
+
     const kind = currentVersion === 1 ? "current" : "migration";
     return Result.ok({ kind, version: 1 });
   },

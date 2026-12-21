@@ -50,3 +50,21 @@ test.each([
     Result.err({ ...Location, kind: "unknown", line: Option.none }),
   );
 });
+
+test.each([
+  ["<<: {schemaVersion: 2}", "unsupported", 3],
+  ["defaults: &base\n  schemaVersion: null\n<<: *base", "invalid", 4],
+  ["<<:\n  - {schemaVersion: 1.0}\n  - {schemaVersion: 1}", "invalid", 4],
+  ["<<: {schemaVersion: 1.0}\nschemaVersion: 2", "unsupported", 4],
+  [
+    "sources: &list\n  - {}\n  - {<<: {schemaVersion: 2}}\n<<: *list",
+    "unsupported",
+    5,
+  ],
+] as const)("YAML 1.1 の %s では採用したキーの宣言行と版の診断を返す", (declarations, kind, line) => {
+  const source = `%YAML 1.1\n---\n${declarations}\n${Index}`;
+  const root = Result.unwrap(YamlDocument.parse(source));
+  expect(SchemaVersion.fromRoot(root)).toEqual(
+    Result.err({ ...Location, kind, line: Option.some(line) }),
+  );
+});

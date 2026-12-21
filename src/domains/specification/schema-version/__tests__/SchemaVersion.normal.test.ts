@@ -47,3 +47,12 @@ test.each(
     Result.ok({ kind: "migration", version: 1 }),
   );
 });
+
+test("目次の形がなくても YAML 1.1 のマージ元で明示した v1 は現行版になる", () => {
+  const source =
+    "%YAML 1.1\n---\nversion: &v 1\nbase: &base {schemaVersion: *v}\n<<: *base";
+  const root = Result.unwrap(YamlDocument.parse(source));
+  expect(SchemaVersion.fromRoot(root)).toEqual(
+    Result.ok({ kind: "current", version: 1 }),
+  );
+});

@@ -3,9 +3,13 @@ import {
   isAlias,
   isMap,
   isScalar,
+  isSeq,
   LineCounter,
+  type Node,
+  type Pair,
   type ParsedNode,
   parseAllDocuments,
+  type Schema,
   visit,
 } from "yaml";
 import { Option } from "@/utils/option";
@@ -17,7 +21,7 @@ type YamlDiagnostic = Readonly<{
   message: string;
 }>;
 
-/** YAML 1 文書の原文、解析値、キーの宣言行。 */
+/** YAML 1 文書の原文、解析値、キーの宣言行と指定位置の整数判定。 */
 export type YamlDocument = Readonly<{
   source: string;
   value: unknown;
@@ -26,6 +30,96 @@ export type YamlDocument = Readonly<{
   /** 指定した位置の値が YAML の整数かどうかを返す。 */
   isIntegerAt: (path: readonly (string | number)[]) => boolean;
 }>;
+
+/**
+ * エイリアスなら参照先を、ほかのノードならそのまま返す。
+ *
+ * @param document 解析済みの構文木
+ * @param node 値のノード
+ * @returns ノードまたは参照先がなければ None
+ */
+function resolveNode(
+  document: Document.Parsed,
+  node: Node | null | undefined,
+): Option<Node> {
+  return Option.fromNullable(isAlias(node) ? node.resolve(document) : node);
+}
+
+/**
+ * 直接の宣言を優先し、なければマージ元を先頭からたどる。
+ *
+ * @param document 解析済みの構文木
+ * @param parent キーを探す親ノード
+ * @param name キー名
+ * @returns 有効なキーと値の組。該当するキーがなければ None
+ */
+function findMappingPair(
+  document: Document.Parsed,
+  parent: Node,
+  name: string | number,
+): Option<Pair<ParsedNode, ParsedNode>> {
+  if (!isMap<ParsedNode, ParsedNode>(parent)) {
+    return Option.none;
+  }
+
+  const isDefaultMergeTag = (tag: Schema["tags"][number]) =>
+    tag.tag === "tag:yaml.org,2002:merge" && tag.default;
+  const isMergeKey = ({ key }: Pair<ParsedNode>) =>
+    isScalar(key) &&
+    key.value === "<<" &&
+    key.type === "PLAIN" &&
+    document.schema.tags.some(isDefaultMergeTag);
+  const matchesKeyName = (pair: Pair<ParsedNode>) =>
+    isScalar(pair.key) && pair.key.value === name && !isMergeKey(pair);
+  const direct = parent.items.find(matchesKeyName);
+  if (direct) {
+    return Option.some(direct);
+  }
+
+  const merge = parent.items.find(isMergeKey);
+  const source = resolveNode(document, merge?.value);
+  if (!Option.isSome(source)) {
+    return Option.none;
+  }
+  const sources = isSeq<ParsedNode>(source.value)
+    ? source.value.items
+    : [source.value];
+  for (const item of sources) {
+    const pair = Option.flatMap(resolveNode(document, item), (map) =>
+      findMappingPair(document, map, name),
+    );
+    if (Option.isSome(pair)) {
+      return pair;
+    }
+  }
+  return Option.none;
+}
+
+/**
+ * 配列の添字とマージ後のマッピングキーをたどる。
+ *
+ * @param document 解析済みの構文木
+ * @param path ルートからのキー名と配列の添字
+ * @returns 指定位置の値のノード。見つからなければ None
+ */
+function findNodeAt(
+  document: Document.Parsed,
+  path: readonly (string | number)[],
+): Option<Node> {
+  let node = resolveNode(document, document.contents);
+  for (const name of path) {
+    if (!Option.isSome(node)) {
+      return Option.none;
+    }
+    if (isSeq<ParsedNode>(node.value)) {
+      node = resolveNode(document, node.value.get(name, true));
+      continue;
+    }
+    const pair = findMappingPair(document, node.value, name);
+    node = Option.flatMap(pair, ({ value }) => resolveNode(document, value));
+  }
+  return node;
+}
 
 /**
  * 指定されたマッピングキーの位置を原文の行に変換する。
@@ -40,19 +134,11 @@ function findKeyLine(
   lines: LineCounter,
   path: readonly (string | number)[],
 ): Option<number> {
-  const parent = document.getIn(path.slice(0, -1), true);
-  if (!isMap<ParsedNode>(parent)) {
-    return Option.none;
-  }
-
-  const name = path[path.length - 1];
-  const matchesKeyName = ({ key }: { key: ParsedNode }) =>
-    isScalar(key) && key.value === name;
-  const key = parent.items.find(matchesKeyName)?.key;
-  if (!key) {
-    return Option.none;
-  }
-  return Option.some(lines.linePos(key.range[0]).line);
+  const parent = findNodeAt(document, path.slice(0, -1));
+  const pair = Option.flatMap(parent, (node) =>
+    findMappingPair(document, node, path[path.length - 1]),
+  );
+  return Option.map(pair, ({ key }) => lines.linePos(key.range[0]).line);
 }
 
 /**
@@ -66,8 +152,11 @@ function isIntegerAt(
   document: Document.Parsed,
   path: readonly (string | number)[],
 ): boolean {
-  const node = document.getIn(path, true);
-  const scalar = isAlias(node) ? node.resolve(document) : node;
+  const node = findNodeAt(document, path);
+  if (!Option.isSome(node)) {
+    return false;
+  }
+  const scalar = node.value;
   if (!isScalar(scalar)) {
     return false;
   }
@@ -80,9 +169,9 @@ function isIntegerAt(
   if (source === undefined) {
     return false;
   }
-  return document.schema.tags.some(
-    ({ tag, test }) => tag === "tag:yaml.org,2002:int" && test?.test(source),
-  );
+  const matchesIntegerTag = ({ tag, test }: Schema["tags"][number]) =>
+    tag === "tag:yaml.org,2002:int" && test?.test(source);
+  return document.schema.tags.some(matchesIntegerTag);
 }
 
 /**
