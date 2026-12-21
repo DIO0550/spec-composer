@@ -1,5 +1,6 @@
 import {
   type Document,
+  isAlias,
   isMap,
   isScalar,
   LineCounter,
@@ -52,6 +53,36 @@ function findKeyLine(
     return Option.none;
   }
   return Option.some(lines.linePos(key.range[0]).line);
+}
+
+/**
+ * 数値の原表記が文書のスキーマで整数に該当するか調べる。
+ *
+ * @param document 解析済みの構文木
+ * @param path ルートからのキー名と配列の添字
+ * @returns 指定位置が整数の場合に true
+ */
+function isIntegerAt(
+  document: Document.Parsed,
+  path: readonly (string | number)[],
+): boolean {
+  const node = document.getIn(path, true);
+  const scalar = isAlias(node) ? node.resolve(document) : node;
+  if (!isScalar(scalar)) {
+    return false;
+  }
+  if (typeof scalar.value !== "number") {
+    return false;
+  }
+
+  // 1.0 や 1e0 も JavaScript では整数の 1 と区別できない。
+  const { source } = scalar;
+  if (source === undefined) {
+    return false;
+  }
+  return document.schema.tags.some(
+    ({ tag, test }) => tag === "tag:yaml.org,2002:int" && test?.test(source),
+  );
 }
 
 /**
@@ -126,7 +157,7 @@ export const YamlDocument = {
         source,
         value: document.toJS(),
         keyLine: (path) => findKeyLine(document, lines, path),
-        isIntegerAt: (_path) => false,
+        isIntegerAt: (path) => isIntegerAt(document, path),
       });
     } catch (error) {
       // toJS の例外はエイリアスの位置を含まないので、参照エラーのときだけ構文木をたどる。
