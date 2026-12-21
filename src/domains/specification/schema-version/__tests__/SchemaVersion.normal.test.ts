@@ -31,6 +31,13 @@ books:
   );
 });
 
+test("16 進数の 0x1 で明示した版は現行の v1 になる", () => {
+  const root = Result.unwrap(YamlDocument.parse("schemaVersion: 0x1"));
+  expect(SchemaVersion.fromRoot(root)).toEqual(
+    Result.ok({ kind: "current", version: 1 }),
+  );
+});
+
 test("版のない目次を判定しても原文と解析値に版を書き足さない", () => {
   const root = Result.unwrap(YamlDocument.parse(Library));
   const original = structuredClone(root.value);

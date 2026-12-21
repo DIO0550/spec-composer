@@ -13,3 +13,9 @@ test.each([
   const document = Result.unwrap(YamlDocument.parse(source));
   expect(document.isIntegerAt(["items", 0])).toBe(expected);
 });
+
+test("配列自体とその中の整数を区別する", () => {
+  const document = Result.unwrap(YamlDocument.parse("items: [1.0, 1]"));
+  expect(document.isIntegerAt(["items"])).toBe(false);
+  expect(document.isIntegerAt(["items", 1])).toBe(true);
+});

@@ -67,3 +67,12 @@ test.each([
   expect(document.keyLine(["count"])).toEqual(Option.none);
   expect(document.isIntegerAt(["count"])).toBe(false);
 });
+
+test("途中のキーがなければ同名の末尾キーを別の階層から拾わない", () => {
+  const document = Result.unwrap(
+    YamlDocument.parse("book: {pages: {count: 1}}"),
+  );
+  const path = ["book", "missing", "pages", "count"] as const;
+  expect(document.keyLine(path)).toEqual(Option.none);
+  expect(document.isIntegerAt(path)).toBe(false);
+});

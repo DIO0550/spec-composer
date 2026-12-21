@@ -68,3 +68,34 @@ test.each([
     Result.err({ ...Location, kind, line: Option.some(line) }),
   );
 });
+
+test.each([
+  ["ルートが null", "null"],
+  ["表題が数値", `title: 1\nbooks: [${Book}]`],
+  ["書籍が null", "title: 図書館\nbooks: [null]"],
+  ["書名が数値", "title: 図書館\nbooks: [{title: 1, src: book.yaml}]"],
+  [
+    "二冊目の参照がルート外",
+    `title: 図書館\nbooks: [${Book}, {title: 返却, src: ../c.yaml}]`,
+  ],
+])("版がなく%sなら宣言行なしで判別不能と診断する", (_, source) => {
+  const root = Result.unwrap(YamlDocument.parse(source));
+  expect(SchemaVersion.fromRoot(root)).toEqual(
+    Result.err({ ...Location, kind: "unknown", line: Option.none }),
+  );
+});
+
+test.each([
+  ["schemaVersion: 3", "unsupported", 1],
+  [
+    "%YAML 1.1\n---\nbase: &base {schemaVersion: 2}\n<<: [*base]",
+    "unsupported",
+    3,
+  ],
+  ["value: &one 1.0\nschemaVersion: *one", "invalid", 2],
+] as const)("%s の版を %s と診断して宣言行を示す", (declarations, kind, line) => {
+  const root = Result.unwrap(YamlDocument.parse(`${declarations}\n${Index}`));
+  expect(SchemaVersion.fromRoot(root)).toEqual(
+    Result.err({ ...Location, kind, line: Option.some(line) }),
+  );
+});
