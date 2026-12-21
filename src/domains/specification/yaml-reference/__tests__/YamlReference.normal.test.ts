@@ -78,3 +78,12 @@ test("記述元が逆斜線区切りでも同じフォルダのファイルを�
   });
   expect(result).toEqual(Result.ok({ kind: "file", path: "books/copy.yaml" }));
 });
+
+test("参照先が逆斜線区切りでも親に戻って別のフォルダを指す", () => {
+  const result = YamlReference.resolve({
+    from: "books/library.yaml",
+    key: "src",
+    value: "..\\loans\\index.yaml",
+  });
+  expect(result).toEqual(Result.ok({ kind: "file", path: "loans/index.yaml" }));
+});
