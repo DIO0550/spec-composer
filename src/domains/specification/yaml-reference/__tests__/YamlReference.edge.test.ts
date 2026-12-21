@@ -35,3 +35,12 @@ test.each([
 ] as const)("%j の %s に %j を指定すると参照を拒否する", (from, key, value) => {
   expect(Result.isOk(YamlReference.resolve({ from, key, value }))).toBe(false);
 });
+
+test("連続する区切りを階層に数えずルートを越える参照を拒否する", () => {
+  const result = YamlReference.resolve({
+    from: Library,
+    key: "src",
+    value: "a///../../../x.yaml",
+  });
+  expect(Result.isOk(result)).toBe(false);
+});

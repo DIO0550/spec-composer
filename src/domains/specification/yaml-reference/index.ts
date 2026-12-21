@@ -24,17 +24,18 @@ const Scheme = /^[a-z][a-z0-9+.-]*:/i;
  *
  * @param path 記述されたファイルパス
  * @param directory 起点のディレクトリをルートから順に並べたもの
- * @returns ルートからの各階層。絶対パス・URL・ルート越え・ファイル名の欠落は失敗
+ * @returns ルートからの各階層。絶対パス・ドライブ付きのパス・URL・ルート越え・ファイル名の欠落は失敗
  */
 function resolvePath(
   path: string,
   directory: readonly string[],
 ): Result<readonly string[], string> {
-  const segments = path.split(/[\\/]+/);
-  const isAbsolute = /^[\\/]/.test(path) || Scheme.test(path);
-  if (isAbsolute) {
-    return Result.err("絶対パスや URL は指定できません。");
+  const hasForbiddenPrefix = /^[\\/]/.test(path) || Scheme.test(path);
+  if (hasForbiddenPrefix) {
+    return Result.err("絶対パス、ドライブ付きのパス、URL は指定できません。");
   }
+
+  const segments = path.split(/[\\/]+/);
   const fileName = segments[segments.length - 1];
   if (["", ".", ".."].includes(fileName)) {
     return Result.err("ファイル名がありません。");
@@ -76,10 +77,12 @@ export const YamlReference = {
     if (input.key === YamlReferenceKeys.Source) {
       return Result.ok({ kind: "source", name: input.value });
     }
+
     const origin = resolvePath(input.from, []);
     if (!Result.isOk(origin)) {
       return origin;
     }
+
     const target = resolvePath(input.value, origin.value.slice(0, -1));
     return Result.map(target, (parts) => ({
       kind: "file",
