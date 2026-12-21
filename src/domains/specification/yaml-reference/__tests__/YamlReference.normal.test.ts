@@ -60,3 +60,21 @@ test("URL の形の source も資料名のまま保持する", () => {
     YamlReference.resolve({ from: "loans/copy.yaml", key: "source", value }),
   ).toEqual(Result.ok({ kind: "source", name: value }));
 });
+
+test("source に書かれた貸出規約を資料名として保持する", () => {
+  const result = YamlReference.resolve({
+    from: "loans/copy.yaml",
+    key: "source",
+    value: "貸出規約",
+  });
+  expect(result).toEqual(Result.ok({ kind: "source", name: "貸出規約" }));
+});
+
+test("記述元が逆斜線区切りでも同じフォルダのファイルを指す", () => {
+  const result = YamlReference.resolve({
+    from: "books\\library.yaml",
+    key: "src",
+    value: "copy.yaml",
+  });
+  expect(result).toEqual(Result.ok({ kind: "file", path: "books/copy.yaml" }));
+});
