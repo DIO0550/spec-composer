@@ -22,6 +22,8 @@ export type YamlDocument = Readonly<{
   value: unknown;
   /** キー名と配列の添字を順にたどり、末尾のキーがあれば 1 始まりの行番号を返す。 */
   keyLine: (path: readonly (string | number)[]) => Option<number>;
+  /** 指定した位置の値が YAML の整数かどうかを返す。 */
+  isIntegerAt: (path: readonly (string | number)[]) => boolean;
 }>;
 
 /**
@@ -124,6 +126,7 @@ export const YamlDocument = {
         source,
         value: document.toJS(),
         keyLine: (path) => findKeyLine(document, lines, path),
+        isIntegerAt: (_path) => false,
       });
     } catch (error) {
       // toJS の例外はエイリアスの位置を含まないので、参照エラーのときだけ構文木をたどる。
