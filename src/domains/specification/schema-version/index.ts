@@ -111,6 +111,13 @@ export const SchemaVersion = {
       if (!valid) {
         return Result.err({ ...VersionLocation, kind: "invalid", line });
       }
+      if (version === currentVersion) {
+        return Result.ok({ kind: "current", version });
+      }
+      const previous = version === 2 && currentVersion === 3;
+      if (previous) {
+        return Result.ok({ kind: "migration", version });
+      }
       if (version !== 1) {
         return Result.err({ ...VersionLocation, kind: "unsupported", line });
       }
