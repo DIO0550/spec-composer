@@ -15,11 +15,11 @@ type RootIndex = Readonly<{
 
 /** 読み込める入力版と、編集前に移行が必要かどうか。 */
 export type SchemaVersion =
-  | Readonly<{ kind: "current"; version: 1 }>
-  | Readonly<{ kind: "migration"; version: 1 }>;
+  | Readonly<{ kind: "current"; version: 1 | 2 | 3 }>
+  | Readonly<{ kind: "migration"; version: 1 | 2 }>;
 
 /** 保存形式を安全に読み込めない理由と宣言位置。 */
-type VersionDiagnostic = Readonly<{
+export type VersionDiagnostic = Readonly<{
   path: "index.yaml";
   key: "schemaVersion";
 }> &
@@ -90,12 +90,12 @@ export const SchemaVersion = {
    * ルートの版宣言または版のない既存形式から入力版を判定する。
    *
    * @param root ルートの index.yaml の解析結果
-   * @param currentVersion 現行版。移行の検証では v2 を仮定できる
+   * @param currentVersion 現行版。移行の検証では v2・v3 を仮定できる
    * @returns 現行版か移行対象の入力版。判別不能・不正・未対応なら診断
    */
   fromRoot(
     root: RootIndex,
-    currentVersion: 1 | 2 = 1,
+    currentVersion: 1 | 2 | 3 = 1,
   ): Result<SchemaVersion, VersionDiagnostic> {
     const line = root.keyLine([VersionLocation.key]);
     const declared = Option.isSome(line);
