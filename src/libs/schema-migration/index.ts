@@ -90,6 +90,16 @@ function findUnpreservedPath(
   editable: MigrationStep["editable"],
 ): Option<string> {
   const { before, after } = files;
+  const keysByPath = new Map<string, Set<string>>();
+  for (const { path, key } of editable) {
+    const reserved = path === Index && key === VersionKey;
+    if (reserved) {
+      continue;
+    }
+    const keys = keysByPath.get(path) ?? new Set<string>();
+    keys.add(key);
+    keysByPath.set(path, keys);
+  }
   const remaining = new Set(Object.keys(after));
   for (const [path, source] of Object.entries(before)) {
     if (!remaining.delete(path)) {
@@ -98,16 +108,15 @@ function findUnpreservedPath(
     if (source === after[path]) {
       continue;
     }
+    const keys = keysByPath.get(path);
+    if (!keys) {
+      return Option.some(path);
+    }
     const original = YamlDocument.parse(source);
     const converted = YamlDocument.parse(after[path]);
     const parsed = Result.isOk(original) && Result.isOk(converted);
     if (!parsed) {
       return Option.some(path);
-    }
-    const allowed = editable.filter((field) => field.path === path);
-    const keys = new Set(allowed.map((field) => field.key));
-    if (path === Index) {
-      keys.delete(VersionKey);
     }
     const left = protectedParts(original.value, keys);
     const right = protectedParts(converted.value, keys);
