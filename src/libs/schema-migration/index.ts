@@ -1,190 +1,36 @@
 import {
-  SchemaVersion,
-  type VersionDiagnostic,
-} from "@/domains/specification/schema-version";
-import { YamlDocument } from "@/libs/yaml-document";
-import { ObjectEx } from "@/utils/object-ex";
+  SchemaMigration as Migration,
+  type MigrationStep,
+  type SpecificationFiles,
+} from "@/domains/specification/schema-migration";
+import { YamlMigration } from "@/libs/yaml-migration";
 import { Option } from "@/utils/option";
 import { Result } from "@/utils/result";
 
-/** ルートの目次を含む仕様書一式の相対パスと原文。 */
-type SpecificationFiles = Readonly<
-  Record<string, string> & { "index.yaml": string }
->;
+export type { MigrationStep };
 
-/** 一段で変更を許す直接のスカラー値と、一式の変換・検証。 */
-export type MigrationStep = Readonly<{
-  editable: readonly Readonly<{ path: string; key: string }>[];
-  transform: (files: SpecificationFiles) => Result<SpecificationFiles, string>;
-  validate: (files: SpecificationFiles) => Result<void, string>;
-}>;
-
-/** 現行版と、移行元の版ごとに登録する変換。 */
+/** 現行版と移行元の版ごとに登録する変換。 */
 type MigrationPlan = Readonly<{
-  currentVersion: SchemaVersion["version"];
-  steps: Readonly<Partial<Record<1 | 2, MigrationStep>>>;
+  currentVersion: Migration["currentVersion"];
+  steps: Readonly<
+    Partial<Record<Parameters<Migration["stepFrom"]>[0], MigrationStep>>
+  >;
 }>;
 
-/** 変換の始点と終点。 */
-type MigrationStage = Readonly<{ from: 1; to: 2 } | { from: 2; to: 3 }>;
-
-/** 移行を開始できない診断、または失敗した段階と原因。 */
-type MigrationFailure =
-  | VersionDiagnostic
-  | Readonly<{ kind: "yaml"; path: string; line: number; message: string }>
-  | (MigrationStage &
-      (
-        | Readonly<{ kind: "missing" }>
-        | Readonly<{ kind: "transform" | "validation"; reason: string }>
-        | Readonly<{ kind: "preservation"; path: string }>
-      ));
-
-/** 全段階を終えた仕様書一式と原本から変更があるファイルの差分。 */
-type MigrationPreview = Readonly<{
-  files: SpecificationFiles;
-  changes: readonly Readonly<{ path: string; before: string; after: string }>[];
-}>;
-
-const Index = "index.yaml";
-const VersionKey = "schemaVersion";
-const Stages = [
-  { from: 1, to: 2 },
-  { from: 2, to: 3 },
-] as const;
-
 /**
- * 許可された値を境に、元の文字列をそのまま残す区間に分ける。
+ * 例外の理由を、文字列化やプロパティ参照の失敗を外に出さずに取り出す。
  *
- * @param document 対象の YAML
- * @param keys 変更できるルート直下のキー
- * @returns 値の前後にあるキーやコメントなどの原文
+ * @param error 変換または検証が投げた値
+ * @returns 読み取れた文字列。理由を取り出せない場合は共通の診断
  */
-function protectedParts(
-  document: YamlDocument,
-  keys: ReadonlySet<string>,
-): readonly string[] {
-  const mapping = document.rootMapping();
-  if (!Option.isSome(mapping)) {
-    return [document.source];
+function exceptionReason(error: unknown): string {
+  const unknownReason = "移行処理で理由を取得できない例外が発生しました。";
+  try {
+    const reason = error instanceof Error ? error.message : error;
+    return typeof reason === "string" ? reason : unknownReason;
+  } catch {
+    return unknownReason;
   }
-  const parts: string[] = [];
-  let offset = 0;
-  for (const { key, start, end } of mapping.value.scalars) {
-    if (keys.has(key)) {
-      parts.push(document.source.slice(offset, start));
-      offset = end;
-    }
-  }
-  return [...parts, document.source.slice(offset)];
-}
-
-/**
- * ファイルの増減と、許可された値以外の書き換えを調べる。
- *
- * @param files 移行前と変換後の一式
- * @param editable 変更を許可するファイルとキー
- * @returns 保全を確認できない最初のパス。すべて保持した場合は None
- */
-function findUnpreservedPath(
-  files: Readonly<{ before: SpecificationFiles; after: SpecificationFiles }>,
-  editable: MigrationStep["editable"],
-): Option<string> {
-  const { before, after } = files;
-  const keysByPath = new Map<string, Set<string>>();
-  for (const { path, key } of editable) {
-    const reserved = path === Index && key === VersionKey;
-    if (reserved) {
-      continue;
-    }
-    const keys = keysByPath.get(path) ?? new Set<string>();
-    keys.add(key);
-    keysByPath.set(path, keys);
-  }
-  const remaining = new Set(Object.keys(after));
-  for (const [path, source] of Object.entries(before)) {
-    if (!remaining.delete(path)) {
-      return Option.some(path);
-    }
-    if (source === after[path]) {
-      continue;
-    }
-    const keys = keysByPath.get(path);
-    if (!keys) {
-      return Option.some(path);
-    }
-    const original = YamlDocument.parse(source);
-    const converted = YamlDocument.parse(after[path]);
-    const parsed = Result.isOk(original) && Result.isOk(converted);
-    if (!parsed) {
-      return Option.some(path);
-    }
-    const left = protectedParts(original.value, keys);
-    const right = protectedParts(converted.value, keys);
-    const preserved =
-      left.length === right.length &&
-      left.every((part, i) => part === right[i]);
-    if (!preserved) {
-      return Option.some(path);
-    }
-  }
-  return Option.fromNullable(remaining.values().next().value);
-}
-
-/**
- * 版を省いた目次の記述形式に合わせて先頭に版を追加する。
- *
- * @param source 目次の原文
- * @param version 追加する版
- * @returns 既存の宣言順と字下げを保った目次
- */
-function insertVersion(
-  source: string,
-  { start, flow }: Readonly<{ start: number; flow: boolean }>,
-  version: MigrationStage["to"],
-): string {
-  const pair = `${VersionKey}: ${version}`;
-  if (flow) {
-    return `${source.slice(0, start + 1)}${pair}, ${source.slice(start + 1)}`;
-  }
-  const prefix = source.slice(0, start);
-  const indent = prefix
-    .slice(prefix.lastIndexOf("\n") + 1)
-    .replace(/^\uFEFF/, "");
-  const newline = source.includes("\r\n") ? "\r\n" : "\n";
-  return `${prefix}${pair}${newline}${indent}${source.slice(start)}`;
-}
-
-/**
- * 検証に成功した目次の版を進める。
- *
- * @param root 変換済みの目次
- * @param version 移行後の版
- * @returns 版だけを更新できない場合は None
- */
-function advanceVersion(
-  root: YamlDocument,
-  version: MigrationStage["to"],
-): Option<string> {
-  const mapping = root.rootMapping();
-  if (!Option.isSome(mapping)) {
-    return Option.none;
-  }
-  const scalar = mapping.value.scalars.find(({ key }) => key === VersionKey);
-  const declared = Option.isSome(root.keyLine([VersionKey]));
-  const indirect = declared && !scalar;
-  if (indirect) {
-    return Option.none;
-  }
-  const source = scalar
-    ? `${root.source.slice(0, scalar.start)}${version}${root.source.slice(scalar.end)}`
-    : insertVersion(root.source, mapping.value, version);
-  const updated = YamlDocument.parse(source);
-  if (!Result.isOk(updated)) {
-    return Option.none;
-  }
-  const value = updated.value.value;
-  const matches = ObjectEx.isObject(value) && value[VersionKey] === version;
-  return matches ? Option.some(source) : Option.none;
 }
 
 /**
@@ -201,64 +47,22 @@ function runOperation<T>(
   try {
     return operation(files);
   } catch (error) {
-    return Result.err(error instanceof Error ? error.message : String(error));
+    return Result.err(exceptionReason(error));
   }
 }
 
 /**
- * 旧版の宣言を維持したまま一式を変換・検証し、成功時のみ版を更新する。
+ * 外部から受け取った変換・検証の例外をドメインに渡す前に失敗へ変える。
  *
- * @param files 一段分の入力
- * @param stage 対象の移行区間
- * @param plan 現行版と登録した変換
- * @returns 更新後の一式、または失敗した段階と原因
+ * @param step 登録した一段分の処理
+ * @returns 例外も失敗として返す変換と検証
  */
-function migrateStage(
-  files: SpecificationFiles,
-  stage: MigrationStage,
-  plan: MigrationPlan,
-): Result<SpecificationFiles, MigrationFailure> {
-  const step = plan.steps[stage.from];
-  if (!step) {
-    return Result.err({ ...stage, kind: "missing" });
-  }
-  const transformed = runOperation(step.transform, files);
-  if (!Result.isOk(transformed)) {
-    return Result.err({
-      ...stage,
-      kind: "transform",
-      reason: transformed.error,
-    });
-  }
-  const candidate = Object.freeze({ ...transformed.value });
-  const unpreserved = findUnpreservedPath(
-    { before: files, after: candidate },
-    step.editable,
-  );
-  if (Option.isSome(unpreserved)) {
-    return Result.err({
-      ...stage,
-      kind: "preservation",
-      path: unpreserved.value,
-    });
-  }
-  const validated = runOperation(step.validate, candidate);
-  if (!Result.isOk(validated)) {
-    return Result.err({
-      ...stage,
-      kind: "validation",
-      reason: validated.error,
-    });
-  }
-  const root = YamlDocument.parse(candidate[Index]);
-  if (!Result.isOk(root)) {
-    return Result.err({ ...stage, kind: "preservation", path: Index });
-  }
-  const source = advanceVersion(root.value, stage.to);
-  if (!Option.isSome(source)) {
-    return Result.err({ ...stage, kind: "preservation", path: Index });
-  }
-  return Result.ok(Object.freeze({ ...candidate, [Index]: source.value }));
+function guardedStep(step: MigrationStep): MigrationStep {
+  return {
+    editable: step.editable,
+    transform: (files) => runOperation(step.transform, files),
+    validate: (files) => runOperation(step.validate, files),
+  };
 }
 
 /** 仕様書一式の保存形式の移行。 */
@@ -273,44 +77,15 @@ export const SchemaMigration = {
   preview(
     files: SpecificationFiles,
     plan: MigrationPlan = { currentVersion: 1, steps: {} },
-  ): Result<MigrationPreview, MigrationFailure> {
-    const root = YamlDocument.parse(files[Index]);
-    if (!Result.isOk(root)) {
-      return Result.err({ kind: "yaml", path: Index, ...root.error });
-    }
-    const decision = SchemaVersion.fromRoot(root.value, plan.currentVersion);
-    if (!Result.isOk(decision)) {
-      return decision;
-    }
-    if (decision.value.kind === "current") {
-      return Result.ok({ files, changes: [] });
-    }
-    for (const [path, source] of Object.entries(files)) {
-      if (path === Index) {
-        continue;
-      }
-      const parsed = YamlDocument.parse(source);
-      if (!Result.isOk(parsed)) {
-        return Result.err({ kind: "yaml", path, ...parsed.error });
-      }
-    }
-    let current = Object.freeze({ ...files });
-    for (const stage of Stages) {
-      const needed =
-        stage.from >= decision.value.version && stage.to <= plan.currentVersion;
-      if (!needed) {
-        continue;
-      }
-      const next = migrateStage(current, stage, plan);
-      if (!Result.isOk(next)) {
-        return next;
-      }
-      current = next.value;
-    }
-    const changes = Object.entries(files).flatMap(([path, before]) => {
-      const after = current[path];
-      return before === after ? [] : [{ path, before, after }];
-    });
-    return Result.ok({ files: current, changes });
+  ) {
+    const migration: Migration = {
+      currentVersion: plan.currentVersion,
+      stepFrom: (version) =>
+        Option.map(Option.fromNullable(plan.steps[version]), guardedStep),
+    };
+    const preview = Migration.preview(files, migration, YamlMigration);
+    return Result.mapErr(preview, (error) =>
+      error.kind === "syntax" ? { ...error, kind: "yaml" as const } : error,
+    );
   },
 } as const;
