@@ -10,7 +10,7 @@
 node --input-type=module <<'NODE'
 import { createServer } from "vite";
 const server = await createServer({
-  server: { middlewareMode: true, hmr: false },
+  server: { middlewareMode: true, hmr: false, ws: false },
   optimizeDeps: { noDiscovery: true },
 });
 try {
@@ -20,8 +20,8 @@ try {
   const { SchemaVersion } = await load("domains/specification/schema-version");
   const { YamlReference } = await load("domains/specification/yaml-reference");
   function show(input, result) {
-    console.log(JSON.stringify(input), Result.isOk(result) ? "OK" : "ERR",
-      JSON.stringify(Result.isOk(result) ? result.value : result.error));
+    const [label, output] = Result.isOk(result) ? ["OK", result.value] : ["ERR", result.error];
+    console.log(JSON.stringify(input), label, JSON.stringify(output));
   }
   for (const text of ["title: 蔵書", "title: 蔵書\ntitle: 貸出"]) {
     show(text, Result.map(YamlDocument.parse(text), doc => doc.value));
