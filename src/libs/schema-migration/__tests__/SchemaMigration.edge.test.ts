@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { Option } from "@/utils/option";
 import { Result } from "@/utils/result";
-import { type MigrationStep, SchemaMigration } from "../index";
+import { type MigrationStep, previewSchemaMigration } from "../index";
 import {
   Book,
   Comment,
@@ -13,7 +13,7 @@ import {
 } from "./fixtures";
 
 test("製品の現行版を超えた v2 は移行せず宣言行を示す", () => {
-  expect(SchemaMigration.preview(libraryFiles(2))).toEqual(
+  expect(previewSchemaMigration(libraryFiles(2))).toEqual(
     Result.err({
       kind: "unsupported",
       path: Index,
@@ -39,7 +39,7 @@ test.each([
   ],
 ] as const)("二段目の%sなら原本を保ち途中結果を返さない", (_, steps, cause) => {
   const original = libraryFiles(1);
-  const result = SchemaMigration.preview(original, {
+  const result = previewSchemaMigration(original, {
     currentVersion: 3,
     steps: { 1: First, ...steps },
   });
@@ -70,7 +70,7 @@ test.each([
     validate: () => Result.ok(undefined),
   };
   const original = libraryFiles(1);
-  const result = SchemaMigration.preview(original, {
+  const result = previewSchemaMigration(original, {
     currentVersion: 3,
     steps: { 1: First, 2: step },
   });
@@ -84,7 +84,7 @@ test("版のアンカーが未知フィールドから参照されていれば�
   const root = "schemaVersion: &v 1\nx-extra: *v\n";
   const original = { ...libraryFiles(1), [Index]: root };
   const step = { ...First, validate: () => Result.ok(undefined) };
-  const result = SchemaMigration.preview(original, {
+  const result = previewSchemaMigration(original, {
     currentVersion: 2,
     steps: { 1: step },
   });

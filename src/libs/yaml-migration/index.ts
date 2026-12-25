@@ -1,11 +1,11 @@
-import type { MigrationFormat } from "@/domains/specification/schema-migration";
+import type { MigrationStage } from "@/domains/specification/schema-migration";
 import { YamlDocument } from "@/libs/yaml-document";
 import { ObjectEx } from "@/utils/object-ex";
 import { Option } from "@/utils/option";
 import { Result } from "@/utils/result";
 
 const VersionKey = "schemaVersion";
-type TargetVersion = Parameters<MigrationFormat["withVersion"]>[1];
+type TargetVersion = MigrationStage["to"];
 
 /**
  * 許可された値を境に、元の文字列をそのまま残す区間に分ける。
@@ -90,36 +90,40 @@ function advanceVersion(
   return matches ? Option.some(source) : Option.none;
 }
 
-/** 仕様書の移行で使う YAML の解析・原文比較・版の反映。 */
-export const YamlMigration: MigrationFormat = {
-  parse: YamlDocument.parse,
+/**
+ * 編集可能な値の間にある原文がすべて一致するか調べる。
+ *
+ * @param canEdit キーごとの編集可否
+ * @returns 原文を保てない場合や解析できない場合は false
+ */
+export function preservesYaml(
+  { before, after }: Readonly<{ before: string; after: string }>,
+  canEdit: (key: string) => boolean,
+): boolean {
+  const original = YamlDocument.parse(before);
+  const converted = YamlDocument.parse(after);
+  const parsed = Result.isOk(original) && Result.isOk(converted);
+  if (!parsed) {
+    return false;
+  }
+  const left = protectedParts(original.value, canEdit);
+  const right = protectedParts(converted.value, canEdit);
+  return (
+    left.length === right.length && left.every((part, i) => part === right[i])
+  );
+}
 
-  /** 編集可能な値の間にある原文がすべて一致する場合のみ変更を許す。 */
-  preserves({ before, after, canEdit }) {
-    const original = YamlDocument.parse(before);
-    const converted = YamlDocument.parse(after);
-    const parsed = Result.isOk(original) && Result.isOk(converted);
-    if (!parsed) {
-      return false;
-    }
-    const left = protectedParts(original.value, canEdit);
-    const right = protectedParts(converted.value, canEdit);
-    return (
-      left.length === right.length && left.every((part, i) => part === right[i])
-    );
-  },
-
-  /**
-   * 検証済みの目次に新しい版を記す。
-   *
-   * @param source 目次の原文
-   * @param version 移行後の版
-   * @returns 更新後の目次。原文を保てなければ None
-   */
-  withVersion(source, version) {
-    const root = YamlDocument.parse(source);
-    return Result.isOk(root)
-      ? advanceVersion(root.value, version)
-      : Option.none;
-  },
-};
+/**
+ * 検証済みの目次に新しい版を記す。
+ *
+ * @param source 目次の原文
+ * @param version 移行後の版
+ * @returns 更新後の目次。原文を保てなければ None
+ */
+export function withYamlVersion(
+  source: string,
+  version: TargetVersion,
+): Option<string> {
+  const root = YamlDocument.parse(source);
+  return Result.isOk(root) ? advanceVersion(root.value, version) : Option.none;
+}

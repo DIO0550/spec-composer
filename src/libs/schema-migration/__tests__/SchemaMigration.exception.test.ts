@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { Result } from "@/utils/result";
-import { SchemaMigration } from "../index";
+import { previewSchemaMigration } from "../index";
 import { First, libraryFiles, Second } from "./fixtures";
 
 const UnknownReason = "移行処理で理由を取得できない例外が発生しました。";
@@ -28,7 +28,7 @@ test.each([
   const files = libraryFiles(1);
   let result: unknown;
   expect(() => {
-    result = SchemaMigration.preview(files, {
+    result = previewSchemaMigration(files, {
       currentVersion: 3,
       steps: { 1: First, 2: { ...Second, ...operation } },
     });

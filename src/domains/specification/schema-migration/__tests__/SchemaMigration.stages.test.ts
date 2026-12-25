@@ -1,15 +1,11 @@
 import { expect, test } from "vitest";
 import { Option } from "@/utils/option";
 import { Result } from "@/utils/result";
-import {
-  type MigrationFormat,
-  type MigrationStep,
-  SchemaMigration,
-} from "../index";
+import { type MigrationStep, SchemaMigration } from "../index";
 
 const Index = "index.yaml";
-const TextFormat: MigrationFormat = {
-  parse(source) {
+const previewText = SchemaMigration.previewWith(
+  (source) => {
     const version = Number(source.split("|")[0]);
     return Result.ok({
       value: { schemaVersion: version },
@@ -17,12 +13,11 @@ const TextFormat: MigrationFormat = {
       isIntegerAt: () => Number.isInteger(version),
     });
   },
-  preserves({ before, after, canEdit }) {
+  ({ before, after }, canEdit) => {
     return canEdit("title") && before.split("|")[0] === after.split("|")[0];
   },
-  withVersion: (source, version) =>
-    Option.some(source.replace(/^\d+/, String(version))),
-};
+  (source, version) => Option.some(source.replace(/^\d+/, String(version))),
+);
 
 function rename(from: 1 | 2): MigrationStep {
   return {
@@ -37,18 +32,14 @@ function rename(from: 1 | 2): MigrationStep {
 
 const ToThird: SchemaMigration = {
   currentVersion: 3,
-  stepFrom: (from) => Option.some(rename(from)),
+  steps: { 1: rename(1), 2: rename(2) },
 };
 
 test.each([
   ["1|書名", "3|書名12"],
   ["2|書名", "3|書名2"],
 ])("%s から必要な段階だけを検証し、最終版との差分だけを返す", (before, after) => {
-  const result = SchemaMigration.preview(
-    { [Index]: before },
-    ToThird,
-    TextFormat,
-  );
+  const result = previewText({ [Index]: before }, ToThird);
   expect(result).toEqual(
     Result.ok({
       files: { [Index]: after },
@@ -60,9 +51,9 @@ test.each([
 test("二段目を適用できないときは一段目の結果を返さない", () => {
   const migration: SchemaMigration = {
     ...ToThird,
-    stepFrom: (from) => (from === 1 ? Option.some(rename(from)) : Option.none),
+    steps: { 1: rename(1) },
   };
-  expect(
-    SchemaMigration.preview({ [Index]: "1|書名" }, migration, TextFormat),
-  ).toEqual(Result.err({ from: 2, to: 3, kind: "missing" }));
+  expect(previewText({ [Index]: "1|書名" }, migration)).toEqual(
+    Result.err({ from: 2, to: 3, kind: "missing" }),
+  );
 });

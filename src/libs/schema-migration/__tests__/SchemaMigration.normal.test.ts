@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { Result } from "@/utils/result";
-import { type MigrationStep, SchemaMigration } from "../index";
+import { type MigrationStep, previewSchemaMigration } from "../index";
 import {
   appendTitle,
   Book,
@@ -17,7 +17,7 @@ test.each([
   ["版がない目次に版を追加しない", Library],
 ])("現行の v1 は差分がなく%s", (_, root) => {
   const files = { ...libraryFiles(1), [Index]: root };
-  expect(SchemaMigration.preview(files)).toEqual(
+  expect(previewSchemaMigration(files)).toEqual(
     Result.ok({ files: { ...files }, changes: [] }),
   );
 });
@@ -37,7 +37,7 @@ test.each([
     before: before[path],
     after: after[path],
   }));
-  const result = SchemaMigration.preview(before, { currentVersion: 3, steps });
+  const result = previewSchemaMigration(before, { currentVersion: 3, steps });
   expect(before).toEqual(libraryFiles(version));
   expect(result).toEqual(Result.ok({ files: after, changes }));
 });
@@ -61,7 +61,7 @@ test.each([
   ],
 ])("版を省いた%sの目次は移行時にルートだけに v2 を追加する", (_, before, after) => {
   const files = { ...libraryFiles(1), [Index]: before };
-  const result = SchemaMigration.preview(files, {
+  const result = previewSchemaMigration(files, {
     currentVersion: 2,
     steps: { 1: ImplicitStep },
   });
@@ -74,11 +74,9 @@ test.each([
 });
 
 test("移行で変更した一式を再入力しても差分は生じない", () => {
-  const first = Result.unwrap(
-    SchemaMigration.preview(libraryFiles(1), ToThird),
-  );
+  const first = Result.unwrap(previewSchemaMigration(libraryFiles(1), ToThird));
   expect(first.changes).not.toHaveLength(0);
-  expect(SchemaMigration.preview(first.files, ToThird)).toEqual(
+  expect(previewSchemaMigration(first.files, ToThird)).toEqual(
     Result.ok({ files: libraryFiles(3, "AB"), changes: [] }),
   );
 });

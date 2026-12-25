@@ -1,21 +1,19 @@
 import {
-  SchemaMigration as Migration,
   type MigrationStep,
+  SchemaMigration,
   type SpecificationFiles,
 } from "@/domains/specification/schema-migration";
-import { YamlMigration } from "@/libs/yaml-migration";
-import { Option } from "@/utils/option";
+import { YamlDocument } from "@/libs/yaml-document";
+import { preservesYaml, withYamlVersion } from "@/libs/yaml-migration";
 import { Result } from "@/utils/result";
 
 export type { MigrationStep };
 
-/** 現行版と移行元の版ごとに登録する変換。 */
-type MigrationPlan = Readonly<{
-  currentVersion: Migration["currentVersion"];
-  steps: Readonly<
-    Partial<Record<Parameters<Migration["stepFrom"]>[0], MigrationStep>>
-  >;
-}>;
+const previewYaml = SchemaMigration.previewWith(
+  YamlDocument.parse,
+  preservesYaml,
+  withYamlVersion,
+);
 
 /**
  * 例外の理由を、文字列化やプロパティ参照の失敗を外に出さずに取り出す。
@@ -52,7 +50,7 @@ function runOperation<T>(
 }
 
 /**
- * 外部から受け取った変換・検証の例外をドメインに渡す前に失敗へ変える。
+ * 変換・検証で発生した例外を失敗として返す移行規則を作る。
  *
  * @param step 登録した一段分の処理
  * @returns 例外も失敗として返す変換と検証
@@ -65,27 +63,19 @@ function guardedStep(step: MigrationStep): MigrationStep {
   };
 }
 
-/** 仕様書一式の保存形式の移行。 */
-export const SchemaMigration = {
-  /**
-   * 保存前に確認する移行結果をメモリ上で作る。
-   *
-   * @param files 原本の一式
-   * @param plan 現行版と各段階の変換。既定は v1
-   * @returns 一式と差分。版の判定や移行に失敗した場合は診断のみ
-   */
-  preview(
-    files: SpecificationFiles,
-    plan: MigrationPlan = { currentVersion: 1, steps: {} },
-  ) {
-    const migration: Migration = {
-      currentVersion: plan.currentVersion,
-      stepFrom: (version) =>
-        Option.map(Option.fromNullable(plan.steps[version]), guardedStep),
-    };
-    const preview = Migration.preview(files, migration, YamlMigration);
-    return Result.mapErr(preview, (error) =>
-      error.kind === "syntax" ? { ...error, kind: "yaml" as const } : error,
-    );
-  },
-} as const;
+/**
+ * 保存前に確認する移行結果をメモリ上で作る。
+ *
+ * @param files 原本の一式
+ * @param plan 現行版と各段階の変換。既定は v1
+ * @returns 一式と差分。版の判定や移行に失敗した場合は診断のみ
+ */
+export function previewSchemaMigration(
+  files: SpecificationFiles,
+  plan: SchemaMigration = { currentVersion: 1, steps: {} },
+) {
+  const preview = previewYaml(files, plan, guardedStep);
+  return Result.mapErr(preview, (error) =>
+    error.kind === "syntax" ? { ...error, kind: "yaml" as const } : error,
+  );
+}

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { Result } from "@/utils/result";
-import { type MigrationStep, SchemaMigration } from "../index";
+import { type MigrationStep, previewSchemaMigration } from "../index";
 import { Book, Index, libraryFiles } from "./fixtures";
 
 test("パスやキーにコロンがあっても別ファイルの書名の変更許可は引き継がない", () => {
@@ -20,7 +20,7 @@ test("パスやキーにコロンがあっても別ファイルの書名の変�
       Result.ok({ ...files, [path]: "id: book\ntitle: 返却" }),
     validate: () => Result.ok(undefined),
   };
-  const result = SchemaMigration.preview(original, {
+  const result = previewSchemaMigration(original, {
     currentVersion: 2,
     steps: { 1: step },
   });
@@ -38,7 +38,7 @@ test("マージ元から取り込んだ版をルートへの追記で上書き�
     transform: Result.ok,
     validate: () => Result.ok(undefined),
   };
-  const result = SchemaMigration.preview(files, {
+  const result = previewSchemaMigration(files, {
     currentVersion: 2,
     steps: { 1: step },
   });

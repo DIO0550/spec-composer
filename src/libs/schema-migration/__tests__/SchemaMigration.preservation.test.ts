@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { Result } from "@/utils/result";
-import { type MigrationStep, SchemaMigration } from "../index";
+import { type MigrationStep, previewSchemaMigration } from "../index";
 import { Book, First, Index, libraryFiles, Title, ToThird } from "./fixtures";
 
 function toSecond(step: MigrationStep = First) {
@@ -9,14 +9,14 @@ function toSecond(step: MigrationStep = First) {
 const FirstStage = { from: 1, to: 2 } as const;
 
 test("仮の現行版が v2 なら v2 の一式は差分なく返す", () => {
-  expect(SchemaMigration.preview(libraryFiles(2), toSecond())).toEqual(
+  expect(previewSchemaMigration(libraryFiles(2), toSecond())).toEqual(
     Result.ok({ files: libraryFiles(2), changes: [] }),
   );
 });
 
 test.each([Index, Book])("%s の構文が不正なら変換前に診断を返す", (path) => {
   const files = { ...libraryFiles(1), [path]: "title: ]" };
-  expect(SchemaMigration.preview(files, toSecond())).toMatchObject({
+  expect(previewSchemaMigration(files, toSecond())).toMatchObject({
     error: { kind: "yaml", path, line: 1 },
   });
 });
@@ -26,7 +26,7 @@ test("一段目の検証失敗で移行を止める", () => {
   const step = { ...First, validate: () => Result.err(reason) };
   const steps = { ...ToThird.steps, 1: step };
   expect(
-    SchemaMigration.preview(libraryFiles(1), { ...ToThird, steps }),
+    previewSchemaMigration(libraryFiles(1), { ...ToThird, steps }),
   ).toEqual(Result.err({ ...FirstStage, kind: "validation", reason }));
 });
 
@@ -36,7 +36,7 @@ test("変換が入力を書き換えようとしても原本を保って失敗�
     ...First,
     transform: (files) => Result.ok(Object.assign(files, { [Book]: Title })),
   };
-  const result = SchemaMigration.preview(original, toSecond(step));
+  const result = previewSchemaMigration(original, toSecond(step));
   expect(original).toEqual(libraryFiles(1));
   expect(result).toMatchObject({ error: { ...FirstStage, kind: "transform" } });
 });
@@ -60,7 +60,7 @@ test.each([
     ...First,
     transform: (files) => Result.ok({ ...files, [Book]: after }),
   };
-  const result = SchemaMigration.preview(original, toSecond(step));
+  const result = previewSchemaMigration(original, toSecond(step));
   expect(result).toEqual(
     Result.err({ ...FirstStage, kind: "preservation", path: Book }),
   );
@@ -79,7 +79,7 @@ test.each([
     editable: [{ path: Index, key: "schemaVersion" }],
     transform: () => Result.ok(files),
   };
-  const result = SchemaMigration.preview(libraryFiles(1), toSecond(step));
+  const result = previewSchemaMigration(libraryFiles(1), toSecond(step));
   expect(result).toEqual(
     Result.err({ ...FirstStage, kind: "preservation", path }),
   );

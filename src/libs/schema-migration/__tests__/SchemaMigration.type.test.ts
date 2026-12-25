@@ -1,9 +1,9 @@
 import { expectTypeOf, test } from "vitest";
-import type { SchemaMigration } from "../index";
+import type { previewSchemaMigration } from "../index";
 
 test("移行失敗時は一式と差分を取得できない", () => {
   type Failure = Extract<
-    ReturnType<typeof SchemaMigration.preview>,
+    ReturnType<typeof previewSchemaMigration>,
     { error: unknown }
   >["error"];
   expectTypeOf<

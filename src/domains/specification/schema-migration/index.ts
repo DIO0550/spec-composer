@@ -23,34 +23,31 @@ const Stages = [
   { from: 2, to: 3 },
 ] as const;
 
-type MigrationStage = (typeof Stages)[number];
+/** 一回の移行で許可する移行元と移行先の組。 */
+export type MigrationStage = (typeof Stages)[number];
 
-/** 現行版と、移行元の版から一段分の変換を取得する規則。 */
+/** 現行版と、移行元の版ごとに登録された一段分の移行規則。 */
 export type SchemaMigration = Readonly<{
   currentVersion: SchemaVersion["version"];
-  stepFrom: (version: MigrationStage["from"]) => Option<MigrationStep>;
+  steps: Readonly<Partial<Record<MigrationStage["from"], MigrationStep>>>;
 }>;
 
-/** 原文の解析と保全に必要な、保存形式ごとの操作。 */
-export type MigrationFormat = Readonly<{
-  parse: (
-    source: string,
-  ) => Result<
-    Parameters<typeof SchemaVersion.fromRoot>[0],
-    Readonly<{ line: number; message: string }>
-  >;
-  preserves: (
-    change: Readonly<{
-      before: string;
-      after: string;
-      canEdit: (key: string) => boolean;
-    }>,
-  ) => boolean;
-  withVersion: (
-    source: string,
-    version: MigrationStage["to"],
-  ) => Option<string>;
-}>;
+type ParseSource = (
+  source: string,
+) => Result<
+  Parameters<typeof SchemaVersion.fromRoot>[0],
+  Readonly<{ line: number; message: string }>
+>;
+
+type PreservesSource = (
+  change: Readonly<{ before: string; after: string }>,
+  canEdit: (key: string) => boolean,
+) => boolean;
+
+type WithVersion = (
+  source: string,
+  version: MigrationStage["to"],
+) => Option<string>;
 
 /** 移行を開始できない診断、または失敗した段階と原因。 */
 type MigrationFailure =
@@ -89,7 +86,7 @@ function fieldId({ path, key }: MigrationStep["editable"][number]): string {
 function findUnpreservedPath(
   files: Readonly<{ before: SpecificationFiles; after: SpecificationFiles }>,
   editable: MigrationStep["editable"],
-  preserves: MigrationFormat["preserves"],
+  preserves: PreservesSource,
 ): Option<string> {
   const { before, after } = files;
   const allowed = editable.filter(
@@ -106,7 +103,7 @@ function findUnpreservedPath(
       return Option.some(path);
     }
     const canEdit = (key: string) => fields.has(fieldId({ path, key }));
-    if (!preserves({ before: source, after: after[path], canEdit })) {
+    if (!preserves({ before: source, after: after[path] }, canEdit)) {
       return Option.some(path);
     }
   }
@@ -116,75 +113,84 @@ function findUnpreservedPath(
 }
 
 /**
- * 旧版の宣言を維持したまま一式を変換・検証し、成功時のみ版を更新する。
+ * 保存形式に合わせて、全段階に成功したときだけ最終差分を返す関数を作る。
  *
- * @param files 一段分の入力
- * @param stage 対象の移行区間
- * @param context 移行規則と保存形式ごとの操作
- * @returns 更新後の一式、または失敗した段階と原因
+ * @param parse 原文の解析
+ * @param preserves 編集対象以外の原文の比較
+ * @param withVersion 検証後の版の書き換え
+ * @returns 原文一式と移行規則から保存候補または診断を返す関数
  */
-function migrateStage(
-  files: SpecificationFiles,
-  stage: MigrationStage,
-  context: Readonly<{ migration: SchemaMigration; format: MigrationFormat }>,
-): Result<SpecificationFiles, MigrationFailure> {
-  const { migration, format } = context;
-  const step = migration.stepFrom(stage.from);
-  if (!Option.isSome(step)) {
-    return Result.err({ ...stage, kind: "missing" });
-  }
-  const transformed = step.value.transform(files);
-  if (!Result.isOk(transformed)) {
-    return Result.err({
-      ...stage,
-      kind: "transform",
-      reason: transformed.error,
-    });
-  }
-  const candidate = Object.freeze({ ...transformed.value });
-  const unpreserved = findUnpreservedPath(
-    { before: files, after: candidate },
-    step.value.editable,
-    format.preserves,
-  );
-  if (Option.isSome(unpreserved)) {
-    return Result.err({
-      ...stage,
-      kind: "preservation",
-      path: unpreserved.value,
-    });
-  }
-  const validated = step.value.validate(candidate);
-  if (!Result.isOk(validated)) {
-    return Result.err({
-      ...stage,
-      kind: "validation",
-      reason: validated.error,
-    });
-  }
-  const source = format.withVersion(candidate[Index], stage.to);
-  if (!Option.isSome(source)) {
-    return Result.err({ ...stage, kind: "preservation", path: Index });
-  }
-  return Result.ok(Object.freeze({ ...candidate, [Index]: source.value }));
-}
-
-/** 仕様書一式の移行規則。 */
-export const SchemaMigration = {
+function previewWith(
+  parse: ParseSource,
+  preserves: PreservesSource,
+  withVersion: WithVersion,
+) {
   /**
-   * 原文一式を一段ずつ検証し、全段階に成功した場合のみ最終差分を返す。
+   * 旧版の宣言を維持したまま一式を変換・検証し、成功時のみ版を更新する。
+   *
+   * @param files 一段分の入力
+   * @param stage 対象の移行区間
+   * @param step 対象の版に登録された移行規則
+   * @returns 更新後の一式、または失敗した段階と原因
+   */
+  function migrateStage(
+    files: SpecificationFiles,
+    stage: MigrationStage,
+    step: Option<MigrationStep>,
+  ): Result<SpecificationFiles, MigrationFailure> {
+    if (!Option.isSome(step)) {
+      return Result.err({ ...stage, kind: "missing" });
+    }
+    const transformed = step.value.transform(files);
+    if (!Result.isOk(transformed)) {
+      return Result.err({
+        ...stage,
+        kind: "transform",
+        reason: transformed.error,
+      });
+    }
+    const candidate = Object.freeze({ ...transformed.value });
+    const unpreserved = findUnpreservedPath(
+      { before: files, after: candidate },
+      step.value.editable,
+      preserves,
+    );
+    if (Option.isSome(unpreserved)) {
+      return Result.err({
+        ...stage,
+        kind: "preservation",
+        path: unpreserved.value,
+      });
+    }
+    const validated = step.value.validate(candidate);
+    if (!Result.isOk(validated)) {
+      return Result.err({
+        ...stage,
+        kind: "validation",
+        reason: validated.error,
+      });
+    }
+    const source = withVersion(candidate[Index], stage.to);
+    if (!Option.isSome(source)) {
+      return Result.err({ ...stage, kind: "preservation", path: Index });
+    }
+    return Result.ok(Object.freeze({ ...candidate, [Index]: source.value }));
+  }
+
+  /**
+   * 移行対象の段階だけに変換と検証を適用する。
    *
    * @param files ルートを含む原文一式
-   * @param migration 現行版と各段階の変換
-   * @param format 保存形式ごとの操作
-   * @returns 移行結果と差分。入力や移行が不正な場合は診断のみ
+   * @param migration 現行版と移行規則
+   * @param prepareStep 適用直前に外部の移行規則を安全に実行できる形にする関数
+   * @returns 移行後の一式と最終差分。失敗時は診断のみ
    */
-  preview(
+  return function preview(
     files: SpecificationFiles,
     migration: SchemaMigration,
-    format: MigrationFormat,
+    prepareStep: (step: MigrationStep) => MigrationStep = (step) => step,
   ): Result<MigrationPreview, MigrationFailure> {
-    const root = format.parse(files[Index]);
+    const root = parse(files[Index]);
     if (!Result.isOk(root)) {
       return Result.err({ kind: "syntax", path: Index, ...root.error });
     }
@@ -202,7 +208,7 @@ export const SchemaMigration = {
       if (path === Index) {
         continue;
       }
-      const parsed = format.parse(source);
+      const parsed = parse(source);
       if (!Result.isOk(parsed)) {
         return Result.err({ kind: "syntax", path, ...parsed.error });
       }
@@ -216,9 +222,10 @@ export const SchemaMigration = {
       Result<SpecificationFiles, MigrationFailure>
     >(
       (previous, stage) =>
-        Result.flatMap(previous, (current) =>
-          migrateStage(current, stage, { migration, format }),
-        ),
+        Result.flatMap(previous, (current) => {
+          const step = Option.fromNullable(migration.steps[stage.from]);
+          return migrateStage(current, stage, Option.map(step, prepareStep));
+        }),
       Result.ok(Object.freeze({ ...files })),
     );
     return Result.map(completed, (current) => {
@@ -228,5 +235,8 @@ export const SchemaMigration = {
       });
       return { files: current, changes };
     });
-  },
-} as const;
+  };
+}
+
+/** 仕様書一式の移行規則。 */
+export const SchemaMigration = { previewWith } as const;
