@@ -1,7 +1,15 @@
 import { expect, test } from "vitest";
+import { MigrationV1ToV2 } from "@/domains/specification/migration-v1-to-v2";
+import { MigrationV2ToV3 } from "@/domains/specification/migration-v2-to-v3";
+import {
+  type SpecificationFiles,
+  type SpecificationV1,
+  type SpecificationV2,
+  VersionedSpecification,
+} from "@/domains/specification/versioned-specification";
 import { Option } from "@/utils/option";
 import { Result } from "@/utils/result";
-import { type MigrationStep, SchemaMigration } from "../index";
+import { SchemaMigration } from "../index";
 
 const Index = "index.yaml";
 const previewText = SchemaMigration.previewWith(
@@ -13,26 +21,35 @@ const previewText = SchemaMigration.previewWith(
       isIntegerAt: () => Number.isInteger(version),
     });
   },
-  ({ before, after }, canEdit) => {
-    return canEdit("title") && before.split("|")[0] === after.split("|")[0];
-  },
-  (source, version) => Option.some(source.replace(/^\d+/, String(version))),
+  VersionedSpecification.advanceWith(
+    ({ before, after }, canEdit) => {
+      return canEdit("title") && before.split("|")[0] === after.split("|")[0];
+    },
+    (source, version) => Option.some(source.replace(/^\d+/, String(version))),
+  ),
 );
 
-function rename(from: 1 | 2): MigrationStep {
-  return {
-    editable: [{ path: Index, key: "title" }],
-    transform: (files) => Result.ok({ [Index]: files[Index] + from }),
-    validate: (files) =>
-      files[Index].startsWith(`${from}|`)
-        ? Result.ok(undefined)
-        : Result.err("検証時の版が異なります"),
-  };
+function rename({ files, version }: SpecificationV1 | SpecificationV2) {
+  return Result.ok({ [Index]: files[Index] + version });
 }
 
+function validateVersion(from: 1 | 2) {
+  return (files: SpecificationFiles) =>
+    files[Index].startsWith(`${from}|`)
+      ? Result.ok(undefined)
+      : Result.err("検証時の版が異なります");
+}
+
+const EditableTitle = [{ path: Index, key: "title" }];
+const First = MigrationV1ToV2.create(EditableTitle, rename, validateVersion(1));
+const Second = MigrationV2ToV3.create(
+  EditableTitle,
+  rename,
+  validateVersion(2),
+);
 const ToThird: SchemaMigration = {
   currentVersion: 3,
-  steps: { 1: rename(1), 2: rename(2) },
+  steps: { 1: First, 2: Second },
 };
 
 test.each([
@@ -51,9 +68,23 @@ test.each([
 test("二段目を適用できないときは一段目の結果を返さない", () => {
   const migration: SchemaMigration = {
     ...ToThird,
-    steps: { 1: rename(1) },
+    steps: { 1: First },
   };
   expect(previewText({ [Index]: "1|書名" }, migration)).toEqual(
     Result.err({ from: 2, to: 3, kind: "missing" }),
+  );
+});
+
+test("表題を変更できるファイルでもファイル自体の削除は拒否する", () => {
+  const path = "extra.yaml";
+  const files = { [Index]: "1|目次", [path]: "1|書名" };
+  const rule = MigrationV1ToV2.create(
+    [{ path, key: "title" }],
+    ({ files }) => Result.ok({ [Index]: files[Index] }),
+    validateVersion(1),
+  );
+  const result = previewText(files, { currentVersion: 2, steps: { 1: rule } });
+  expect(result).toEqual(
+    Result.err({ from: 1, to: 2, kind: "preservation", path }),
   );
 });

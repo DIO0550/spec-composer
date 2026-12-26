@@ -1,7 +1,14 @@
 import { expect, test } from "vitest";
+import { MigrationV2ToV3 } from "@/domains/specification/migration-v2-to-v3";
 import { Result } from "@/utils/result";
 import { previewSchemaMigration } from "../index";
-import { First, libraryFiles, Second } from "./fixtures";
+import {
+  appendTitle,
+  checkTitle,
+  EditableTitle,
+  First,
+  libraryFiles,
+} from "./fixtures";
 
 const UnknownReason = "移行処理で理由を取得できない例外が発生しました。";
 const Unreadable = Object.defineProperty(new Error(), "message", {
@@ -23,14 +30,17 @@ test.each([
   const fail = () => {
     throw error;
   };
-  const operation =
-    kind === "transform" ? { transform: fail } : { validate: fail };
+  const second = MigrationV2ToV3.create(
+    EditableTitle,
+    kind === "transform" ? fail : appendTitle("B"),
+    kind === "validation" ? fail : checkTitle(2, "AB"),
+  );
   const files = libraryFiles(1);
   let result: unknown;
   expect(() => {
     result = previewSchemaMigration(files, {
       currentVersion: 3,
-      steps: { 1: First, 2: { ...Second, ...operation } },
+      steps: { 1: First, 2: second },
     });
   }).not.toThrow();
   expect(result).toEqual(Result.err({ from: 2, to: 3, kind, reason }));

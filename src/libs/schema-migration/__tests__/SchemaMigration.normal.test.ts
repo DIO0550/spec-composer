@@ -1,10 +1,14 @@
 import { expect, test } from "vitest";
+import { MigrationV1ToV2 } from "@/domains/specification/migration-v1-to-v2";
+import { MigrationV2ToV3 } from "@/domains/specification/migration-v2-to-v3";
 import { Result } from "@/utils/result";
-import { type MigrationStep, previewSchemaMigration } from "../index";
+import { previewSchemaMigration } from "../index";
 import {
   appendTitle,
   Book,
   Books,
+  checkTitle,
+  EditableTitle,
   First,
   Index,
   Library,
@@ -26,7 +30,14 @@ test.each([
   [
     2,
     "B",
-    { 1: First, 2: appendTitle({ from: 2, suffix: "B", expected: "B" }) },
+    {
+      1: First,
+      2: MigrationV2ToV3.create(
+        EditableTitle,
+        appendTitle("B"),
+        checkTitle(2, "B"),
+      ),
+    },
   ],
   [1, "AB", ToThird.steps],
 ] as const)("v%i から必要な段階を一度ずつ適用し原本から v3 までの差分だけを返す", (version, suffix, steps) => {
@@ -42,11 +53,11 @@ test.each([
   expect(result).toEqual(Result.ok({ files: after, changes }));
 });
 
-const ImplicitStep: MigrationStep = {
-  editable: [],
-  transform: Result.ok,
-  validate: () => Result.ok(undefined),
-};
+const ImplicitStep = MigrationV1ToV2.create(
+  [],
+  ({ files }) => Result.ok(files),
+  () => Result.ok(undefined),
+);
 
 test.each([
   [

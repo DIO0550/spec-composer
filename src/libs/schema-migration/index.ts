@@ -1,18 +1,19 @@
+import { SchemaMigration } from "@/domains/specification/schema-migration";
 import {
-  type MigrationStep,
-  SchemaMigration,
   type SpecificationFiles,
-} from "@/domains/specification/schema-migration";
+  VersionedSpecification,
+} from "@/domains/specification/versioned-specification";
 import { YamlDocument } from "@/libs/yaml-document";
 import { preservesYaml, withYamlVersion } from "@/libs/yaml-migration";
 import { Result } from "@/utils/result";
 
-export type { MigrationStep };
-
 const previewYaml = SchemaMigration.previewWith(
   YamlDocument.parse,
-  preservesYaml,
-  withYamlVersion,
+  VersionedSpecification.advanceWith(
+    preservesYaml,
+    withYamlVersion,
+    runOperation,
+  ),
 );
 
 /**
@@ -50,20 +51,6 @@ function runOperation<T>(
 }
 
 /**
- * 変換・検証で発生した例外を失敗として返す移行規則を作る。
- *
- * @param step 登録した一段分の処理
- * @returns 例外も失敗として返す変換と検証
- */
-function guardedStep(step: MigrationStep): MigrationStep {
-  return {
-    editable: step.editable,
-    transform: (files) => runOperation(step.transform, files),
-    validate: (files) => runOperation(step.validate, files),
-  };
-}
-
-/**
  * 保存前に確認する移行結果をメモリ上で作る。
  *
  * @param files 原本の一式
@@ -74,7 +61,7 @@ export function previewSchemaMigration(
   files: SpecificationFiles,
   plan: SchemaMigration = { currentVersion: 1, steps: {} },
 ) {
-  const preview = previewYaml(files, plan, guardedStep);
+  const preview = previewYaml(files, plan);
   return Result.mapErr(preview, (error) =>
     error.kind === "syntax" ? { ...error, kind: "yaml" as const } : error,
   );

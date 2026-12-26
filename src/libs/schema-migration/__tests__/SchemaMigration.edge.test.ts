@@ -1,15 +1,19 @@
 import { expect, test } from "vitest";
+import { MigrationV1ToV2 } from "@/domains/specification/migration-v1-to-v2";
+import { MigrationV2ToV3 } from "@/domains/specification/migration-v2-to-v3";
 import { Option } from "@/utils/option";
 import { Result } from "@/utils/result";
-import { type MigrationStep, previewSchemaMigration } from "../index";
+import { previewSchemaMigration } from "../index";
 import {
+  appendTitle,
   Book,
   Comment,
+  checkTitle,
+  EditableTitle,
   Extension,
   First,
   Index,
   libraryFiles,
-  Second,
 } from "./fixtures";
 
 test("製品の現行版を超えた v2 は移行せず宣言行を示す", () => {
@@ -29,12 +33,12 @@ test.each([
   ["変換が未登録", {}, { kind: "missing" }],
   [
     "変換が失敗",
-    { 2: { ...Second, transform: rejected } },
+    { 2: MigrationV2ToV3.create(EditableTitle, rejected, checkTitle(2, "AB")) },
     { kind: "transform", reason: "参照先がありません" },
   ],
   [
     "検証が失敗",
-    { 2: { ...Second, validate: rejected } },
+    { 2: MigrationV2ToV3.create(EditableTitle, appendTitle("B"), rejected) },
     { kind: "validation", reason: "参照先がありません" },
   ],
 ] as const)("二段目の%sなら原本を保ち途中結果を返さない", (_, steps, cause) => {
@@ -63,12 +67,12 @@ test.each([
   before,
   after,
 ]) => {
-  const step: MigrationStep = {
-    editable: Second.editable,
-    transform: (files) =>
+  const step = MigrationV2ToV3.create(
+    EditableTitle,
+    ({ files }) =>
       Result.ok({ ...files, [path]: files[path].replace(before, after) }),
-    validate: () => Result.ok(undefined),
-  };
+    () => Result.ok(undefined),
+  );
   const original = libraryFiles(1);
   const result = previewSchemaMigration(original, {
     currentVersion: 3,
@@ -83,7 +87,9 @@ test.each([
 test("版のアンカーが未知フィールドから参照されていれば版更新を拒む", () => {
   const root = "schemaVersion: &v 1\nx-extra: *v\n";
   const original = { ...libraryFiles(1), [Index]: root };
-  const step = { ...First, validate: () => Result.ok(undefined) };
+  const step = MigrationV1ToV2.create(EditableTitle, appendTitle("A"), () =>
+    Result.ok(undefined),
+  );
   const result = previewSchemaMigration(original, {
     currentVersion: 2,
     steps: { 1: step },

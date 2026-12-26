@@ -1,9 +1,20 @@
 import { expect, test } from "vitest";
+import { MigrationV1ToV2 } from "@/domains/specification/migration-v1-to-v2";
 import { Result } from "@/utils/result";
-import { type MigrationStep, previewSchemaMigration } from "../index";
-import { Book, First, Index, libraryFiles, Title, ToThird } from "./fixtures";
+import { previewSchemaMigration } from "../index";
+import {
+  appendTitle,
+  Book,
+  checkTitle,
+  EditableTitle,
+  First,
+  Index,
+  libraryFiles,
+  Title,
+  ToThird,
+} from "./fixtures";
 
-function toSecond(step: MigrationStep = First) {
+function toSecond(step: MigrationV1ToV2 = First) {
   return { currentVersion: 2, steps: { 1: step } } as const;
 }
 const FirstStage = { from: 1, to: 2 } as const;
@@ -23,7 +34,9 @@ test.each([Index, Book])("%s の構文が不正なら変換前に診断を返す
 
 test("一段目の検証失敗で移行を止める", () => {
   const reason = "書名が重複しています";
-  const step = { ...First, validate: () => Result.err(reason) };
+  const step = MigrationV1ToV2.create(EditableTitle, appendTitle("A"), () =>
+    Result.err(reason),
+  );
   const steps = { ...ToThird.steps, 1: step };
   expect(
     previewSchemaMigration(libraryFiles(1), { ...ToThird, steps }),
@@ -32,10 +45,11 @@ test("一段目の検証失敗で移行を止める", () => {
 
 test("変換が入力を書き換えようとしても原本を保って失敗段階を返す", () => {
   const original = libraryFiles(1);
-  const step: MigrationStep = {
-    ...First,
-    transform: (files) => Result.ok(Object.assign(files, { [Book]: Title })),
-  };
+  const step = MigrationV1ToV2.create(
+    EditableTitle,
+    ({ files }) => Result.ok(Object.assign(files, { [Book]: Title })),
+    checkTitle(1, "A"),
+  );
   const result = previewSchemaMigration(original, toSecond(step));
   expect(original).toEqual(libraryFiles(1));
   expect(result).toMatchObject({ error: { ...FirstStage, kind: "transform" } });
@@ -56,10 +70,11 @@ test.each([
   ],
 ])("書名の変更を許しても%sは拒否する", (_, before, after) => {
   const original = { ...libraryFiles(1), [Book]: before };
-  const step: MigrationStep = {
-    ...First,
-    transform: (files) => Result.ok({ ...files, [Book]: after }),
-  };
+  const step = MigrationV1ToV2.create(
+    EditableTitle,
+    ({ files }) => Result.ok({ ...files, [Book]: after }),
+    checkTitle(1, "A"),
+  );
   const result = previewSchemaMigration(original, toSecond(step));
   expect(result).toEqual(
     Result.err({ ...FirstStage, kind: "preservation", path: Book }),
@@ -74,11 +89,11 @@ test.each([
   ["ファイルの削除", Book, withoutBook],
   ["変更を許可した版の先取り", Index, libraryFiles(2)],
 ] as const)("%sは保全できなかったファイルを示す", (_, path, files) => {
-  const step: MigrationStep = {
-    ...First,
-    editable: [{ path: Index, key: "schemaVersion" }],
-    transform: () => Result.ok(files),
-  };
+  const step = MigrationV1ToV2.create(
+    [{ path: Index, key: "schemaVersion" }],
+    () => Result.ok(files),
+    checkTitle(1, "A"),
+  );
   const result = previewSchemaMigration(libraryFiles(1), toSecond(step));
   expect(result).toEqual(
     Result.err({ ...FirstStage, kind: "preservation", path }),

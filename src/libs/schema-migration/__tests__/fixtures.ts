@@ -1,5 +1,11 @@
+import { MigrationV1ToV2 } from "@/domains/specification/migration-v1-to-v2";
+import { MigrationV2ToV3 } from "@/domains/specification/migration-v2-to-v3";
+import type {
+  SpecificationFiles,
+  SpecificationV1,
+  SpecificationV2,
+} from "@/domains/specification/versioned-specification";
 import { Result } from "@/utils/result";
-import type { MigrationStep } from "../index";
 
 export const Index = "index.yaml";
 export const Book = "books/index.yaml";
@@ -17,35 +23,37 @@ export function libraryFiles(version: 1 | 2 | 3, suffix = "") {
   };
 }
 
-export function appendTitle({
-  from,
-  suffix,
-  expected,
-}: {
-  from: 1 | 2;
-  suffix: string;
-  expected: string;
-}): MigrationStep {
-  return {
-    editable: [{ path: Book, key: "title" }],
-    transform: (files) =>
-      Result.ok({
-        ...files,
-        [Book]: files[Book].replace(Comment, suffix + Comment),
-      }),
-    validate(files) {
-      const candidate = libraryFiles(from, expected);
-      const matches =
-        files[Index] === candidate[Index] && files[Book] === candidate[Book];
-      return matches
-        ? Result.ok(undefined)
-        : Result.err("表題または更新前の版が異なります");
-    },
+export const EditableTitle = [{ path: Book, key: "title" }];
+
+export function appendTitle(suffix: string) {
+  return ({ files }: SpecificationV1 | SpecificationV2) =>
+    Result.ok({
+      ...files,
+      [Book]: files[Book].replace(Comment, suffix + Comment),
+    });
+}
+
+export function checkTitle(from: 1 | 2, expected: string) {
+  return (files: SpecificationFiles) => {
+    const candidate = libraryFiles(from, expected);
+    const matches =
+      files[Index] === candidate[Index] && files[Book] === candidate[Book];
+    return matches
+      ? Result.ok(undefined)
+      : Result.err("表題または更新前の版が異なります");
   };
 }
 
-export const First = appendTitle({ from: 1, suffix: "A", expected: "A" });
-export const Second = appendTitle({ from: 2, suffix: "B", expected: "AB" });
+export const First = MigrationV1ToV2.create(
+  EditableTitle,
+  appendTitle("A"),
+  checkTitle(1, "A"),
+);
+export const Second = MigrationV2ToV3.create(
+  EditableTitle,
+  appendTitle("B"),
+  checkTitle(2, "AB"),
+);
 export const ToThird = {
   currentVersion: 3,
   steps: { 1: First, 2: Second },

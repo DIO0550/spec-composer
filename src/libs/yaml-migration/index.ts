@@ -1,4 +1,4 @@
-import type { MigrationStage } from "@/domains/specification/schema-migration";
+import type { MigrationStage } from "@/domains/specification/versioned-specification";
 import { YamlDocument } from "@/libs/yaml-document";
 import { ObjectEx } from "@/utils/object-ex";
 import { Option } from "@/utils/option";
