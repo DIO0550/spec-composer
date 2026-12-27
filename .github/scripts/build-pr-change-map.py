@@ -94,13 +94,15 @@ BinaryProbeBytes = 8000
 # コミットのファイルごとの差分は、この行数で切る。
 MaxPatchLines = 2000
 # コミットの読み出し。`git log -z` はコミットの間に NUL を挟むので、欄も NUL で区切って CommitFields の長さごとに読む。
-CommitFields = ("%H", "%P", "%aI", "%s", "%b")
+# %s では空行のない署名が件名と 1 行に連結されるため、署名を除くまでは改行を残す。
+CommitFields = ("%H", "%P", "%aI", "%B")
 CommitFormat = "%x00".join(CommitFields)
 # -by 署名は段落を問わず、折り返しも除く。author 等は字下げした技術例にも現れるため行頭だけを見る。
 IdentityTrailer = re.compile(
     r"^(?:[ \t]*[a-z][a-z0-9-]*-by|author|committer|cc)[ \t]*:[^\n]*(?:\n[ \t]+[^\n]*)*(?:\n|$)",
     re.I | re.M,
 )
+CodeFence = re.compile(r"^ {0,3}(`{3,}|~{3,})([^\n]*)$", re.M)
 # 引数の名前。どれも必須。
 Options = ("--base", "--head", "--pr", "--head-branch", "--base-branch")
 
@@ -664,13 +666,33 @@ def commit_files(sha: str) -> list[dict]:
     return sorted(({**file, **patch_of(sha, file)} for file in files), key=lambda file: file["path"])
 
 
+def without_signatures(message: str) -> str:
+    """閉じたコード例はそのまま残す。閉じ忘れた例の後ろにも署名があり得る。"""
+    parts = []
+    start = 0
+    opening = None
+    for fence in CodeFence.finditer(message):
+        if opening is None:
+            opening = fence
+            continue
+        if not fence[1].startswith(opening[1]) or fence[2].strip():
+            continue
+        parts.append(IdentityTrailer.sub("", message[start : opening.start()]))
+        parts.append(message[opening.start() : fence.end()])
+        start = fence.end()
+        opening = None
+    parts.append(IdentityTrailer.sub("", message[start:]))
+    return "".join(parts)
+
+
 def commit_of(record: list[str]) -> dict:
     """`git log` の 1 コミット分の欄(`CommitFields` の順)から、地図のコミットを作る。"""
-    sha, parents, date, subject, body = record
+    sha, parents, date, message = record
     merge = len(parents.split()) > 1
     files = [] if merge else commit_files(sha)
-    public_body = IdentityTrailer.sub("", body).rstrip("\n")
-    return {"sha": sha, "merge": merge, "date": date, "subject": subject, "body": public_body, "files": files}
+    title, _, body = without_signatures(message).strip("\n").partition("\n\n")
+    subject = title.replace("\n", " ")
+    return {"sha": sha, "merge": merge, "date": date, "subject": subject, "body": body.lstrip("\n"), "files": files}
 
 
 def commits_between(base: str, head: str) -> list[dict]:

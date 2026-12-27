@@ -281,12 +281,35 @@ commit_at 2026-01-10T00:00:00+00:00 --allow-empty -m identities -m 'Author: 執�
 Committer: 登録者 <committer@example.com>
 Cc: 共有先 <cc@example.com>
 Refs: #42'
+commit_at 2026-01-11T00:00:00+00:00 --allow-empty -m '題の
+続き
+Co-authored-by: 共同作成者 <subject@example.com>' -m '本文'
+commit_at 2026-01-12T00:00:00+00:00 --allow-empty -m examples -m '```yaml
+author: null
+order-by: date
+  required: true
+```
+Signed-off-by: 確認者 <between@example.com>
+~~~yaml
+author: null
+order-by: date
+  required: true
+~~~
+Reviewed-by: 確認者 <after@example.com>'
+commit_at 2026-01-13T00:00:00+00:00 --allow-empty -m incomplete -m '```yaml
+Co-authored-by: 協力者 <unfinished@example.com>'
+commit_at 2026-01-14T00:00:00+00:00 --allow-empty --allow-empty-message -m ''
 messages="$work/messages.json"
 python3 "$builder" --base "$base" --head HEAD --pr 12 "${branches[@]}" > "$messages" || exit 1
 report holds "$(outcome_of "$messages" 'm["commits"][0]["body"] == "説明"')" "本文直後の共同著者を除く"
 report holds "$(outcome_of "$messages" 'm["commits"][1]["body"] == ""')" "空行で分かれた複数の署名を除く"
 report holds "$(outcome_of "$messages" 'm["commits"][2]["body"] == "    author: null\n    required: true"')" "字下げした技術例だけの段落を保持する"
 report holds "$(outcome_of "$messages" 'm["commits"][3]["body"] == "Refs: #42"')" "作者・コミットした人・共有先を除いて参照情報を保持する"
+report holds "$(outcome_of "$messages" 'all(value not in json.dumps(m, ensure_ascii=False) for value in ("共同作成者", "subject@example.com"))')" "件名直後の共同著者は地図のどこにも載らない"
+report holds "$(outcome_of "$messages" '(m["commits"][4]["subject"], m["commits"][4]["body"]) == ("題の 続き", "本文")')" "署名を除いた複数行の件名をつなぎ本文と分ける"
+report holds "$(outcome_of "$messages" 'm["commits"][5]["body"] == "```yaml\nauthor: null\norder-by: date\n  required: true\n```\n~~~yaml\nauthor: null\norder-by: date\n  required: true\n~~~"')" "両種のフェンス内の技術例を残し外の署名だけを除く"
+report holds "$(outcome_of "$messages" '"unfinished@example.com" not in json.dumps(m)')" "閉じていないフェンスで署名を露出させない"
+report holds "$(outcome_of "$messages" 'm["commits"][7]["subject"] == m["commits"][7]["body"] == ""')" "空のメッセージは件名も本文も空になる"
 
 cases_before=$cases_reported
 while IFS='|' read -r label expression; do
