@@ -1,0 +1,460 @@
+{
+  "version": 1,
+  "pr": 105,
+  "sha": "0e54b55ff3b8d42b7b1133b0fca8cb0c69711b8b5eb3560bd9899bbd455b7c8c",
+  "issue": 104,
+  "overview": {
+    "title": "仕様書の読み込みを担う層を infra に統一",
+    "lead": "仕様書の読み方は同じです。YAML を解析する場所と、そこを検査する規約・ツールの参照先をまとめて変更しました。",
+    "before": [
+      {
+        "text": "ファイル入出力と外部形式の解釈は libs が担当。検査やレビュー対象の判定にもこの名前が使われていました。"
+      }
+    ],
+    "after": [
+      {
+        "text": "同じ処理を infra に移し、依存の制限・レビュー対象・変更マップも新しい名前で判定します。"
+      }
+    ],
+    "highlights": [
+      {
+        "title": "本体は同じ",
+        "text": "解析本体は内容を変えずに移動しています。",
+        "go": {
+          "kind": "file",
+          "path": "src/infra/yaml-document/index.ts"
+        }
+      },
+      {
+        "title": "依存の向き",
+        "text": "ドメインからの利用はテストに限ります。",
+        "go": {
+          "kind": "file",
+          "path": ".oxlintrc.json"
+        }
+      },
+      {
+        "title": "レビューの選定",
+        "text": "外部からの入力に関わる変更を引き続き検出します。",
+        "go": {
+          "kind": "file",
+          "path": ".github/scripts/select-reviewers.sh"
+        }
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "read",
+      "label": "仕様書の読み込み",
+      "role": "入力した YAML を解析し、原文と宣言位置を保持します。"
+    },
+    {
+      "id": "checks",
+      "label": "変更の検査",
+      "role": "新しいパスを条件に使い、依存関係や担当者の判定を維持します。"
+    }
+  ],
+  "layerRoles": [
+    {
+      "layer": "infra",
+      "role": "YAML の解析、外部データの読み書きと変換を受け持つ層です。"
+    },
+    {
+      "layer": "ハーネス",
+      "role": "配置を制約し、レビューや解説の対象を選びます。"
+    }
+  ],
+  "concepts": [
+    {
+      "path": "src/infra/yaml-document/index.ts",
+      "name": "YAML の解析",
+      "role": "解析結果と原文上の位置を提供する。",
+      "feature": "read"
+    },
+    {
+      "path": "src/infra/yaml-document/__tests__/YamlDocument.normal.test.ts",
+      "name": "原文の保持",
+      "role": "コメントと改行が保たれるか確かめる。",
+      "feature": "read"
+    },
+    {
+      "path": "src/domains/specification/schema-version/__tests__/SchemaVersion.normal.test.ts",
+      "name": "バージョン判定のテスト",
+      "role": "実際に解析した目次で判定を確かめる。",
+      "feature": "read"
+    },
+    {
+      "path": "rules/architecture.md",
+      "name": "配置の規約",
+      "role": "外部との境界の責務を定める。",
+      "feature": "checks"
+    },
+    {
+      "path": ".oxlintrc.json",
+      "name": "依存の検査",
+      "role": "ドメイン本体からの参照を禁止する。",
+      "feature": "checks"
+    },
+    {
+      "path": ".github/scripts/select-reviewers.sh",
+      "name": "レビュー対象の選択",
+      "role": "入力を扱う層の変更を検出する。",
+      "feature": "checks"
+    },
+    {
+      "path": ".github/scripts/build-pr-change-map.py",
+      "name": "変更の地図",
+      "role": "移動先を専用の層として表示する。",
+      "feature": "checks"
+    },
+    {
+      "path": "src/domains/specification/schema-version/__tests__/SchemaVersion.edge.test.ts",
+      "name": "将来形式のテスト",
+      "role": "未対応のバージョンを検出し、指定位置を正しく返すことを確認する。",
+      "feature": "read"
+    },
+    {
+      "path": "src/infra/yaml-document/__tests__/YamlDocument.edge.test.ts",
+      "name": "重複キーのテスト",
+      "role": "入力形式に誤りがあれば原因と行番号を伝える。",
+      "feature": "read"
+    },
+    {
+      "path": "src/domains/specification/schema-version/index.ts",
+      "name": "バージョン判定",
+      "role": "解析結果を受け取る。解析ライブラリへの直接依存は不要。",
+      "feature": "read"
+    }
+  ],
+  "actors": [
+    {
+      "id": "developer",
+      "label": "開発者",
+      "role": "変更後の振る舞いを確かめる人"
+    }
+  ],
+  "messages": [
+    {
+      "id": "run",
+      "from": "developer",
+      "to": "src/domains/specification/schema-version/__tests__/SchemaVersion.normal.test.ts",
+      "kind": "cmd",
+      "name": "目次の読み込みを検証",
+      "code": "pnpm test:run",
+      "via": "exec"
+    },
+    {
+      "id": "parse",
+      "from": "src/domains/specification/schema-version/__tests__/SchemaVersion.normal.test.ts",
+      "to": "src/infra/yaml-document/index.ts",
+      "kind": "qry",
+      "name": "目次の解析を依頼",
+      "code": "YamlDocument.parse(source)",
+      "via": "call",
+      "status": "changed",
+      "payload": "目次の原文",
+      "returns": "バージョンを確認できる解析結果"
+    }
+  ],
+  "flows": [
+    {
+      "id": "test",
+      "label": "既存の目次を読み込めるか確かめる",
+      "gist": "テストから解析を呼ぶ経路だけが変わります。",
+      "steps": [
+        "run",
+        "parse"
+      ],
+      "beforeSteps": [
+        "run",
+        "parse"
+      ],
+      "stepChanges": [
+        {
+          "beforeStep": 1,
+          "afterStep": 1
+        },
+        {
+          "status": "changed",
+          "beforeStep": 2,
+          "afterStep": 2,
+          "beforeText": "@/libs/yaml-document から読み込む",
+          "afterText": "@/infra/yaml-document から読み込む",
+          "change": "参照先の層名を統一。引数と戻り値は同じ。"
+        }
+      ]
+    }
+  ],
+  "commitStories": [
+    {
+      "sha": "0e54b55ff3b8d42b7b1133b0fca8cb0c69711b8b5eb3560bd9899bbd455b7c8c",
+      "phase": "core",
+      "role": "解析処理の移動と検査条件の変更を同時に反映",
+      "why": "移動だけが先に入ると、依存制約とセキュリティレビューが移動先に適用されないためです。",
+      "flows": [
+        "test"
+      ],
+      "review": [
+        "YAML 本体とテストの内容が同じか",
+        "新しいパスで禁止と許可がともに効くか"
+      ],
+      "featureRanges": [
+        {
+          "path": "src/domains/specification/schema-version/__tests__/SchemaVersion.normal.test.ts",
+          "start": 2,
+          "end": 2,
+          "feature": "read",
+          "text": "実物の読み込み先を変更"
+        },
+        {
+          "path": ".github/scripts/select-reviewers.sh",
+          "start": 31,
+          "end": 31,
+          "feature": "checks",
+          "text": "セキュリティレビューを継続"
+        },
+        {
+          "path": ".github/scripts/build-pr-change-map.py",
+          "start": 63,
+          "end": 63,
+          "feature": "checks",
+          "text": "層の表示順を維持"
+        }
+      ]
+    }
+  ],
+  "suites": [
+    {
+      "id": "source",
+      "file": "src/infra/yaml-document/__tests__/YamlDocument.normal.test.ts",
+      "label": "原文の取り扱い"
+    },
+    {
+      "id": "ver",
+      "file": "src/domains/specification/schema-version/__tests__/SchemaVersion.edge.test.ts",
+      "label": "バージョン判定"
+    },
+    {
+      "id": "key",
+      "file": "src/infra/yaml-document/__tests__/YamlDocument.edge.test.ts",
+      "label": "入力の誤り"
+    }
+  ],
+  "tests": [
+    {
+      "id": "crlf",
+      "name": "コメントと CRLF を含む原文をそのまま保持する",
+      "suite": "source",
+      "techniques": [
+        "regression"
+      ],
+      "why": "保存前の差分を比較するとき、解析だけで文字列が変わると意図しない変更が混ざります。",
+      "given": "コメントと CRLF 改行を含む目次",
+      "when": "目次を解析する",
+      "then": "返された原文は入力と完全に一致する",
+      "targets": [
+        "src/infra/yaml-document/index.ts"
+      ],
+      "excerpt": {
+        "path": "src/infra/yaml-document/__tests__/YamlDocument.normal.test.ts",
+        "start": 13,
+        "end": 16,
+        "text": "test(\"コメントと CRLF を含む原文をそのまま保持する\", () => {\n  const source = \"# 目次\\r\\ntitle: 図書貸出システム\\r\\n\";\n  expect(Result.unwrap(YamlDocument.parse(source)).source).toBe(source);\n});"
+      }
+    },
+    {
+      "id": "future",
+      "suite": "ver",
+      "name": "空行の後で v2 を宣言すると未対応の版としてキーの行を示す",
+      "techniques": [
+        "error",
+        "regression"
+      ],
+      "why": "パスの変更で、実際の解析結果とバージョン判定をつなぐテストが失われていないことを確かめます。",
+      "given": "先頭は空行、2行目にキー、3行目に値がある目次",
+      "when": "解析した目次のバージョンを判定する",
+      "then": "未対応と判定し、キーが書かれた2行目を示す",
+      "excerpt": {
+        "path": "src/domains/specification/schema-version/__tests__/SchemaVersion.edge.test.ts",
+        "start": 27,
+        "end": 33,
+        "text": "test(\"空行の後で v2 を宣言すると未対応の版としてキーの行を示す\", () => {\n  const source = `\\nschemaVersion:\\n  2\\n${Index}`;\n  const root = Result.unwrap(YamlDocument.parse(source));\n  expect(SchemaVersion.fromRoot(root)).toEqual(\n    Result.err({ ...Location, kind: \"unsupported\", line: Option.some(2) }),\n  );\n});"
+      },
+      "targets": [
+        "src/domains/specification/schema-version/index.ts",
+        "src/infra/yaml-document/index.ts"
+      ]
+    },
+    {
+      "id": "duplicate",
+      "suite": "key",
+      "name": "キーが重複したときは後の宣言行と原因を示す",
+      "techniques": [
+        "error"
+      ],
+      "why": "不正な入力の診断も従来どおりであることを確かめます。",
+      "given": "同じキーが続く文書",
+      "when": "文書を解析する",
+      "then": "重複の原因と2行目を示す",
+      "excerpt": {
+        "path": "src/infra/yaml-document/__tests__/YamlDocument.edge.test.ts",
+        "start": 24,
+        "end": 29,
+        "text": "test(\"キーが重複したときは後の宣言行と原因を示す\", () => {\n  const result = YamlDocument.parse(DuplicateTitle);\n  expect(result).toMatchObject({\n    error: { line: 2, message: expect.stringMatching(/重複|unique/i) },\n  });\n});"
+      },
+      "targets": [
+        "src/infra/yaml-document/index.ts"
+      ]
+    }
+  ],
+  "impact": {
+    "title": "利用者の操作は変わりません",
+    "lead": "ファイルの書き直しや変換は不要です。",
+    "kept": [
+      {
+        "text": "目次のコメントと改行は解析後もそのまま保持します。",
+        "tests": [
+          "crlf"
+        ]
+      },
+      {
+        "text": "既存の仕様書を開く手順も、バージョンの扱いも同じです。",
+        "tests": [
+          "future"
+        ]
+      },
+      {
+        "text": "同じ項目を重複して書くと、後の行の位置が分かります。",
+        "tests": [
+          "duplicate"
+        ]
+      }
+    ]
+  },
+  "calls": {
+    "boxes": [],
+    "edges": [],
+    "gist": "呼び出しの追加や削除はありません。",
+    "text": "既存テストの参照先のパスが変わりました。モジュールの図で移動先を確認できます。"
+  },
+  "primers": [
+    {
+      "id": "boundary",
+      "kind": "codebase",
+      "category": "設計",
+      "label": "外部との境界",
+      "gist": "外部データの形式に関わる処理をまとめる場所が infra です。",
+      "status": "changed",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "YAML 解析のように外部の形式を扱う処理と、章や節の整合性を判断する処理を分けます。"
+        },
+        {
+          "kind": "rule",
+          "text": "ドメイン本体は infra を参照できません。テストからは実際に解析した文書を使えます。"
+        },
+        {
+          "kind": "memo",
+          "text": "将来の保存形式やマイグレーションの設計変更は今回の対象外です。"
+        },
+        {
+          "kind": "history",
+          "text": "別の層を増やすと既存の解析処理をどちらに置くか迷うため、これまでの一つの層を保って役割が分かる名前に改めました。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": "rules/architecture.md",
+          "text": "層をどう分けるかを定める規約"
+        },
+        {
+          "path": ".oxlintrc.json",
+          "text": "禁止する依存を検出する設定"
+        }
+      ],
+      "tests": [
+        "crlf"
+      ],
+      "flows": [
+        "test"
+      ],
+      "seeAlso": [
+        "match"
+      ]
+    },
+    {
+      "id": "match",
+      "kind": "language",
+      "category": "静的解析",
+      "label": "パスに合致するファイルを検査する仕組み",
+      "gist": "規約にフォルダ名を使う検査では、移動しても構文エラーにならず、検査の対象だけが消えることがあります。",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "例えば、禁止された方向の import を含む小さなテスト用ファイルを移動先に置き、正しく拒否されるか調べます。無違反のコードに対して検査を実行するだけでは、この漏れは分かりません。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": ".github/scripts/oxlint-config-cases.sh",
+            "start": 141,
+            "end": 143,
+            "text": "deny|no-restricted-imports|infra で services を import すると止まる|src/infra/probe/index.{ext}|import { probe } from \"@/services/probe\";\\nexport const p = probe;\ndeny|no-restricted-imports|domains で infra を import すると止まる|src/domains/session/probe/index.{ext}|import { probe } from \"@/infra/probe\";\\nexport const p = probe;\npass|no-restricted-imports|domains のテストは infra を import できる|src/domains/session/probe/__tests__/probe.normal.test.{ext}|import { probe } from \"@/infra/probe\";\\nexport const p = probe;"
+          }
+        },
+        {
+          "kind": "memo",
+          "text": "別の作業コピーで判定対象を旧名に戻すと、四つの拡張子で違反を見落とし、検査が失敗しました。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".oxlintrc.json",
+          "text": "対象パスと禁止する参照先"
+        },
+        {
+          "path": ".github/scripts/oxlint-config-cases.sh",
+          "text": "許可と拒否を実際に確かめる例"
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "deps",
+      "kind": "yesno",
+      "title": "テストと本体の違い",
+      "prompt": "ドメインのテストが YAML 解析を利用できれば、本体も直接利用できるでしょうか。",
+      "holds": false,
+      "why": "テストから実データを渡すための例外です。本体からの依存は禁止されています。",
+      "go": [
+        {
+          "kind": "file",
+          "path": ".oxlintrc.json"
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "kind": "choice",
+      "title": "レビュー範囲",
+      "prompt": "解析処理だけを移動し、レビューの選択条件をそのままにすると何が起こり得ますか。",
+      "options": [
+        "ファイルが自動保存される",
+        "移動先だけを編集したときにセキュリティレビューの対象から漏れる",
+        "保存形式が変わる",
+        "改行が変換される"
+      ],
+      "answer": 2,
+      "why": "選択条件には変更ファイルのパスが使われるためです。",
+      "go": [
+        {
+          "kind": "file",
+          "path": ".github/scripts/select-reviewers.sh"
+        }
+      ]
+    }
+  ]
+}
