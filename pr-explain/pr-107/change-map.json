@@ -4,7 +4,7 @@
   "headBranch": "feature/106-pr-explain",
   "baseBranch": "main",
   "mergeBase": "536e8724070ba94c8b424d21ac1d2e8bccb8f7c3f3ce6f07a894b896cc21ec66",
-  "head": "8a0135a4870b3b07fb74176a3b86b7ef2d61e500b4bf74363c30a228f4625bad",
+  "head": "342374bf7321767b22b1315fa5b130e948775fdcb2e4e9c00574750ebbefeb78",
   "groups": [
     {
       "label": "docs",
@@ -61,7 +61,7 @@
           "path": ".github/scripts/build-pr-change-map-cases.sh",
           "status": "M",
           "oldPath": null,
-          "additions": 35,
+          "additions": 58,
           "deletions": 3,
           "changed": true,
           "target": null
@@ -70,7 +70,7 @@
           "path": ".github/scripts/build-pr-change-map.py",
           "status": "M",
           "oldPath": null,
-          "additions": 12,
+          "additions": 34,
           "deletions": 6,
           "changed": true,
           "target": null
@@ -389,6 +389,41 @@
           "deletions": 6,
           "patch": "@@ -26,13 +26,15 @@ pnpm check\n \n ## 外部への公開と自動マージ\n \n-GitHub Pages と自動マージのワークフローは、次のリポジトリ変数が文字列 `true` の場合だけ実行する。初期状態ではいずれも無効。通常の検査と独立している。\n+GitHub Pages の配信元は `gh-pages` ブランチのルートに設定する。解説・Storybook・画像比較の公開にリポジトリ変数は不要。ブランチへの配置とサイトでの配信は別なので、設定後に公開 URL でも確認する。\n \n-| 変数 | 有効にする前に確認すること |\n-| --- | --- |\n-| ENABLE_PR_EXPLAIN | PR の差分と解説を公開できること。gh-pages ブランチを配信元にする |\n-| ENABLE_STORYBOOK_PAGES | story が存在し、プレビューと画像差分を公開できること。main の基準画像を先に作る |\n-| ENABLE_RECORD_AUTO_MERGE | main に必須チェックを設定し、GitHub で自動マージを許可する。対象は記録専用 PR |\n+- 同じリポジトリの通常 PR では、変更の地図とページの枠を配置してから、解説の URL を専用の固定コメントで案内する。Storybook のプレビューと画像比較は独立して動く。フォークと Dependabot の PR からは公開しない。\n+- [解説の作成手順](../.claude/skills/pr-explain/SKILL.md)に従って解説文を追加する。記録専用 PR は地図を残し、解説の案内・プレビュー・画像比較を省く。PR を閉じた後も解説ページは残る。\n+- `main` への push で Storybook と画像比較の基準を配置する。解説の一覧は `main` への push と PR Explain の完了時に作り直す。\n+\n+**公開前の確認**　地図の生成時に Git の作者欄と共同著者・署名などの行を除く。自由記述の個人名は自動判別できない。PR 作成・追加 push の前に、PR の題、ブランチ名、コミットの件名と本文、差分に個人名やメールアドレスを含めていないことを確認する。解説文も配置前に確認する。\n+\n+記録専用 PR の自動マージは `ENABLE_RECORD_AUTO_MERGE` が文字列 `true` の場合だけ実行する。有効にする前に `main` の必須チェックを設定し、GitHub で自動マージを許可する。\n \n ## 移植元\n ",
           "patchLines": 22,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "342374bf7321767b22b1315fa5b130e948775fdcb2e4e9c00574750ebbefeb78",
+      "merge": false,
+      "date": "2026-12-27T23:27:18+09:00",
+      "subject": "🐛 [Bug Fix]: #106 件名直後の署名を除きコード例を保持する",
+      "body": "- Git のメッセージの改行を保ったまま署名を除いてから件名を組み立てる\n- 閉じたコードブロックの内外を区別し、技術例を保持する\n- 実際の履歴を使った判定を5件追加する\n\n背景\n件名直後の記名行は Git によって件名に連結される。設定例にも署名と同じ形の行がある。\n\n採用理由\n元の行を見て署名を判定すれば、件名の文章とコード例の両方を維持できる。\n\n代替案\n整形済みの件名から署名の位置を推測すると、文中の用語まで削り得る。\n\n影響とトレードオフ\n閉じていないコードブロックでは署名の除外を優先する。例に直接書かれた氏名は公開前に確認する。\n\n参考\n#106",
+      "files": [
+        {
+          "path": ".github/scripts/build-pr-change-map-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 23,
+          "deletions": 0,
+          "patch": "@@ -281,12 +281,35 @@ commit_at 2026-01-10T00:00:00+00:00 --allow-empty -m identities -m 'Author: 執\n Committer: 登録者 <committer@example.com>\n Cc: 共有先 <cc@example.com>\n Refs: #42'\n+commit_at 2026-01-11T00:00:00+00:00 --allow-empty -m '題の\n+続き\n+Co-authored-by: 共同作成者 <subject@example.com>' -m '本文'\n+commit_at 2026-01-12T00:00:00+00:00 --allow-empty -m examples -m '```yaml\n+author: null\n+order-by: date\n+  required: true\n+```\n+Signed-off-by: 確認者 <between@example.com>\n+~~~yaml\n+author: null\n+order-by: date\n+  required: true\n+~~~\n+Reviewed-by: 確認者 <after@example.com>'\n+commit_at 2026-01-13T00:00:00+00:00 --allow-empty -m incomplete -m '```yaml\n+Co-authored-by: 協力者 <unfinished@example.com>'\n+commit_at 2026-01-14T00:00:00+00:00 --allow-empty --allow-empty-message -m ''\n messages=\"$work/messages.json\"\n python3 \"$builder\" --base \"$base\" --head HEAD --pr 12 \"${branches[@]}\" > \"$messages\" || exit 1\n report holds \"$(outcome_of \"$messages\" 'm[\"commits\"][0][\"body\"] == \"説明\"')\" \"本文直後の共同著者を除く\"\n report holds \"$(outcome_of \"$messages\" 'm[\"commits\"][1][\"body\"] == \"\"')\" \"空行で分かれた複数の署名を除く\"\n report holds \"$(outcome_of \"$messages\" 'm[\"commits\"][2][\"body\"] == \"    author: null\\n    required: true\"')\" \"字下げした技術例だけの段落を保持する\"\n report holds \"$(outcome_of \"$messages\" 'm[\"commits\"][3][\"body\"] == \"Refs: #42\"')\" \"作者・コミットした人・共有先を除いて参照情報を保持する\"\n+report holds \"$(outcome_of \"$messages\" 'all(value not in json.dumps(m, ensure_ascii=False) for value in (\"共同作成者\", \"subject@example.com\"))')\" \"件名直後の共同著者は地図のどこにも載らない\"\n+report holds \"$(outcome_of \"$messages\" '(m[\"commits\"][4][\"subject\"], m[\"commits\"][4][\"body\"]) == (\"題の 続き\", \"本文\")')\" \"署名を除いた複数行の件名をつなぎ本文と分ける\"\n+report holds \"$(outcome_of \"$messages\" 'm[\"commits\"][5][\"body\"] == \"```yaml\\nauthor: null\\norder-by: date\\n  required: true\\n```\\n~~~yaml\\nauthor: null\\norder-by: date\\n  required: true\\n~~~\"')\" \"両種のフェンス内の技術例を残し外の署名だけを除く\"\n+report holds \"$(outcome_of \"$messages\" '\"unfinished@example.com\" not in json.dumps(m)')\" \"閉じていないフェンスで署名を露出させない\"\n+report holds \"$(outcome_of \"$messages\" 'm[\"commits\"][7][\"subject\"] == m[\"commits\"][7][\"body\"] == \"\"')\" \"空のメッセージは件名も本文も空になる\"\n \n cases_before=$cases_reported\n while IFS='|' read -r label expression; do",
+          "patchLines": 36,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/build-pr-change-map.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 26,
+          "deletions": 4,
+          "patch": "@@ -94,13 +94,15 @@ BinaryProbeBytes = 8000\n # コミットのファイルごとの差分は、この行数で切る。\n MaxPatchLines = 2000\n # コミットの読み出し。`git log -z` はコミットの間に NUL を挟むので、欄も NUL で区切って CommitFields の長さごとに読む。\n-CommitFields = (\"%H\", \"%P\", \"%aI\", \"%s\", \"%b\")\n+# %s では空行のない署名が件名と 1 行に連結されるため、署名を除くまでは改行を残す。\n+CommitFields = (\"%H\", \"%P\", \"%aI\", \"%B\")\n CommitFormat = \"%x00\".join(CommitFields)\n # -by 署名は段落を問わず、折り返しも除く。author 等は字下げした技術例にも現れるため行頭だけを見る。\n IdentityTrailer = re.compile(\n     r\"^(?:[ \\t]*[a-z][a-z0-9-]*-by|author|committer|cc)[ \\t]*:[^\\n]*(?:\\n[ \\t]+[^\\n]*)*(?:\\n|$)\",\n     re.I | re.M,\n )\n+CodeFence = re.compile(r\"^ {0,3}(`{3,}|~{3,})([^\\n]*)$\", re.M)\n # 引数の名前。どれも必須。\n Options = (\"--base\", \"--head\", \"--pr\", \"--head-branch\", \"--base-branch\")\n \n@@ -664,13 +666,33 @@ def commit_files(sha: str) -> list[dict]:\n     return sorted(({**file, **patch_of(sha, file)} for file in files), key=lambda file: file[\"path\"])\n \n \n+def without_signatures(message: str) -> str:\n+    \"\"\"閉じたコード例はそのまま残す。閉じ忘れた例の後ろにも署名があり得る。\"\"\"\n+    parts = []\n+    start = 0\n+    opening = None\n+    for fence in CodeFence.finditer(message):\n+        if opening is None:\n+            opening = fence\n+            continue\n+        if not fence[1].startswith(opening[1]) or fence[2].strip():\n+            continue\n+        parts.append(IdentityTrailer.sub(\"\", message[start : opening.start()]))\n+        parts.append(message[opening.start() : fence.end()])\n+        start = fence.end()\n+        opening = None\n+    parts.append(IdentityTrailer.sub(\"\", message[start:]))\n+    return \"\".join(parts)\n+\n+\n def commit_of(record: list[str]) -> dict:\n     \"\"\"`git log` の 1 コミット分の欄(`CommitFields` の順)から、地図のコミットを作る。\"\"\"\n-    sha, parents, date, subject, body = record\n+    sha, parents, date, message = record\n     merge = len(parents.split()) > 1\n     files = [] if merge else commit_files(sha)\n-    public_body = IdentityTrailer.sub(\"\", body).rstrip(\"\\n\")\n-    return {\"sha\": sha, \"merge\": merge, \"date\": date, \"subject\": subject, \"body\": public_body, \"files\": files}\n+    title, _, body = without_signatures(message).strip(\"\\n\").partition(\"\\n\\n\")\n+    subject = title.replace(\"\\n\", \" \")\n+    return {\"sha\": sha, \"merge\": merge, \"date\": date, \"subject\": subject, \"body\": body.lstrip(\"\\n\"), \"files\": files}\n \n \n def commits_between(base: str, head: str) -> list[dict]:",
+          "patchLines": 54,
           "truncated": false
         }
       ]
