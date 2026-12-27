@@ -137,6 +137,14 @@ first="$(git rev-parse HEAD)"
 git checkout --quiet -b side
 put docs/side.txt 'side'
 git add -A && commit_at 2026-01-03T00:00:00+00:00 -m side
+# 同じ履歴のまま side に技術例と、折り返しを含む署名を持たせる。
+commit_at 2026-01-03T00:00:00+00:00 --amend -m side -m '```yaml
+  author: null
+  required: true
+```' -m 'Co-developed-by: 協力者 <dev@example.com>
+Reviewed-and-tested-by: 確認者
+  <check@example.com>
+Refs: #42'
 side="$(git rev-parse HEAD)"
 git checkout --quiet pr
 git mv src/utils/__tests__/Moved.normal.test.ts src/utils/__tests__/Renamed.normal.test.ts
@@ -263,6 +271,23 @@ print("holds" if eval(sys.argv[2]) else "fails")
 PY
 }
 
+# 差分がないコミットも含め、本文と署名の境界だけを変えて確かめる。
+commit_at 2026-01-07T00:00:00+00:00 --allow-empty -m adjacent -m '説明
+Co-authored-by: 協力者 <dev@example.com>'
+commit_at 2026-01-08T00:00:00+00:00 --allow-empty -m separate -m 'Signed-off-by: 署名者' -m 'Reviewed-by: 査読者'
+commit_at 2026-01-09T00:00:00+00:00 --allow-empty -m code -m '    author: null
+    required: true'
+commit_at 2026-01-10T00:00:00+00:00 --allow-empty -m identities -m 'Author: 執筆者 <author@example.com>
+Committer: 登録者 <committer@example.com>
+Cc: 共有先 <cc@example.com>
+Refs: #42'
+messages="$work/messages.json"
+python3 "$builder" --base "$base" --head HEAD --pr 12 "${branches[@]}" > "$messages" || exit 1
+report holds "$(outcome_of "$messages" 'm["commits"][0]["body"] == "説明"')" "本文直後の共同著者を除く"
+report holds "$(outcome_of "$messages" 'm["commits"][1]["body"] == ""')" "空行で分かれた複数の署名を除く"
+report holds "$(outcome_of "$messages" 'm["commits"][2]["body"] == "    author: null\n    required: true"')" "字下げした技術例だけの段落を保持する"
+report holds "$(outcome_of "$messages" 'm["commits"][3]["body"] == "Refs: #42"')" "作者・コミットした人・共有先を除いて参照情報を保持する"
+
 cases_before=$cases_reported
 while IFS='|' read -r label expression; do
   [ -n "$label" ] || continue
@@ -324,6 +349,8 @@ PR で足したファイルから消したファイルへの言及は、removed 
 コミットに件名と作者の日時(ISO 8601)が入る|(commits[first]["subject"], commits[first]["date"]) == ("first", "2026-01-02T03:04:05+09:00")
 全コミットの作者名を出さない|all("author" not in c for c in m["commits"]) and all(value not in json.dumps(m, ensure_ascii=False) for value in ("書いた人", "writer@example.com", "cases@example.com"))
 署名や共同著者の行を除いて通常本文を保持する|commits[first]["body"] == "本文の 1 行目\n本文の 2 行目"
+技術例にある作者の項目とその次の行を保持する|commits[side]["body"].startswith("```yaml\n  author: null\n  required: true\n```")
+複合署名と継続行を除き参照情報を保持する|commits[side]["body"].split("```")[-1].strip() == "Refs: #42"
 コミットのファイルは状態・行数と、@@ から始まる patch を持つ|in_commit[(first, "src/domains/specification/node/index.ts")]["status"] == "M" and (in_commit[(first, "src/domains/specification/node/index.ts")]["additions"], in_commit[(first, "src/domains/specification/node/index.ts")]["deletions"]) == (1, 1) and in_commit[(first, "src/domains/specification/node/index.ts")]["patch"].split("\n")[0].startswith("@@") and in_commit[(first, "src/domains/specification/node/index.ts")]["patch"].split("\n")[1:] == ["-export const Node = {};", "+export const Node = { changed: true };"]
 patch は diff --git / index / --- / +++ の見出しを含まない|patches != [] and not any(line.startswith(("diff --git", "index ", "--- ", "+++ ")) for patch in patches for line in patch.split("\n"))
 消したファイルの patch は null で、行数は入る|in_commit[(second, "src/utils/__tests__/Gone.normal.test.ts")]["patch"] is None and (in_commit[(second, "src/utils/__tests__/Gone.normal.test.ts")]["additions"], in_commit[(second, "src/utils/__tests__/Gone.normal.test.ts")]["deletions"]) == (0, 2)
