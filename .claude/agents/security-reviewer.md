@@ -14,7 +14,7 @@ model: opus
 `rules/` にセキュリティだけを扱う節はない。拠り所は次のとおりとし、それ以外は**入口から終点までの経路を示せるもの**だけを挙げる。
 
 - `AGENTS.md`「プロジェクト構成」（外部ランタイム依存: 原則禁止）
-- `rules/architecture.md`「依存方向のルール（必須要件）」 — I/O と外部フォーマットの解釈は `src/libs/` に閉じる
+- `rules/architecture.md`「依存方向のルール（必須要件）」 — I/O と外部フォーマットの解釈は `src/infra/` に閉じる
 - `rules/consistency.md`「永続化と外部変更」
 - `docs/authoring.md` の読込・保存の責務と `docs/format.md` の参照規則
 

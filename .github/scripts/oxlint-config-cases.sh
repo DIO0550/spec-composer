@@ -136,11 +136,11 @@ deny|no-restricted-imports|use-subscription の index.ts でも domains は impo
 deny|no-restricted-imports|hooks で domains を import すると止まる|src/hooks/use-probe/index.{ext}|import { probe } from "@/domains/unit/probe";\nexport const p = probe;
 deny|no-restricted-imports|utils で domains を import すると止まる|src/utils/Probe.{ext}|import { probe } from "@/domains/unit/probe";\nexport const p = probe;
 deny|no-restricted-imports|types で domains を import すると止まる|src/types/Probe.{ext}|import type { Probe } from "@/domains/unit/probe";\nexport type P = Probe;
-deny|no-restricted-imports|libs で useEffect を import すると止まる|src/libs/probe/index.{ext}|import { useEffect } from "react";\nexport const probe = useEffect;
-deny|no-restricted-imports|libs で React を default import すると止まる|src/libs/probe/index.ts|import React from "react";\nexport const probe = React;
-deny|no-restricted-imports|libs で services を import すると止まる|src/libs/probe/index.{ext}|import { probe } from "@/services/probe";\nexport const p = probe;
-deny|no-restricted-imports|domains で libs を import すると止まる|src/domains/session/probe/index.{ext}|import { probe } from "@/libs/probe";\nexport const p = probe;
-pass|no-restricted-imports|domains のテストは libs を import できる|src/domains/session/probe/__tests__/probe.normal.test.{ext}|import { probe } from "@/libs/probe";\nexport const p = probe;
+deny|no-restricted-imports|infra で useEffect を import すると止まる|src/infra/probe/index.{ext}|import { useEffect } from "react";\nexport const probe = useEffect;
+deny|no-restricted-imports|infra で React を default import すると止まる|src/infra/probe/index.ts|import React from "react";\nexport const probe = React;
+deny|no-restricted-imports|infra で services を import すると止まる|src/infra/probe/index.{ext}|import { probe } from "@/services/probe";\nexport const p = probe;
+deny|no-restricted-imports|domains で infra を import すると止まる|src/domains/session/probe/index.{ext}|import { probe } from "@/infra/probe";\nexport const p = probe;
+pass|no-restricted-imports|domains のテストは infra を import できる|src/domains/session/probe/__tests__/probe.normal.test.{ext}|import { probe } from "@/infra/probe";\nexport const p = probe;
 deny|no-restricted-imports|domains のテストで services を import すると止まる|src/domains/session/probe/__tests__/probe.normal.test.{ext}|import { probe } from "@/services/probe";\nexport const p = probe;
 deny|no-restricted-imports|unit で specification を import すると止まる|src/domains/unit/probe/index.{ext}|import { probe } from "@/domains/specification/probe";\nexport const p = probe;
 deny|no-restricted-imports|unit のテストで specification を import すると止まる|src/domains/unit/probe/__tests__/probe.normal.test.{ext}|import { probe } from "@/domains/specification/probe";\nexport const p = probe;
@@ -152,7 +152,7 @@ deny|no-restricted-imports|compiled のテストで session を import すると
 deny|no-restricted-imports|services で features を import すると止まる|src/services/probe/index.{ext}|import { probe } from "@/features/probe";\nexport const p = probe;
 deny|no-restricted-jest-methods|feature のテストで vi.mock を使うと止まる|src/features/probe/__tests__/probe.normal.test.{ext}|import { vi } from "vitest";\nvi.mock("./m");
 deny|no-restricted-jest-methods|feature のテストで vi.doMock を使うと止まる|src/features/probe/__tests__/probe.normal.test.ts|import { vi } from "vitest";\nvi.doMock("./m");
-deny|no-restricted-jest-methods|libs のテストでも vi.mock は止まる|src/libs/probe/__tests__/probe.normal.test.ts|import { vi } from "vitest";\nvi.mock("./m");
+deny|no-restricted-jest-methods|infra のテストでも vi.mock は止まる|src/infra/probe/__tests__/probe.normal.test.ts|import { vi } from "vitest";\nvi.mock("./m");
 deny|no-restricted-jest-methods|vi の別名 vitest で vi.mock を呼んでも止まる|src/features/probe/__tests__/probe.normal.test.ts|import { vitest } from "vitest";\nvitest.mock("./m");
 deny|no-restricted-jest-methods|テストの土台 src/test-setup.ts で vi.mock を使うと止まる|src/test-setup.ts|import { vi } from "vitest";\nvi.mock("./m");
 deny|no-restricted-jest-methods|domains のテストで vi.mock を使うと止まる|src/domains/unit/probe/__tests__/probe.normal.test.{ext}|import { vi } from "vitest";\nvi.mock("./m");

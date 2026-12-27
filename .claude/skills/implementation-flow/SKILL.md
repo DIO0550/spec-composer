@@ -271,7 +271,7 @@ Issue: #<番号>
 | `performance-reviewer` | 性能 | `src/` `src-tauri/` |
 | `over-guard-reviewer` | 過剰なフォールバック / ブロック | 実行されるコード（下） |
 | `ui-reviewer` | UI 案との対応 | `.tsx` `SPEC.md`、または差分が語 `UI 案` / `SPEC.md` を含む |
-| `security-reviewer` | セキュリティ | `src/libs/` `src/domains/compiled/` `src-tauri/` `package.json` `pnpm-lock.yaml` `.github/` `.claude/hooks/` `.claude/agents/` `.claude/settings.json` `harness/githooks/`、または差分が語 `innerHTML` / `url(` を含む |
+| `security-reviewer` | セキュリティ | `src/infra/` `src/domains/compiled/` `src-tauri/` `package.json` `pnpm-lock.yaml` `.github/` `.claude/hooks/` `.claude/agents/` `.claude/settings.json` `harness/githooks/`、または差分が語 `innerHTML` / `url(` を含む |
 | `harness-reviewer` | 規約・仕様書・ハーネス | `AGENTS.md` `SPEC.md` `rules/` `docs/` `.claude/` `.github/` `harness/` |
 | `test-reviewer` | テストが守っているか（ミューテーション） | 実行されるコード（下）。2 段目 |
 

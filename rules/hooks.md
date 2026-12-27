@@ -2,7 +2,7 @@
 
 ## useEffect: 最終手段として扱う
 
-effect（`useEffect` / `useLayoutEffect` / `useInsertionEffect`）は外部システムとの同期専用とし、`src/hooks/` の用途別フックを通してのみ使う（それ以外の import は lint が止める）。同期相手は `libs/` のラッパーで渡す。
+effect（`useEffect` / `useLayoutEffect` / `useInsertionEffect`）は外部システムとの同期専用とし、`src/hooks/` の用途別フックを通してのみ使う（それ以外の import は lint が止める）。同期相手は `infra/` のラッパーで渡す。
 
 - 導出可能な値の state 化、イベント起因処理の Effect 化、state リセット目的の Effect（`key` を使う）、Effect チェーンはすべて禁止する
 

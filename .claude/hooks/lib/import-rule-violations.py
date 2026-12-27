@@ -25,7 +25,7 @@
 `feature_relation()` が段数の増えない辺（子から親・兄弟・トップレベル同士）を通すようにしたら戻す。
 
 **入れ子のモジュールフォルダは、それ自体が公開 API を持つ。** `index.ts` に解決される
-import は `module-public-api` の違反にしない。`libs/<x>/fake/index.ts`（`rules/testing.md`
+import は `module-public-api` の違反にしない。`infra/<x>/fake/index.ts`（`rules/testing.md`
 「テスト用の単純な実装(フェイク)を優先」に沿って置かれたフェイクの入口）を例外リストで
 除くのではなく、規約の読み方として通すため。
 

@@ -56,31 +56,31 @@ while IFS='|' read -r expected label path body; do
   [ -n "$path" ] || continue
   report "$expected" "$(normalize_miss "$expected" "$(verdict "$path" "$body")")" "$label"
 done <<'CASES'
-deny|`typeof v === "object" && v !== null` を書き写した(#1256 の再発形)|src/libs/ipc/index.ts|export const f = (v: unknown) => typeof v === "object" && v !== null;\n
-deny|否定の形(`!==` と `=== null` を論理和でつなぐ)を書き写した|src/libs/ipc/index.ts|export const f = (v: unknown) => {\n  if (typeof v !== "object" || v === null) {\n    return 0;\n  }\n  return 1;\n};\n
+deny|`typeof v === "object" && v !== null` を書き写した(#1256 の再発形)|src/infra/ipc/index.ts|export const f = (v: unknown) => typeof v === "object" && v !== null;\n
+deny|否定の形(`!==` と `=== null` を論理和でつなぐ)を書き写した|src/infra/ipc/index.ts|export const f = (v: unknown) => {\n  if (typeof v !== "object" || v === null) {\n    return 0;\n  }\n  return 1;\n};\n
 deny|.tsx の中で書き写した|src/features/x/components/y/index.tsx|export const f = (v: unknown) => typeof v === "object" && v !== null;\n
-deny|配列を外す判定が別の値に掛かっている|src/libs/ipc/index.ts|export const f = (v: unknown, w: unknown) => typeof v === "object" && v !== null && !Array.isArray(w);\n
+deny|配列を外す判定が別の値に掛かっている|src/infra/ipc/index.ts|export const f = (v: unknown, w: unknown) => typeof v === "object" && v !== null && !Array.isArray(w);\n
 pass|`ObjectEx.isObject` の定義そのもの|src/utils/object-ex/index.ts|export const isObject = (v: unknown) => typeof v === "object" && v !== null;\n
-pass|`ObjectEx.isObject` を通している|src/libs/ipc/index.ts|import { ObjectEx } from "@/utils/object-ex";\nexport const f = (v: unknown) => ObjectEx.isObject(v);\n
-pass|配列まで外す判定は別の述語なので見ない|src/libs/ipc/index.ts|export const f = (v: unknown) => typeof v === "object" && v !== null && !Array.isArray(v);\n
-pass|配列まで外す否定の判定は別の述語なので見ない|src/libs/ipc/index.ts|export const f = (v: unknown) => typeof v !== "object" || v === null || Array.isArray(v);\n
-pass|配列まで外す判定の間に別の条件が挟まる|src/libs/ipc/index.ts|export const f = (v: unknown) => typeof v === "object" && v !== null && "key" in v && !Array.isArray(v);\n
-pass|配列まで外す否定の判定の間に別の条件が挟まる|src/libs/ipc/index.ts|export const f = (v: unknown) => typeof v !== "object" || v === null || !("key" in v) || Array.isArray(v);\n
-pass|括弧でくくった論理式の外で配列まで外す|src/libs/ipc/index.ts|export const f = (v: unknown) => (typeof v === "object" && v !== null && "key" in v) && !Array.isArray(v);\n
-deny|間に条件を挟んだ配列判定が別の値に掛かっている|src/libs/ipc/index.ts|export const f = (v: unknown, w: unknown) => typeof v === "object" && v !== null && "key" in v && !Array.isArray(w);\n
-deny|関数呼び出しの中で閉じた判定の外で配列を外す|src/libs/ipc/index.ts|declare function g(x: boolean, y: number): boolean;\nexport const f = (v: unknown) => g(typeof v === "object" && v !== null, 1) && !Array.isArray(v);\n
-deny|配列判定が論理和でつながっている(配列を外していない)|src/libs/ipc/index.ts|export const f = (v: unknown) => (typeof v === "object" && v !== null) || !Array.isArray(v);\n
-pass|`typeof` と `null` の比較が別の値に掛かっている|src/libs/ipc/index.ts|export const f = (v: unknown, w: unknown) => typeof v === "object" && w !== null;\n
-miss|順序を入れ替えた `v !== null && typeof v === "object"`(意図した取りこぼし)|src/libs/ipc/index.ts|export const f = (v: unknown) => v !== null && typeof v === "object";\n
+pass|`ObjectEx.isObject` を通している|src/infra/ipc/index.ts|import { ObjectEx } from "@/utils/object-ex";\nexport const f = (v: unknown) => ObjectEx.isObject(v);\n
+pass|配列まで外す判定は別の述語なので見ない|src/infra/ipc/index.ts|export const f = (v: unknown) => typeof v === "object" && v !== null && !Array.isArray(v);\n
+pass|配列まで外す否定の判定は別の述語なので見ない|src/infra/ipc/index.ts|export const f = (v: unknown) => typeof v !== "object" || v === null || Array.isArray(v);\n
+pass|配列まで外す判定の間に別の条件が挟まる|src/infra/ipc/index.ts|export const f = (v: unknown) => typeof v === "object" && v !== null && "key" in v && !Array.isArray(v);\n
+pass|配列まで外す否定の判定の間に別の条件が挟まる|src/infra/ipc/index.ts|export const f = (v: unknown) => typeof v !== "object" || v === null || !("key" in v) || Array.isArray(v);\n
+pass|括弧でくくった論理式の外で配列まで外す|src/infra/ipc/index.ts|export const f = (v: unknown) => (typeof v === "object" && v !== null && "key" in v) && !Array.isArray(v);\n
+deny|間に条件を挟んだ配列判定が別の値に掛かっている|src/infra/ipc/index.ts|export const f = (v: unknown, w: unknown) => typeof v === "object" && v !== null && "key" in v && !Array.isArray(w);\n
+deny|関数呼び出しの中で閉じた判定の外で配列を外す|src/infra/ipc/index.ts|declare function g(x: boolean, y: number): boolean;\nexport const f = (v: unknown) => g(typeof v === "object" && v !== null, 1) && !Array.isArray(v);\n
+deny|配列判定が論理和でつながっている(配列を外していない)|src/infra/ipc/index.ts|export const f = (v: unknown) => (typeof v === "object" && v !== null) || !Array.isArray(v);\n
+pass|`typeof` と `null` の比較が別の値に掛かっている|src/infra/ipc/index.ts|export const f = (v: unknown, w: unknown) => typeof v === "object" && w !== null;\n
+miss|順序を入れ替えた `v !== null && typeof v === "object"`(意図した取りこぼし)|src/infra/ipc/index.ts|export const f = (v: unknown) => v !== null && typeof v === "object";\n
 deny|空でない並びを書き写した(#1091 の再発形)|src/features/x/domains/y/index.ts|type C = { a: number };\nexport const f = (xs: readonly [C, ...C[]]) => xs;\n
 deny|2 件以上の並びを書き写した|src/domains/specification/x/index.ts|type C = { a: number };\nexport const f = (xs: readonly [C, C, ...C[]]) => xs;\n
-deny|型引数を持つ要素型の空でない並び|src/libs/ipc/index.ts|type C = { a: number };\nexport const f = (xs: readonly [Map<string, C>, ...Map<string, C>[]]) => xs;\n
+deny|型引数を持つ要素型の空でない並び|src/infra/ipc/index.ts|type C = { a: number };\nexport const f = (xs: readonly [Map<string, C>, ...Map<string, C>[]]) => xs;\n
 pass|`NonEmptyArray` の定義そのもの|src/types/NonEmptyArray.ts|export type NonEmptyArray<T> = readonly [T, ...T[]];\n
-pass|`NonEmptyArray` を通している|src/libs/ipc/index.ts|import type { NonEmptyArray } from "@/types/NonEmptyArray";\ntype C = { a: number };\nexport const f = (xs: NonEmptyArray<C>) => xs;\n
-pass|先頭と残りの要素型が違う並びは別の型なので見ない|src/libs/ipc/index.ts|type C = { a: number };\nexport const f = (xs: readonly [C, ...number[]]) => xs;\n
-pass|2 件目の型が違う並びは別の型なので見ない|src/libs/ipc/index.ts|type C = { a: number };\nexport const f = (xs: readonly [C, number, ...C[]]) => xs;\n
-miss|`readonly` を付けない可変の並び(意図した取りこぼし)|src/libs/ipc/index.ts|type C = { a: number };\nexport const f = (xs: [C, ...C[]]) => xs;\n
-miss|残りを `readonly C[]` で書いた並び(意図した取りこぼし)|src/libs/ipc/index.ts|type C = { a: number };\nexport const f = (xs: readonly [C, ...readonly C[]]) => xs;\n
+pass|`NonEmptyArray` を通している|src/infra/ipc/index.ts|import type { NonEmptyArray } from "@/types/NonEmptyArray";\ntype C = { a: number };\nexport const f = (xs: NonEmptyArray<C>) => xs;\n
+pass|先頭と残りの要素型が違う並びは別の型なので見ない|src/infra/ipc/index.ts|type C = { a: number };\nexport const f = (xs: readonly [C, ...number[]]) => xs;\n
+pass|2 件目の型が違う並びは別の型なので見ない|src/infra/ipc/index.ts|type C = { a: number };\nexport const f = (xs: readonly [C, number, ...C[]]) => xs;\n
+miss|`readonly` を付けない可変の並び(意図した取りこぼし)|src/infra/ipc/index.ts|type C = { a: number };\nexport const f = (xs: [C, ...C[]]) => xs;\n
+miss|残りを `readonly C[]` で書いた並び(意図した取りこぼし)|src/infra/ipc/index.ts|type C = { a: number };\nexport const f = (xs: readonly [C, ...readonly C[]]) => xs;\n
 deny|コンポーネントの戻り値を `ReactNode` と書いた(#1549 の RecentFileList の形)|src/features/x/components/y/index.tsx|import type { ReactNode } from "react";\nexport function Y(): ReactNode {\n  return <div />;\n}\n
 deny|アロー関数のコンポーネント|src/features/x/components/y/index.tsx|import type { ReactNode } from "react";\nexport const Y = (): ReactNode => <div />;\n
 deny|`null` との合併で `ReactNode` を返すと書いた|src/features/x/components/y/index.tsx|import type { ReactNode } from "react";\nexport function Y(): ReactNode | null {\n  return <div />;\n}\n
