@@ -1,7 +1,7 @@
 {
   "version": 1,
   "pr": 107,
-  "sha": "8a0135a4870b3b07fb74176a3b86b7ef2d61e500b4bf74363c30a228f4625bad",
+  "sha": "342374bf7321767b22b1315fa5b130e948775fdcb2e4e9c00574750ebbefeb78",
   "issue": 106,
   "overview": {
     "title": "プレビューを待たずに解説へ進む",
@@ -251,6 +251,16 @@
         "記録専用の PR に告知していないか",
         "プレビューから解説リンクが消えているか"
       ]
+    },
+    {
+      "sha": "342374bf7321767b22b1315fa5b130e948775fdcb2e4e9c00574750ebbefeb78",
+      "phase": "revise",
+      "role": "署名の位置とコード例の境界を見直す",
+      "why": "Git が整形した件名では改行が空白に変わり、件名直後の共同著者を区別できないためです。",
+      "review": [
+        "件名の次の行に署名があっても地図に残らないか",
+        "設定例の内側と外側を区別できるか"
+      ]
     }
   ],
   "suites": [
@@ -277,8 +287,8 @@
       "suite": "metadata",
       "excerpt": {
         "path": ".github/scripts/build-pr-change-map-cases.sh",
-        "start": 350,
-        "end": 350,
+        "start": 373,
+        "end": 373,
         "text": "全コミットの作者名を出さない|all(\"author\" not in c for c in m[\"commits\"]) and all(value not in json.dumps(m, ensure_ascii=False) for value in (\"書いた人\", \"writer@example.com\", \"cases@example.com\"))"
       }
     },
@@ -298,9 +308,51 @@
       "suite": "metadata",
       "excerpt": {
         "path": ".github/scripts/build-pr-change-map-cases.sh",
-        "start": 351,
-        "end": 351,
+        "start": 374,
+        "end": 374,
         "text": "署名や共同著者の行を除いて通常本文を保持する|commits[first][\"body\"] == \"本文の 1 行目\\n本文の 2 行目\""
+      }
+    },
+    {
+      "id": "subject",
+      "name": "件名直後の共同著者は地図のどこにも載らない",
+      "why": "件名を整形してから署名を探すと、手掛かりとなる改行が失われます。",
+      "given": "複数行からなる件名の直後に、空行なしで共同著者の記載が続く",
+      "when": "Git の実際の履歴から地図を作る",
+      "then": "名前もメールも公開用データに含まれない",
+      "techniques": [
+        "regression"
+      ],
+      "targets": [
+        ".github/scripts/build-pr-change-map.py"
+      ],
+      "suite": "metadata",
+      "excerpt": {
+        "path": ".github/scripts/build-pr-change-map-cases.sh",
+        "start": 308,
+        "end": 308,
+        "text": "report holds \"$(outcome_of \"$messages\" 'all(value not in json.dumps(m, ensure_ascii=False) for value in (\"共同作成者\", \"subject@example.com\"))')\" \"件名直後の共同著者は地図のどこにも載らない\""
+      }
+    },
+    {
+      "id": "fence",
+      "name": "両種のフェンス内の技術例を残し外の署名だけを除く",
+      "why": "同じ単語が設定ファイルの項目名にも使われます。",
+      "given": "バッククォートとチルダで囲んだ二つの技術例と、その外側に二つの記名行",
+      "when": "Git の実際の履歴から地図を作る",
+      "then": "例の author と order-by は残り、外の署名は消える",
+      "techniques": [
+        "regression"
+      ],
+      "targets": [
+        ".github/scripts/build-pr-change-map.py"
+      ],
+      "suite": "metadata",
+      "excerpt": {
+        "path": ".github/scripts/build-pr-change-map-cases.sh",
+        "start": 310,
+        "end": 310,
+        "text": "report holds \"$(outcome_of \"$messages\" 'm[\"commits\"][5][\"body\"] == \"```yaml\\nauthor: null\\norder-by: date\\n  required: true\\n```\\n~~~yaml\\nauthor: null\\norder-by: date\\n  required: true\\n~~~\"')\" \"両種のフェンス内の技術例を残し外の署名だけを除く\""
       }
     }
   ],
@@ -454,6 +506,10 @@
           "text": "Git は作者欄とは別に、コミットの説明文にも共同著者などの記名を保存できます。このため、作者欄を取得せず、本文からも該当行を取り除きます。"
         },
         {
+          "kind": "history",
+          "text": "レビューで、件名の直後に書いた署名が Git の件名整形で一行につながる問題を発見しました。元の改行を保ってから署名を除きます。対照的に、コードフェンスで囲んだ設定例の `author: null` は技術的な情報なので保持します。"
+        },
+        {
           "kind": "rule",
           "text": "表示枠からも作者欄を外したので、古いデータを新しい枠で開いても作者名を表示しません。"
         },
@@ -474,7 +530,9 @@
       ],
       "tests": [
         "author",
-        "sign"
+        "sign",
+        "subject",
+        "fence"
       ],
       "flows": [
         "regular"
@@ -521,6 +579,20 @@
         {
           "kind": "file",
           "path": ".github/scripts/select-pr-pages-treatment.sh"
+        }
+      ]
+    },
+    {
+      "id": "yaml",
+      "kind": "yesno",
+      "title": "設定例を残す",
+      "prompt": "コードブロック内の設定例にある author という項目も、署名として消えるでしょうか。",
+      "holds": false,
+      "why": "閉じたコードブロックの例は保持します。例の中に実際の個人名を書かないことも確認してください。",
+      "go": [
+        {
+          "kind": "file",
+          "path": ".github/scripts/build-pr-change-map.py"
         }
       ]
     }
