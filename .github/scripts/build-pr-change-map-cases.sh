@@ -125,9 +125,12 @@ test.each([
   (a) => {},
 );"
 seq 1 10 | sed 's/^/line /' > docs/story-before.txt
-# 作者と作者の日時を、commit した人と日時から変えておく(どちらを載せたかが分かるように)。
+# 作者の日時をコミット日時と分け、公開時に日時を残しながら作者と署名を除けるか確かめる。
 git add -A && GIT_AUTHOR_DATE=2026-01-02T03:04:05+09:00 GIT_COMMITTER_DATE=2026-01-02T12:00:00+00:00 \
-  git commit --quiet --author "書いた人 <writer@example.com>" -m first -m "$(printf '本文の 1 行目\n本文の 2 行目')"
+  git commit --quiet --author "書いた人 <writer@example.com>" -m first -m "$(printf '本文の 1 行目\n本文の 2 行目')" \
+    -m 'Co-Authored-By: 共同執筆者 <coauthor@example.com>
+Signed-off-by: 署名者 <signer@example.com>
+reviewed-BY: 査読者 <reviewer@example.com>'
 first="$(git rev-parse HEAD)"
 # PR 側の枝。あとで PR のブランチへマージする。base を取り込むと merge-base が base の先端へ動くので、
 # マージは PR 側の枝から作る。
@@ -318,7 +321,9 @@ PR で足したファイルから消したファイルへの言及は、removed 
 地図の version は 2|m["version"] == 2
 渡したブランチ名が入る|m["headBranch"] == "feature/地図" and m["baseBranch"] == "trunk"
 ブランチ名を欠いた呼び出しは引数の誤り(2)|without_branch == [2, 2]
-コミットに件名・複数行の本文・作者・作者の日時(ISO 8601)が入る|(commits[first]["subject"], commits[first]["body"], commits[first]["author"], commits[first]["date"]) == ("first", "本文の 1 行目\n本文の 2 行目", "書いた人", "2026-01-02T03:04:05+09:00")
+コミットに件名と作者の日時(ISO 8601)が入る|(commits[first]["subject"], commits[first]["date"]) == ("first", "2026-01-02T03:04:05+09:00")
+全コミットの作者名を出さない|all("author" not in c for c in m["commits"]) and all(value not in json.dumps(m, ensure_ascii=False) for value in ("書いた人", "writer@example.com", "cases@example.com"))
+署名や共同著者の行を除いて通常本文を保持する|commits[first]["body"] == "本文の 1 行目\n本文の 2 行目"
 コミットのファイルは状態・行数と、@@ から始まる patch を持つ|in_commit[(first, "src/domains/specification/node/index.ts")]["status"] == "M" and (in_commit[(first, "src/domains/specification/node/index.ts")]["additions"], in_commit[(first, "src/domains/specification/node/index.ts")]["deletions"]) == (1, 1) and in_commit[(first, "src/domains/specification/node/index.ts")]["patch"].split("\n")[0].startswith("@@") and in_commit[(first, "src/domains/specification/node/index.ts")]["patch"].split("\n")[1:] == ["-export const Node = {};", "+export const Node = { changed: true };"]
 patch は diff --git / index / --- / +++ の見出しを含まない|patches != [] and not any(line.startswith(("diff --git", "index ", "--- ", "+++ ")) for patch in patches for line in patch.split("\n"))
 消したファイルの patch は null で、行数は入る|in_commit[(second, "src/utils/__tests__/Gone.normal.test.ts")]["patch"] is None and (in_commit[(second, "src/utils/__tests__/Gone.normal.test.ts")]["additions"], in_commit[(second, "src/utils/__tests__/Gone.normal.test.ts")]["deletions"]) == (0, 2)
