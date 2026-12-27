@@ -1,0 +1,528 @@
+{
+  "version": 1,
+  "pr": 107,
+  "sha": "8a0135a4870b3b07fb74176a3b86b7ef2d61e500b4bf74363c30a228f4625bad",
+  "issue": 106,
+  "overview": {
+    "title": "プレビューを待たずに解説へ進む",
+    "lead": "PR を開いた後、変更の地図ができた段階で専用コメントから解説へ進めます。共同著者や署名の情報は地図を作るときに取り除きます。",
+    "before": [
+      {
+        "text": "地図とプレビューは個別に有効化が必要でした。解説の案内はプレビューの最後にまとめて投稿していました。"
+      }
+    ],
+    "after": [
+      {
+        "text": "解説とプレビューは各自で準備し、別々のコメントを使います。プレビューが失敗しても、地図を配置した通常の PR では解説を案内できます。"
+      }
+    ],
+    "highlights": [
+      {
+        "title": "いつ案内するか",
+        "text": "地図を置けたときに通常の PR だけに投稿します。",
+        "go": {
+          "kind": "file",
+          "path": ".github/workflows/pr-explain.yml"
+        }
+      },
+      {
+        "title": "何を載せないか",
+        "text": "作者欄を取得せず、本文の共同著者や署名の行を除外します。",
+        "go": {
+          "kind": "file",
+          "path": ".github/scripts/build-pr-change-map.py"
+        }
+      },
+      {
+        "title": "古いデータを開く場合",
+        "text": "新しい表示枠では作者欄を読みません。",
+        "go": {
+          "kind": "file",
+          "path": ".claude/skills/pr-explain/templates/index.html"
+        }
+      }
+    ]
+  },
+  "features": [
+    {
+      "id": "announce",
+      "label": "解説の公開",
+      "role": "差分を読めるように整えて、PR にリンクを掲載します。"
+    }
+  ],
+  "layerRoles": [
+    {
+      "layer": "ハーネス",
+      "role": "Git の差分から解説の材料を作り、配信元に配置して案内します。"
+    }
+  ],
+  "concepts": [
+    {
+      "path": ".github/workflows/pr-explain.yml",
+      "name": "解説の公開",
+      "role": "地図を作って配置し、通常の PR にリンクを掲載します。",
+      "feature": "announce"
+    },
+    {
+      "path": ".github/workflows/storybook-pr-preview.yml",
+      "name": "画面の見本",
+      "role": "プレビューの準備と案内を担当します。",
+      "feature": "announce"
+    },
+    {
+      "path": ".github/scripts/build-pr-change-map.py",
+      "name": "変更の地図",
+      "role": "履歴から件名、本文、日時と差分を取り出します。",
+      "feature": "announce"
+    },
+    {
+      "path": ".github/scripts/select-pr-pages-treatment.sh",
+      "name": "案内の対象",
+      "role": "変更ファイルを調べ、記録専用の PR を区別します。",
+      "feature": "announce"
+    },
+    {
+      "path": ".github/scripts/build-pr-change-map-cases.sh",
+      "name": "地図の検証",
+      "role": "一時リポジトリを使い、実際の出力に個人情報がないか確認します。",
+      "feature": "announce"
+    },
+    {
+      "path": ".claude/skills/pr-explain/templates/index.html",
+      "name": "解説の画面",
+      "role": "作者欄を使わずに、履歴を日時や差分からたどれるようにします。",
+      "feature": "announce"
+    },
+    {
+      "path": ".github/scripts/upsert-sticky-comment.sh",
+      "name": "案内の投稿",
+      "role": "目印で同じコメントを識別して差し替えます。",
+      "feature": "announce"
+    }
+  ],
+  "actors": [
+    {
+      "id": "pr",
+      "label": "プルリクエスト",
+      "role": "提案した変更とレビューを共有する場所",
+      "icon": "widget"
+    },
+    {
+      "id": "site",
+      "label": "配信元",
+      "role": "PR 番号ごとに解説の材料を保持するブランチ",
+      "icon": "store"
+    }
+  ],
+  "messages": [
+    {
+      "id": "start",
+      "from": "pr",
+      "to": ".github/workflows/pr-explain.yml",
+      "kind": "cmd",
+      "name": "変更を通知",
+      "code": "pull_request",
+      "via": "http"
+    },
+    {
+      "id": "map",
+      "from": ".github/workflows/pr-explain.yml",
+      "to": ".github/scripts/build-pr-change-map.py",
+      "kind": "cmd",
+      "name": "地図を生成",
+      "code": "build-pr-change-map.py",
+      "via": "exec",
+      "status": "changed",
+      "returns": "作者欄を持たない地図"
+    },
+    {
+      "id": "put",
+      "from": ".github/workflows/pr-explain.yml",
+      "to": "site",
+      "kind": "cmd",
+      "name": "枠と地図を配置",
+      "code": "pr-explain-pages.sh put-map",
+      "via": "exec"
+    },
+    {
+      "id": "old",
+      "from": ".github/workflows/storybook-pr-preview.yml",
+      "to": "pr",
+      "kind": "cmd",
+      "name": "プレビューと解説を同時に案内",
+      "code": "storybook-preview",
+      "via": "http",
+      "status": "removed"
+    },
+    {
+      "id": "choose",
+      "from": ".github/workflows/pr-explain.yml",
+      "to": ".github/scripts/select-pr-pages-treatment.sh",
+      "kind": "cmd",
+      "name": "記録専用か判定",
+      "code": "select-pr-pages-treatment.sh",
+      "via": "exec",
+      "status": "added"
+    },
+    {
+      "id": "link",
+      "from": ".github/workflows/pr-explain.yml",
+      "to": "pr",
+      "kind": "cmd",
+      "name": "解説だけを案内",
+      "code": "upsert-sticky-comment.sh",
+      "via": "exec",
+      "status": "added"
+    }
+  ],
+  "flows": [
+    {
+      "id": "regular",
+      "label": "通常の変更を提案する",
+      "gist": "以前の案内はプレビューに依存。変更後は地図を配置した処理が直接案内します。",
+      "text": "変更前は両方の公開を有効にした場合です。プレビューは別の処理で、地図の配置と順序は決まっていません。",
+      "steps": [
+        "start",
+        "map",
+        "put",
+        "choose",
+        "link"
+      ],
+      "beforeSteps": [
+        "start",
+        "map",
+        "put",
+        "old"
+      ],
+      "stepChanges": [
+        {
+          "beforeStep": 1,
+          "afterStep": 1
+        },
+        {
+          "status": "changed",
+          "beforeStep": 2,
+          "afterStep": 2,
+          "beforeText": "作者欄を持つ地図を生成",
+          "afterText": "作者欄と署名のない地図を生成",
+          "change": "JSON を直接読んでも作者欄がありません。"
+        },
+        {
+          "beforeStep": 3,
+          "afterStep": 3
+        },
+        {
+          "status": "removed",
+          "beforeStep": 4,
+          "change": "プレビューに解説の案内を同封するのをやめました。"
+        },
+        {
+          "status": "added",
+          "afterStep": 4,
+          "change": "記録専用の PR ならここで終了します。"
+        },
+        {
+          "status": "added",
+          "afterStep": 5,
+          "change": "再実行では同じコメントを差し替えます。"
+        }
+      ]
+    }
+  ],
+  "commitStories": [
+    {
+      "sha": "0ca6b91663b1d10c2683898bf39b52c794411ee90a71c85c9380f08d1df9947e",
+      "phase": "prep",
+      "role": "公開してはいけない情報をテストで特定",
+      "why": "作者欄と本文に別々の経路があるためです。",
+      "review": [
+        "通常の説明や日時が残るか"
+      ]
+    },
+    {
+      "sha": "8a0135a4870b3b07fb74176a3b86b7ef2d61e500b4bf74363c30a228f4625bad",
+      "phase": "core",
+      "role": "公開と案内を一つの流れに変更",
+      "why": "地図が完成した時点で案内できるようにし、同時に公開する履歴の範囲を絞ります。",
+      "flows": [
+        "regular"
+      ],
+      "review": [
+        "記録専用の PR に告知していないか",
+        "プレビューから解説リンクが消えているか"
+      ]
+    }
+  ],
+  "suites": [
+    {
+      "id": "metadata",
+      "label": "公開用の履歴",
+      "file": ".github/scripts/build-pr-change-map-cases.sh"
+    }
+  ],
+  "tests": [
+    {
+      "id": "author",
+      "name": "全コミットの作者名を出さない",
+      "why": "画面で非表示にしても、データを直接読む人には分かってしまいます。",
+      "given": "作者とコミットした人の異なる履歴",
+      "when": "履歴から公開用の地図を作る",
+      "then": "作者欄も検査用の作者名も含まれない",
+      "techniques": [
+        "regression"
+      ],
+      "targets": [
+        ".github/scripts/build-pr-change-map.py"
+      ],
+      "suite": "metadata",
+      "excerpt": {
+        "path": ".github/scripts/build-pr-change-map-cases.sh",
+        "start": 350,
+        "end": 350,
+        "text": "全コミットの作者名を出さない|all(\"author\" not in c for c in m[\"commits\"]) and all(value not in json.dumps(m, ensure_ascii=False) for value in (\"書いた人\", \"writer@example.com\", \"cases@example.com\"))"
+      }
+    },
+    {
+      "id": "sign",
+      "name": "署名や共同著者の行を除いて通常本文を保持する",
+      "why": "共同著者の名前は本文の末尾にも入ります。",
+      "given": "通常の説明が2行、続いて共同著者・署名・レビューの行",
+      "when": "履歴から公開用の地図を作る",
+      "then": "元の説明2行だけが残る",
+      "techniques": [
+        "regression"
+      ],
+      "targets": [
+        ".github/scripts/build-pr-change-map.py"
+      ],
+      "suite": "metadata",
+      "excerpt": {
+        "path": ".github/scripts/build-pr-change-map-cases.sh",
+        "start": 351,
+        "end": 351,
+        "text": "署名や共同著者の行を除いて通常本文を保持する|commits[first][\"body\"] == \"本文の 1 行目\\n本文の 2 行目\""
+      }
+    }
+  ],
+  "calls": {
+    "gist": "解説とプレビューの案内を分離",
+    "text": "案内の入口を分けても、投稿済みのコメントを探し直す処理は共有します。",
+    "boxes": [
+      {
+        "id": "announceJob",
+        "name": "PR Explain",
+        "role": "地図を作って配信元に置く",
+        "module": ".github/workflows/pr-explain.yml",
+        "now": "地図を作って配信元に置く"
+      },
+      {
+        "id": "previewJob",
+        "name": "Storybook PR Preview",
+        "role": "プレビューを配置する",
+        "module": ".github/workflows/storybook-pr-preview.yml",
+        "now": "プレビューを配置する"
+      },
+      {
+        "id": "determine",
+        "name": "select-pr-pages-treatment.sh",
+        "role": "記録専用かどうかを確認する",
+        "module": ".github/scripts/select-pr-pages-treatment.sh",
+        "now": "記録専用かどうかを確認する"
+      },
+      {
+        "id": "write",
+        "name": "upsert-sticky-comment.sh",
+        "role": "目印で投稿済みのコメントを探して更新する",
+        "module": ".github/scripts/upsert-sticky-comment.sh",
+        "now": "目印で投稿済みのコメントを探して更新する"
+      }
+    ],
+    "edges": [
+      {
+        "id": "previewRule",
+        "from": "previewJob",
+        "to": "determine",
+        "code": "select-pr-pages-treatment.sh",
+        "now": "プレビューの配置を判断"
+      },
+      {
+        "id": "previewPost",
+        "from": "previewJob",
+        "to": "write",
+        "code": "storybook-preview",
+        "status": "changed",
+        "was": "プレビューと解説を一緒に案内",
+        "now": "プレビューだけを案内"
+      },
+      {
+        "id": "mapRule",
+        "from": "announceJob",
+        "to": "determine",
+        "code": "select-pr-pages-treatment.sh",
+        "status": "added",
+        "now": "記録専用の場合は案内を出さない"
+      },
+      {
+        "id": "mapPost",
+        "from": "announceJob",
+        "to": "write",
+        "code": "pr-explain",
+        "status": "added",
+        "now": "解説専用の目印で投稿を識別"
+      }
+    ]
+  },
+  "impact": {
+    "title": "プレビューが完成する前に読める情報",
+    "lead": "変更の地図が届いたら、同じ場所に技術解説を追加できます。",
+    "changed": {
+      "before": [
+        {
+          "text": "プレビューの準備が失敗すると解説の案内も届きませんでした。"
+        }
+      ],
+      "after": [
+        {
+          "text": "地図が置かれると、通常の提案には解説専用のリンクが届きます。",
+          "message": "link"
+        },
+        {
+          "text": "履歴の作者欄と共同著者・署名などの行を公開データから除きます。",
+          "message": "map"
+        }
+      ],
+      "text": "リンクが出た時点では、詳細な解説の執筆やサイトへの反映が未完了の場合もあります。"
+    },
+    "kept": [
+      {
+        "text": "コミットの日時と通常の説明文は引き続き参照できます。",
+        "tests": [
+          "sign"
+        ]
+      },
+      {
+        "text": "振り返りの記録だけを追加する場合は案内を出しません。"
+      }
+    ]
+  },
+  "primers": [
+    {
+      "id": "marker",
+      "kind": "codebase",
+      "category": "公開",
+      "label": "固定コメントの仕組み",
+      "gist": "コメント先頭の目印で案内を区別します。",
+      "status": "changed",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "先にプレビューが届いても、解説が届いても、相手のコメントを上書きしないよう別々の目印を使います。"
+        },
+        {
+          "kind": "rule",
+          "text": "解説は GitHub Actions のボットが投稿し、かつ先頭行の目印が一致するものだけを差し替えます。"
+        },
+        {
+          "kind": "memo",
+          "text": "一時的な投稿エラーでは、もう一度一覧を取得して投稿済みかを確認します。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/workflows/pr-explain.yml",
+          "text": "解説の目印と投稿者を指定します。"
+        },
+        {
+          "path": ".github/workflows/storybook-pr-preview.yml",
+          "text": "既存のプレビュー用の目印を使います。"
+        }
+      ],
+      "flows": [
+        "regular"
+      ]
+    },
+    {
+      "id": "privacy",
+      "kind": "codebase",
+      "category": "公開",
+      "label": "作者名を残さないための二段階",
+      "gist": "元データと画面を別々に確認します。",
+      "status": "changed",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "Git は作者欄とは別に、コミットの説明文にも共同著者などの記名を保存できます。このため、作者欄を取得せず、本文からも該当行を取り除きます。"
+        },
+        {
+          "kind": "rule",
+          "text": "表示枠からも作者欄を外したので、古いデータを新しい枠で開いても作者名を表示しません。"
+        },
+        {
+          "kind": "caution",
+          "text": "差分や題、説明の文章に直接書いた氏名は自動で見分けられません。公開前に役割名へ置き換えます。過去の公開ファイルは書き換えません。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/scripts/build-pr-change-map.py",
+          "text": "地図を作るときの処理"
+        },
+        {
+          "path": ".claude/skills/pr-explain/templates/index.html",
+          "text": "履歴を表示するときの処理"
+        }
+      ],
+      "tests": [
+        "author",
+        "sign"
+      ],
+      "flows": [
+        "regular"
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "id": "publish",
+      "kind": "yesno",
+      "title": "案内のタイミング",
+      "prompt": "地図の配置が成功し、プレビューのビルドだけ失敗しました。通常の PR には解説リンクを投稿できますか。",
+      "holds": true,
+      "why": "地図の配置後に解説側で案内します。プレビューの成否は参照しません。",
+      "go": [
+        {
+          "kind": "file",
+          "path": ".github/workflows/pr-explain.yml"
+        }
+      ]
+    },
+    {
+      "id": "private",
+      "kind": "yesno",
+      "title": "公開データを守る",
+      "prompt": "作者名を画面から消すだけで、公開用データを直接取得したときにも作者名を隠せますか。",
+      "holds": false,
+      "why": "データを取得すれば作者欄を読めます。地図の作成時にも取り除く必要があります。",
+      "go": [
+        {
+          "kind": "file",
+          "path": ".github/scripts/build-pr-change-map.py"
+        }
+      ]
+    },
+    {
+      "id": "record",
+      "kind": "yesno",
+      "title": "記録だけの変更",
+      "prompt": "振り返りの記録だけを追加する場合、専用の解説コメントが届きますか。",
+      "holds": false,
+      "why": "記録の地図は残りますが、コメントは投稿しません。",
+      "go": [
+        {
+          "kind": "file",
+          "path": ".github/scripts/select-pr-pages-treatment.sh"
+        }
+      ]
+    }
+  ]
+}
