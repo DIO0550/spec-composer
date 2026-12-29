@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UyrhL6u/eYnPz8ttDSs4PoViTFwPj/NcA3Jju7t1jx0='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-V38gDEhau1UwsrHkM7Fx1Tu910uusoQFDJ1MJ/vS8KA='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PR 解説</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -4962,6 +4962,7 @@ button.change-item:hover { background: var(--track); }
     return el("div", { class: "commit-head" }, [
       el("div", { class: "commit-facts" }, [
         el("span", { class: "sha-chip", text: shortSha(commit.sha) }),
+        el("span", { text: commit.author }),
         el("span", { class: "muted", text: dateLabel(commit.date) }),
         el("span", { class: "mono" }, [added, " ", deleted]),
         el("span", { class: "muted", text: `${commit.files.length} ファイル` }),

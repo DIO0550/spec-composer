@@ -125,26 +125,15 @@ test.each([
   (a) => {},
 );"
 seq 1 10 | sed 's/^/line /' > docs/story-before.txt
-# 作者の日時をコミット日時と分け、公開時に日時を残しながら作者と署名を除けるか確かめる。
+# 作者と作者の日時を、commit した人と日時から変えておく(どちらを載せたかが分かるように)。
 git add -A && GIT_AUTHOR_DATE=2026-01-02T03:04:05+09:00 GIT_COMMITTER_DATE=2026-01-02T12:00:00+00:00 \
-  git commit --quiet --author "書いた人 <writer@example.com>" -m first -m "$(printf '本文の 1 行目\n本文の 2 行目')" \
-    -m 'Co-Authored-By: 共同執筆者 <coauthor@example.com>
-Signed-off-by: 署名者 <signer@example.com>
-reviewed-BY: 査読者 <reviewer@example.com>'
+  git commit --quiet --author "書いた人 <writer@example.com>" -m first -m "$(printf '本文の 1 行目\n本文の 2 行目')"
 first="$(git rev-parse HEAD)"
 # PR 側の枝。あとで PR のブランチへマージする。base を取り込むと merge-base が base の先端へ動くので、
 # マージは PR 側の枝から作る。
 git checkout --quiet -b side
 put docs/side.txt 'side'
 git add -A && commit_at 2026-01-03T00:00:00+00:00 -m side
-# 同じ履歴のまま side に技術例と、折り返しを含む署名を持たせる。
-commit_at 2026-01-03T00:00:00+00:00 --amend -m side -m '```yaml
-  author: null
-  required: true
-```' -m 'Co-developed-by: 協力者 <dev@example.com>
-Reviewed-and-tested-by: 確認者
-  <check@example.com>
-Refs: #42'
 side="$(git rev-parse HEAD)"
 git checkout --quiet pr
 git mv src/utils/__tests__/Moved.normal.test.ts src/utils/__tests__/Renamed.normal.test.ts
@@ -271,46 +260,6 @@ print("holds" if eval(sys.argv[2]) else "fails")
 PY
 }
 
-# 差分がないコミットも含め、本文と署名の境界だけを変えて確かめる。
-commit_at 2026-01-07T00:00:00+00:00 --allow-empty -m adjacent -m '説明
-Co-authored-by: 協力者 <dev@example.com>'
-commit_at 2026-01-08T00:00:00+00:00 --allow-empty -m separate -m 'Signed-off-by: 署名者' -m 'Reviewed-by: 査読者'
-commit_at 2026-01-09T00:00:00+00:00 --allow-empty -m code -m '    author: null
-    required: true'
-commit_at 2026-01-10T00:00:00+00:00 --allow-empty -m identities -m 'Author: 執筆者 <author@example.com>
-Committer: 登録者 <committer@example.com>
-Cc: 共有先 <cc@example.com>
-Refs: #42'
-commit_at 2026-01-11T00:00:00+00:00 --allow-empty -m '題の
-続き
-Co-authored-by: 共同作成者 <subject@example.com>' -m '本文'
-commit_at 2026-01-12T00:00:00+00:00 --allow-empty -m examples -m '```yaml
-author: null
-order-by: date
-  required: true
-```
-Signed-off-by: 確認者 <between@example.com>
-~~~yaml
-author: null
-order-by: date
-  required: true
-~~~
-Reviewed-by: 確認者 <after@example.com>'
-commit_at 2026-01-13T00:00:00+00:00 --allow-empty -m incomplete -m '```yaml
-Co-authored-by: 協力者 <unfinished@example.com>'
-commit_at 2026-01-14T00:00:00+00:00 --allow-empty --allow-empty-message -m ''
-messages="$work/messages.json"
-python3 "$builder" --base "$base" --head HEAD --pr 12 "${branches[@]}" > "$messages" || exit 1
-report holds "$(outcome_of "$messages" 'm["commits"][0]["body"] == "説明"')" "本文直後の共同著者を除く"
-report holds "$(outcome_of "$messages" 'm["commits"][1]["body"] == ""')" "空行で分かれた複数の署名を除く"
-report holds "$(outcome_of "$messages" 'm["commits"][2]["body"] == "    author: null\n    required: true"')" "字下げした技術例だけの段落を保持する"
-report holds "$(outcome_of "$messages" 'm["commits"][3]["body"] == "Refs: #42"')" "作者・コミットした人・共有先を除いて参照情報を保持する"
-report holds "$(outcome_of "$messages" 'all(value not in json.dumps(m, ensure_ascii=False) for value in ("共同作成者", "subject@example.com"))')" "件名直後の共同著者は地図のどこにも載らない"
-report holds "$(outcome_of "$messages" '(m["commits"][4]["subject"], m["commits"][4]["body"]) == ("題の 続き", "本文")')" "署名を除いた複数行の件名をつなぎ本文と分ける"
-report holds "$(outcome_of "$messages" 'm["commits"][5]["body"] == "```yaml\nauthor: null\norder-by: date\n  required: true\n```\n~~~yaml\nauthor: null\norder-by: date\n  required: true\n~~~"')" "両種のフェンス内の技術例を残し外の署名だけを除く"
-report holds "$(outcome_of "$messages" '"unfinished@example.com" not in json.dumps(m)')" "閉じていないフェンスで署名を露出させない"
-report holds "$(outcome_of "$messages" 'm["commits"][7]["subject"] == m["commits"][7]["body"] == ""')" "空のメッセージは件名も本文も空になる"
-
 cases_before=$cases_reported
 while IFS='|' read -r label expression; do
   [ -n "$label" ] || continue
@@ -369,11 +318,7 @@ PR で足したファイルから消したファイルへの言及は、removed 
 地図の version は 2|m["version"] == 2
 渡したブランチ名が入る|m["headBranch"] == "feature/地図" and m["baseBranch"] == "trunk"
 ブランチ名を欠いた呼び出しは引数の誤り(2)|without_branch == [2, 2]
-コミットに件名と作者の日時(ISO 8601)が入る|(commits[first]["subject"], commits[first]["date"]) == ("first", "2026-01-02T03:04:05+09:00")
-全コミットの作者名を出さない|all("author" not in c for c in m["commits"]) and all(value not in json.dumps(m, ensure_ascii=False) for value in ("書いた人", "writer@example.com", "cases@example.com"))
-署名や共同著者の行を除いて通常本文を保持する|commits[first]["body"] == "本文の 1 行目\n本文の 2 行目"
-技術例にある作者の項目とその次の行を保持する|commits[side]["body"].startswith("```yaml\n  author: null\n  required: true\n```")
-複合署名と継続行を除き参照情報を保持する|commits[side]["body"].split("```")[-1].strip() == "Refs: #42"
+コミットに件名・複数行の本文・作者・作者の日時(ISO 8601)が入る|(commits[first]["subject"], commits[first]["body"], commits[first]["author"], commits[first]["date"]) == ("first", "本文の 1 行目\n本文の 2 行目", "書いた人", "2026-01-02T03:04:05+09:00")
 コミットのファイルは状態・行数と、@@ から始まる patch を持つ|in_commit[(first, "src/domains/specification/node/index.ts")]["status"] == "M" and (in_commit[(first, "src/domains/specification/node/index.ts")]["additions"], in_commit[(first, "src/domains/specification/node/index.ts")]["deletions"]) == (1, 1) and in_commit[(first, "src/domains/specification/node/index.ts")]["patch"].split("\n")[0].startswith("@@") and in_commit[(first, "src/domains/specification/node/index.ts")]["patch"].split("\n")[1:] == ["-export const Node = {};", "+export const Node = { changed: true };"]
 patch は diff --git / index / --- / +++ の見出しを含まない|patches != [] and not any(line.startswith(("diff --git", "index ", "--- ", "+++ ")) for patch in patches for line in patch.split("\n"))
 消したファイルの patch は null で、行数は入る|in_commit[(second, "src/utils/__tests__/Gone.normal.test.ts")]["patch"] is None and (in_commit[(second, "src/utils/__tests__/Gone.normal.test.ts")]["additions"], in_commit[(second, "src/utils/__tests__/Gone.normal.test.ts")]["deletions"]) == (0, 2)

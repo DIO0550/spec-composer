@@ -8,7 +8,7 @@
   外側へ読む順に並べたもの。変更したテストファイルには、それが確かめている対象のファイルを添える
 - `__tests__/` のテスト名の増減(テスト名は仕様の文なので、増減がそのまま守る仕様の増減になる)と、テスト名を
   調べたファイルの一覧(ページは、一覧に無いファイルのテストを追加とも既存とも言い切らない)
-- コミットごとの件名・本文・日時と、ファイルごとの差分(ページが変更の経緯を出し、解説を書いた
+- コミットごとの件名・本文・作者・日時と、ファイルごとの差分(ページが変更の経緯を出し、解説を書いた
   時点より後に何が変わったかを出すため)。埋め込み(script / style 要素・ヒアドキュメント)を読む拡張子の差分には、hunk ごとに
   始まりの行の頭で効いている埋め込みを開いた行(`hunkOpeningLines`)を添える(ページが hunk を途中の行から色分けするため。
   拡張子と規則は `lib/embedded_regions.py`)
@@ -93,16 +93,9 @@ MaxSourceCharacters = 1_000_000
 BinaryProbeBytes = 8000
 # コミットのファイルごとの差分は、この行数で切る。
 MaxPatchLines = 2000
-# コミットの読み出し。`git log -z` はコミットの間に NUL を挟むので、欄も NUL で区切って CommitFields の長さごとに読む。
-# %s では空行のない署名が件名と 1 行に連結されるため、署名を除くまでは改行を残す。
-CommitFields = ("%H", "%P", "%aI", "%B")
+# コミットの読み出し。`git log -z` はコミットの間に NUL を挟むので、欄も NUL で区切れば 6 つずつに割れる。
+CommitFields = ("%H", "%P", "%an", "%aI", "%s", "%b")
 CommitFormat = "%x00".join(CommitFields)
-# -by 署名は段落を問わず、折り返しも除く。author 等は字下げした技術例にも現れるため行頭だけを見る。
-IdentityTrailer = re.compile(
-    r"^(?:[ \t]*[a-z][a-z0-9-]*-by|author|committer|cc)[ \t]*:[^\n]*(?:\n[ \t]+[^\n]*)*(?:\n|$)",
-    re.I | re.M,
-)
-CodeFence = re.compile(r"^ {0,3}(`{3,}|~{3,})([^\n]*)$", re.M)
 # 引数の名前。どれも必須。
 Options = ("--base", "--head", "--pr", "--head-branch", "--base-branch")
 
@@ -666,39 +659,18 @@ def commit_files(sha: str) -> list[dict]:
     return sorted(({**file, **patch_of(sha, file)} for file in files), key=lambda file: file["path"])
 
 
-def without_signatures(message: str) -> str:
-    """閉じたコード例はそのまま残す。閉じ忘れた例の後ろにも署名があり得る。"""
-    parts = []
-    start = 0
-    opening = None
-    for fence in CodeFence.finditer(message):
-        if opening is None:
-            opening = fence
-            continue
-        if not fence[1].startswith(opening[1]) or fence[2].strip():
-            continue
-        parts.append(IdentityTrailer.sub("", message[start : opening.start()]))
-        parts.append(message[opening.start() : fence.end()])
-        start = fence.end()
-        opening = None
-    parts.append(IdentityTrailer.sub("", message[start:]))
-    return "".join(parts)
-
-
 def commit_of(record: list[str]) -> dict:
     """`git log` の 1 コミット分の欄(`CommitFields` の順)から、地図のコミットを作る。"""
-    sha, parents, date, message = record
+    sha, parents, author, date, subject, body = record
     merge = len(parents.split()) > 1
     files = [] if merge else commit_files(sha)
-    title, _, body = without_signatures(message).strip("\n").partition("\n\n")
-    subject = title.replace("\n", " ")
-    return {"sha": sha, "merge": merge, "date": date, "subject": subject, "body": body.lstrip("\n"), "files": files}
+    return {"sha": sha, "merge": merge, "author": author, "date": date, "subject": subject, "body": body.rstrip("\n"), "files": files}
 
 
 def commits_between(base: str, head: str) -> list[dict]:
     """base..head のコミットを、親を子より前に置いたうえで古い順に返す。
 
-    @returns コミットごとに sha・マージか(親が 2 つ以上)・作者の日時(ISO 8601)・件名・本文・変更ファイル。
+    @returns コミットごとに sha・マージか(親が 2 つ以上)・作者・作者の日時(ISO 8601)・件名・本文・変更ファイル。
         マージコミットは変更ファイルを持たない
     """
     fields = git("log", "-z", "--date-order", "--reverse", f"--format={CommitFormat}", f"{base}..{head}").split("\0")
