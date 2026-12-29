@@ -4,7 +4,7 @@
   "headBranch": "feature/106-pr-explain",
   "baseBranch": "main",
   "mergeBase": "536e8724070ba94c8b424d21ac1d2e8bccb8f7c3f3ce6f07a894b896cc21ec66",
-  "head": "8e29d3f7883dc0366a633ffa5a1a54d00eb09cc720c335a3a899532dae59b506",
+  "head": "bb178d80f7149bc701552a3a15de56de3956f5d711e4ea88f9c87be082e41906",
   "groups": [
     {
       "label": "docs",
@@ -24,14 +24,6 @@
       "label": "ハーネス",
       "files": [
         {
-          "path": ".claude/hooks/lib/cases-report.sh",
-          "changed": false
-        },
-        {
-          "path": ".claude/hooks/lib/ts_sources.py",
-          "changed": false
-        },
-        {
           "path": ".claude/skills/pr-explain/SKILL.md",
           "status": "M",
           "oldPath": null,
@@ -46,37 +38,14 @@
         },
         {
           "path": ".claude/skills/pr-explain/templates/index.html",
-          "status": "M",
-          "oldPath": null,
-          "additions": 1,
-          "deletions": 2,
-          "changed": true,
-          "target": null
+          "changed": false
         },
         {
           "path": ".claude/skills/pr-explain/templates/list.html",
           "changed": false
         },
         {
-          "path": ".github/scripts/build-pr-change-map-cases.sh",
-          "status": "M",
-          "oldPath": null,
-          "additions": 58,
-          "deletions": 3,
-          "changed": true,
-          "target": null
-        },
-        {
           "path": ".github/scripts/build-pr-change-map.py",
-          "status": "M",
-          "oldPath": null,
-          "additions": 34,
-          "deletions": 6,
-          "changed": true,
-          "target": null
-        },
-        {
-          "path": ".github/scripts/check-pr-explain-template-cases.sh",
           "changed": false
         },
         {
@@ -85,10 +54,6 @@
         },
         {
           "path": ".github/scripts/fetch-visual-baseline.sh",
-          "changed": false
-        },
-        {
-          "path": ".github/scripts/lib/embedded_regions.py",
           "changed": false
         },
         {
@@ -101,14 +66,6 @@
         },
         {
           "path": ".github/scripts/lib/record-pull-request.sh",
-          "changed": false
-        },
-        {
-          "path": ".github/scripts/pr-explain-core-cases.sh",
-          "changed": false
-        },
-        {
-          "path": ".github/scripts/pr-explain-pages-cases.sh",
           "changed": false
         },
         {
@@ -146,10 +103,6 @@
           "target": null
         },
         {
-          "path": ".github/workflows/frontend.yml",
-          "changed": false
-        },
-        {
           "path": ".github/workflows/pr-explain-list.yml",
           "status": "M",
           "oldPath": null,
@@ -184,18 +137,6 @@
           "deletions": 3,
           "changed": true,
           "target": null
-        },
-        {
-          "path": "AGENTS.md",
-          "changed": false
-        },
-        {
-          "path": "CLAUDE.md",
-          "changed": false
-        },
-        {
-          "path": "harness/githooks/pre-push",
-          "changed": false
         }
       ]
     },
@@ -218,6 +159,7 @@
     {
       "sha": "0ca6b91663b1d10c2683898bf39b52c794411ee90a71c85c9380f08d1df9947e",
       "merge": false,
+      "author": "DIO0550",
       "date": "2026-12-27T23:12:10+09:00",
       "subject": "🧪 [Tests]: #106 解説の変更履歴から作者と署名を除く条件を固定する",
       "body": "- 一時リポジトリに作者・共同著者・署名・レビュー情報を含む履歴を作る\n- 日時・件名と通常本文の保持を確かめる\n\n背景\n公開する地図を取得すれば画面に出ない情報も読める。\n\n採用理由\n公開 JSON の出力を検査して、作者欄と本文の経路を独立して検出する。\n\n代替案\n表示だけの比較では JSON の残存を見逃す。\n\n影響\n現行実装では追加した二つの条件が失敗する。\n\n参考\n#106",
@@ -247,6 +189,7 @@
     {
       "sha": "8a0135a4870b3b07fb74176a3b86b7ef2d61e500b4bf74363c30a228f4625bad",
       "merge": false,
+      "author": "DIO0550",
       "date": "2026-12-27T23:13:44+09:00",
       "subject": "✨ [New Feature]: #106 作者と署名を除いた変更の地図を公開し、解説を独立して案内する",
       "body": "- 地図を配置した後、通常 PR に専用の固定コメントを出す\n- 解説と Storybook の公開変数を取り除く\n- 作者欄と署名を除き、技術例の保持と記名行の除外を検証する\n\n背景\n公開に必要な設定が分散し、プレビューが動かなければ解説の所在も分からなかった。\n\n採用理由\n地図の配置が成功した時点で告知できる。既存の記録判定とコメント投稿処理を共有する。\n\n代替案\nプレビューのコメントを共有すると上書き順に左右される。\n画面の非表示だけでは公開データに記名が残る。\n\n影響とトレードオフ\n通常 PR のコメントは用途別に分かれる。自由記述と差分の点検は公開前に行う。\n記録専用 PR の自動マージ条件は変えない。\n\n参考\n#106",
@@ -396,6 +339,7 @@
     {
       "sha": "342374bf7321767b22b1315fa5b130e948775fdcb2e4e9c00574750ebbefeb78",
       "merge": false,
+      "author": "DIO0550",
       "date": "2026-12-27T23:27:18+09:00",
       "subject": "🐛 [Bug Fix]: #106 件名直後の署名を除きコード例を保持する",
       "body": "- Git のメッセージの改行を保ったまま署名を除いてから件名を組み立てる\n- 閉じたコードブロックの内外を区別し、技術例を保持する\n- 実際の履歴を使った判定を5件追加する\n\n背景\n件名直後の記名行は Git によって件名に連結される。設定例にも署名と同じ形の行がある。\n\n採用理由\n元の行を見て署名を判定すれば、件名の文章とコード例の両方を維持できる。\n\n代替案\n整形済みの件名から署名の位置を推測すると、文中の用語まで削り得る。\n\n影響とトレードオフ\n閉じていないコードブロックでは署名の除外を優先する。例に直接書かれた氏名は公開前に確認する。\n\n参考\n#106",
@@ -431,6 +375,7 @@
     {
       "sha": "8e29d3f7883dc0366a633ffa5a1a54d00eb09cc720c335a3a899532dae59b506",
       "merge": false,
+      "author": "DIO0550",
       "date": "2026-12-29T11:24:30+09:00",
       "subject": "🐛 [Bug Fix]: #106 解説の公開をスキップしたときは一覧も更新しない",
       "body": "- 同じリポジトリの PR でも先行処理が skipped のときは一覧の生成と公開を省く\n- main への push と先行処理の失敗・キャンセル時の再生成は維持する\n\n背景\nDependabot の PR で地図を配置しなくても、完了イベントから一覧を更新できた。\n\n採用理由\n先行処理の結果を参照すれば、投稿者の判定を一覧側で重複させずに済む。\n\n代替案\n成功時だけに絞ると、地図の配置後に中断した場合に一覧から漏れる。\n\n影響とトレードオフ\n一覧のジョブがスキップされる。完了イベント自体の受信は従来どおり。\n\n参考\n#106",
@@ -446,6 +391,90 @@
           "truncated": false
         }
       ]
+    },
+    {
+      "sha": "bb178d80f7149bc701552a3a15de56de3956f5d711e4ea88f9c87be082e41906",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-29T13:54:25+09:00",
+      "subject": "🔧 [Chore]: #106 Git の作者表示を戻し、解説では参考元を特定せず技術的な判断を書く",
+      "body": "- 変更履歴とテスト、画面を従来の作者・本文を保つ形に戻す\n- 参考にした人とリポジトリの名前、アカウント、URL を解説に掲載しない\n- 解説の執筆手順と公開前の確認事項を更新する\n\n背景\n非掲載の対象は参考にした人やリポジトリであり、変更を記録した作者の情報は必要だった。\n\n採用理由\n何を取り入れたかと判断理由を説明すれば、参考元を名指しせずに設計の意図を伝えられる。\n\n代替案\nGit の作者や署名を消しても、解説中に書いた参考元の名前は残る。\n\n影響とトレードオフ\n公開前に執筆者が説明文、図、抜粋などを確認する。ライセンス表示は維持する。\n\n参考\n#106",
+      "files": [
+        {
+          "path": ".claude/skills/pr-explain/SKILL.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 3,
+          "patch": "@@ -16,7 +16,7 @@ description: \"PR ごとの解説ページ（構造マップ・変更の経緯・\n | 画面 | 構成と表示内容 | 地図（`change-map.json`）から | 解説（`explain.json`）から |\n | --- | --- | --- | --- |\n | 構造マップ（`#map`） | 左: 変更ファイルと `concepts` の木。中央: 層または機能ごとの箱図とやりとり／依存の線（抽象度で開閉）。右: 概要（highlights・組ごとの変更・やりとり一覧）または選択した箱・線・やりとりの詳細（要するに・入出力・依存関係）とシーケンス図 | `groups`・`dependencies` | `overview.highlights`・`features`・`layerRoles`・`concepts`・`messages`・`flows` |\n-| 変更の経緯（`#story`） | 左の「コミット / 機能」で切替。コミット側: 新しい順の一覧、ブランチ全体の流れ（題・要約・前後・変更順・機能 × コミット表・レビューポイント）、コミット別説明（なぜ・影響する操作・レビュー観点・前後）・差分・行注釈（hunk ごとの機能札と一言）。機能側: 変更行数が多い順の一覧（機能なしは末尾）、機能全体表と観点、機能別説明、古い順のコミット差分・注釈（番号はコミット側と共通） | `commits`（件名・本文・日時・ファイル別差分） | `overview`・`commitStories`（操作名は `flows`、ファイル呼び名は `concepts`）・`features`（機能側には `commitStories[].featureRanges` が必須） |\n+| 変更の経緯（`#story`） | 左の「コミット / 機能」で切替。コミット側: 新しい順の一覧、ブランチ全体の流れ（題・要約・前後・変更順・機能 × コミット表・レビューポイント）、コミット別説明（なぜ・影響する操作・レビュー観点・前後）・差分・行注釈（hunk ごとの機能札と一言）。機能側: 変更行数が多い順の一覧（機能なしは末尾）、機能全体表と観点、機能別説明、古い順のコミット差分・注釈（番号はコミット側と共通） | `commits`（件名・本文・作者・日時・ファイル別差分） | `overview`・`commitStories`（操作名は `flows`、ファイル呼び名は `concepts`）・`features`（機能側には `commitStories[].featureRanges` が必須） |\n | テスト（`#test`） | suite 別のテスト一覧と、構造マップと同じ箱図上でテストが確かめている箱・やりとりと抜けを表示。テストごとの前提 / 操作 / 期待・値表・確認対象のやりとり・対応する振る舞い節・テストコード・追加コミット | `tests.added` / `tests.removed`・調査対象ファイル（`tests.files`）・テスト対象（`target`） | `suites`・`tests`（線は `messages`、なければ依存） |\n | 仕様とテスト（`#spec`） | 仕様ごとに前提・操作・期待結果を比較し、一覧か表で選んだテストの理由と値を読む。解説のない追加・削除はファイルごとに表示。テストコードと依存グラフは開いて確認する。概念の図では両端が概念のやりとりとそのコード、ファイルの図ではテストファイルと対象に直接つながる依存の向きと状態、関連ファイルの差分を表示 | `tests`・`groups`・`dependencies`・`commits` | `suites`・`tests`・`concepts`・`messages` |\n | 振る舞い（`#impact`） | ユーザー視点の変化をコード名を出さずに表示（根拠の仕様パスと技術の手引きの節題は例外）。左: 節の目次（変更節に印）。中央: 題・要約・変わったこと（これまで / これから）・状況表（行 × 列。変更マスに印、最初の変更マスを初期選択）・増えた状況・変わらないこと（テストの有無）。右: 今の節の根拠（仕様の場所・関連 Issue・テスト・ないテスト・仕組みのチップ）。スクロールに連動し、狭幅では各節内に畳む | テストの追加／既存判定・やりとり両端の箱存在・コミット変更ファイル（仕様リンク到達判定） | `impact`（根拠は `tests`・`messages`・`primers`） |\n@@ -60,10 +60,10 @@ gh-pages の `pr-explain/pr-<番号>/` に置くのは次の 3 ファイルだ\n | `explain.json` | 解説 | セッションが `put-explain` で配置 |\n \n - URL は `https://dio0550.github.io/spec-composer/pr-explain/pr-<番号>/`。`pr-explain.yml` が地図の配置後に解説専用の固定コメントを出すため、別に投稿しない。記録 PR は告知しない\n-- 解説文、コード抜粋、クイズに個人名・メールアドレスを載せない。人を指すときは「開発者」などの役割で書く。公開前の確認は [開発手順](../../../docs/development.md#外部への公開と自動マージ) に従う\n+- 解説の本文・図・コード抜粋・クイズには、参考にした人の氏名・アカウント名・メールアドレス、参考元のリポジトリ名（`owner/repo` を含む）、これらを特定できる URL を載せない。参考にした仕組みと、そのうち何をなぜ採用したかを説明する。公開前の確認は [開発手順](../../../docs/development.md#外部への公開と自動マージ) に従う\n - **解説は PR ブランチにも main にもコミットしない**（main に溜まり Files changed にも混ざるため）\n - #1394 のマージ以降に閉じた PR は、マージ・クローズ後もフォルダを消さず同じ URL で閲覧できる\n-- 解説ページの一覧は `https://dio0550.github.io/spec-composer/pr-explain/`。Actions（`pr-explain-list.yml`）が `PR Explain` 完了時と main への push 時に自動再生成するため、セッションからは触らない（`put-list` を呼ばない）。PR タイトルの変更は次の再生成 run で反映される\n+- 解説ページの一覧は `https://dio0550.github.io/spec-composer/pr-explain/`。Actions（`pr-explain-list.yml`）が自動再生成するため、セッションからは触らない（`put-list` を呼ばない）。PR タイトルの変更は次の再生成 run で反映される\n \n ## いつ書くか\n ",
+          "patchLines": 22,
+          "truncated": false
+        },
+        {
+          "path": ".claude/skills/pr-explain/templates/index.html",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 1,
+          "patch": "@@ -2,7 +2,7 @@\n <html lang=\"ja\">\n <head>\n <meta charset=\"utf-8\">\n-<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'sha256-UyrhL6u/eYnPz8ttDSs4PoViTFwPj/NcA3Jju7t1jx0='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'\">\n+<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'sha256-V38gDEhau1UwsrHkM7Fx1Tu910uusoQFDJ1MJ/vS8KA='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'\">\n <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n <title>PR 解説</title>\n <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n@@ -4962,6 +4962,7 @@ button.change-item:hover { background: var(--track); }\n     return el(\"div\", { class: \"commit-head\" }, [\n       el(\"div\", { class: \"commit-facts\" }, [\n         el(\"span\", { class: \"sha-chip\", text: shortSha(commit.sha) }),\n+        el(\"span\", { text: commit.author }),\n         el(\"span\", { class: \"muted\", text: dateLabel(commit.date) }),\n         el(\"span\", { class: \"mono\" }, [added, \" \", deleted]),\n         el(\"span\", { class: \"muted\", text: `${commit.files.length} ファイル` }),",
+          "patchLines": 17,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": "<script>",
+              "new": "<script>"
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/build-pr-change-map-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 58,
+          "patch": "@@ -125,26 +125,15 @@ test.each([\n   (a) => {},\n );\"\n seq 1 10 | sed 's/^/line /' > docs/story-before.txt\n-# 作者の日時をコミット日時と分け、公開時に日時を残しながら作者と署名を除けるか確かめる。\n+# 作者と作者の日時を、commit した人と日時から変えておく(どちらを載せたかが分かるように)。\n git add -A && GIT_AUTHOR_DATE=2026-01-02T03:04:05+09:00 GIT_COMMITTER_DATE=2026-01-02T12:00:00+00:00 \\\n-  git commit --quiet --author \"書いた人 <writer@example.com>\" -m first -m \"$(printf '本文の 1 行目\\n本文の 2 行目')\" \\\n-    -m 'Co-Authored-By: 共同執筆者 <coauthor@example.com>\n-Signed-off-by: 署名者 <signer@example.com>\n-reviewed-BY: 査読者 <reviewer@example.com>'\n+  git commit --quiet --author \"書いた人 <writer@example.com>\" -m first -m \"$(printf '本文の 1 行目\\n本文の 2 行目')\"\n first=\"$(git rev-parse HEAD)\"\n # PR 側の枝。あとで PR のブランチへマージする。base を取り込むと merge-base が base の先端へ動くので、\n # マージは PR 側の枝から作る。\n git checkout --quiet -b side\n put docs/side.txt 'side'\n git add -A && commit_at 2026-01-03T00:00:00+00:00 -m side\n-# 同じ履歴のまま side に技術例と、折り返しを含む署名を持たせる。\n-commit_at 2026-01-03T00:00:00+00:00 --amend -m side -m '```yaml\n-  author: null\n-  required: true\n-```' -m 'Co-developed-by: 協力者 <dev@example.com>\n-Reviewed-and-tested-by: 確認者\n-  <check@example.com>\n-Refs: #42'\n side=\"$(git rev-parse HEAD)\"\n git checkout --quiet pr\n git mv src/utils/__tests__/Moved.normal.test.ts src/utils/__tests__/Renamed.normal.test.ts\n@@ -271,46 +260,6 @@ print(\"holds\" if eval(sys.argv[2]) else \"fails\")\n PY\n }\n \n-# 差分がないコミットも含め、本文と署名の境界だけを変えて確かめる。\n-commit_at 2026-01-07T00:00:00+00:00 --allow-empty -m adjacent -m '説明\n-Co-authored-by: 協力者 <dev@example.com>'\n-commit_at 2026-01-08T00:00:00+00:00 --allow-empty -m separate -m 'Signed-off-by: 署名者' -m 'Reviewed-by: 査読者'\n-commit_at 2026-01-09T00:00:00+00:00 --allow-empty -m code -m '    author: null\n-    required: true'\n-commit_at 2026-01-10T00:00:00+00:00 --allow-empty -m identities -m 'Author: 執筆者 <author@example.com>\n-Committer: 登録者 <committer@example.com>\n-Cc: 共有先 <cc@example.com>\n-Refs: #42'\n-commit_at 2026-01-11T00:00:00+00:00 --allow-empty -m '題の\n-続き\n-Co-authored-by: 共同作成者 <subject@example.com>' -m '本文'\n-commit_at 2026-01-12T00:00:00+00:00 --allow-empty -m examples -m '```yaml\n-author: null\n-order-by: date\n-  required: true\n-```\n-Signed-off-by: 確認者 <between@example.com>\n-~~~yaml\n-author: null\n-order-by: date\n-  required: true\n-~~~\n-Reviewed-by: 確認者 <after@example.com>'\n-commit_at 2026-01-13T00:00:00+00:00 --allow-empty -m incomplete -m '```yaml\n-Co-authored-by: 協力者 <unfinished@example.com>'\n-commit_at 2026-01-14T00:00:00+00:00 --allow-empty --allow-empty-message -m ''\n-messages=\"$work/messages.json\"\n-python3 \"$builder\" --base \"$base\" --head HEAD --pr 12 \"${branches[@]}\" > \"$messages\" || exit 1\n-report holds \"$(outcome_of \"$messages\" 'm[\"commits\"][0][\"body\"] == \"説明\"')\" \"本文直後の共同著者を除く\"\n-report holds \"$(outcome_of \"$messages\" 'm[\"commits\"][1][\"body\"] == \"\"')\" \"空行で分かれた複数の署名を除く\"\n-report holds \"$(outcome_of \"$messages\" 'm[\"commits\"][2][\"body\"] == \"    author: null\\n    required: true\"')\" \"字下げした技術例だけの段落を保持する\"\n-report holds \"$(outcome_of \"$messages\" 'm[\"commits\"][3][\"body\"] == \"Refs: #42\"')\" \"作者・コミットした人・共有先を除いて参照情報を保持する\"\n-report holds \"$(outcome_of \"$messages\" 'all(value not in json.dumps(m, ensure_ascii=False) for value in (\"共同作成者\", \"subject@example.com\"))')\" \"件名直後の共同著者は地図のどこにも載らない\"\n-report holds \"$(outcome_of \"$messages\" '(m[\"commits\"][4][\"subject\"], m[\"commits\"][4][\"body\"]) == (\"題の 続き\", \"本文\")')\" \"署名を除いた複数行の件名をつなぎ本文と分ける\"\n-report holds \"$(outcome_of \"$messages\" 'm[\"commits\"][5][\"body\"] == \"```yaml\\nauthor: null\\norder-by: date\\n  required: true\\n```\\n~~~yaml\\nauthor: null\\norder-by: date\\n  required: true\\n~~~\"')\" \"両種のフェンス内の技術例を残し外の署名だけを除く\"\n-report holds \"$(outcome_of \"$messages\" '\"unfinished@example.com\" not in json.dumps(m)')\" \"閉じていないフェンスで署名を露出させない\"\n-report holds \"$(outcome_of \"$messages\" 'm[\"commits\"][7][\"subject\"] == m[\"commits\"][7][\"body\"] == \"\"')\" \"空のメッセージは件名も本文も空になる\"\n-\n cases_before=$cases_reported\n while IFS='|' read -r label expression; do\n   [ -n \"$label\" ] || continue\n@@ -369,11 +318,7 @@ PR で足したファイルから消したファイルへの言及は、removed\n 地図の version は 2|m[\"version\"] == 2\n 渡したブランチ名が入る|m[\"headBranch\"] == \"feature/地図\" and m[\"baseBranch\"] == \"trunk\"\n ブランチ名を欠いた呼び出しは引数の誤り(2)|without_branch == [2, 2]\n-コミットに件名と作者の日時(ISO 8601)が入る|(commits[first][\"subject\"], commits[first][\"date\"]) == (\"first\", \"2026-01-02T03:04:05+09:00\")\n-全コミットの作者名を出さない|all(\"author\" not in c for c in m[\"commits\"]) and all(value not in json.dumps(m, ensure_ascii=False) for value in (\"書いた人\", \"writer@example.com\", \"cases@example.com\"))\n-署名や共同著者の行を除いて通常本文を保持する|commits[first][\"body\"] == \"本文の 1 行目\\n本文の 2 行目\"\n-技術例にある作者の項目とその次の行を保持する|commits[side][\"body\"].startswith(\"```yaml\\n  author: null\\n  required: true\\n```\")\n-複合署名と継続行を除き参照情報を保持する|commits[side][\"body\"].split(\"```\")[-1].strip() == \"Refs: #42\"\n+コミットに件名・複数行の本文・作者・作者の日時(ISO 8601)が入る|(commits[first][\"subject\"], commits[first][\"body\"], commits[first][\"author\"], commits[first][\"date\"]) == (\"first\", \"本文の 1 行目\\n本文の 2 行目\", \"書いた人\", \"2026-01-02T03:04:05+09:00\")\n コミットのファイルは状態・行数と、@@ から始まる patch を持つ|in_commit[(first, \"src/domains/specification/node/index.ts\")][\"status\"] == \"M\" and (in_commit[(first, \"src/domains/specification/node/index.ts\")][\"additions\"], in_commit[(first, \"src/domains/specification/node/index.ts\")][\"deletions\"]) == (1, 1) and in_commit[(first, \"src/domains/specification/node/index.ts\")][\"patch\"].split(\"\\n\")[0].startswith(\"@@\") and in_commit[(first, \"src/domains/specification/node/index.ts\")][\"patch\"].split(\"\\n\")[1:] == [\"-export const Node = {};\", \"+export const Node = { changed: true };\"]\n patch は diff --git / index / --- / +++ の見出しを含まない|patches != [] and not any(line.startswith((\"diff --git\", \"index \", \"--- \", \"+++ \")) for patch in patches for line in patch.split(\"\\n\"))\n 消したファイルの patch は null で、行数は入る|in_commit[(second, \"src/utils/__tests__/Gone.normal.test.ts\")][\"patch\"] is None and (in_commit[(second, \"src/utils/__tests__/Gone.normal.test.ts\")][\"additions\"], in_commit[(second, \"src/utils/__tests__/Gone.normal.test.ts\")][\"deletions\"]) == (0, 2)",
+          "patchLines": 89,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": null,
+              "new": null
+            },
+            {
+              "old": "  python3 - \"$1\" \"$2\" \"$fork\" \"$first\" \"$side\" \"$second\" \"$head\" \"$without_base_branch\" \"$without_head_branch\" <<'PY'",
+              "new": "  python3 - \"$1\" \"$2\" \"$fork\" \"$first\" \"$side\" \"$second\" \"$head\" \"$without_base_branch\" \"$without_head_branch\" <<'PY'"
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".github/scripts/build-pr-change-map.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 6,
+          "deletions": 34,
+          "patch": "@@ -8,7 +8,7 @@\n   外側へ読む順に並べたもの。変更したテストファイルには、それが確かめている対象のファイルを添える\n - `__tests__/` のテスト名の増減(テスト名は仕様の文なので、増減がそのまま守る仕様の増減になる)と、テスト名を\n   調べたファイルの一覧(ページは、一覧に無いファイルのテストを追加とも既存とも言い切らない)\n-- コミットごとの件名・本文・日時と、ファイルごとの差分(ページが変更の経緯を出し、解説を書いた\n+- コミットごとの件名・本文・作者・日時と、ファイルごとの差分(ページが変更の経緯を出し、解説を書いた\n   時点より後に何が変わったかを出すため)。埋め込み(script / style 要素・ヒアドキュメント)を読む拡張子の差分には、hunk ごとに\n   始まりの行の頭で効いている埋め込みを開いた行(`hunkOpeningLines`)を添える(ページが hunk を途中の行から色分けするため。\n   拡張子と規則は `lib/embedded_regions.py`)\n@@ -93,16 +93,9 @@ MaxSourceCharacters = 1_000_000\n BinaryProbeBytes = 8000\n # コミットのファイルごとの差分は、この行数で切る。\n MaxPatchLines = 2000\n-# コミットの読み出し。`git log -z` はコミットの間に NUL を挟むので、欄も NUL で区切って CommitFields の長さごとに読む。\n-# %s では空行のない署名が件名と 1 行に連結されるため、署名を除くまでは改行を残す。\n-CommitFields = (\"%H\", \"%P\", \"%aI\", \"%B\")\n+# コミットの読み出し。`git log -z` はコミットの間に NUL を挟むので、欄も NUL で区切れば 6 つずつに割れる。\n+CommitFields = (\"%H\", \"%P\", \"%an\", \"%aI\", \"%s\", \"%b\")\n CommitFormat = \"%x00\".join(CommitFields)\n-# -by 署名は段落を問わず、折り返しも除く。author 等は字下げした技術例にも現れるため行頭だけを見る。\n-IdentityTrailer = re.compile(\n-    r\"^(?:[ \\t]*[a-z][a-z0-9-]*-by|author|committer|cc)[ \\t]*:[^\\n]*(?:\\n[ \\t]+[^\\n]*)*(?:\\n|$)\",\n-    re.I | re.M,\n-)\n-CodeFence = re.compile(r\"^ {0,3}(`{3,}|~{3,})([^\\n]*)$\", re.M)\n # 引数の名前。どれも必須。\n Options = (\"--base\", \"--head\", \"--pr\", \"--head-branch\", \"--base-branch\")\n \n@@ -666,39 +659,18 @@ def commit_files(sha: str) -> list[dict]:\n     return sorted(({**file, **patch_of(sha, file)} for file in files), key=lambda file: file[\"path\"])\n \n \n-def without_signatures(message: str) -> str:\n-    \"\"\"閉じたコード例はそのまま残す。閉じ忘れた例の後ろにも署名があり得る。\"\"\"\n-    parts = []\n-    start = 0\n-    opening = None\n-    for fence in CodeFence.finditer(message):\n-        if opening is None:\n-            opening = fence\n-            continue\n-        if not fence[1].startswith(opening[1]) or fence[2].strip():\n-            continue\n-        parts.append(IdentityTrailer.sub(\"\", message[start : opening.start()]))\n-        parts.append(message[opening.start() : fence.end()])\n-        start = fence.end()\n-        opening = None\n-    parts.append(IdentityTrailer.sub(\"\", message[start:]))\n-    return \"\".join(parts)\n-\n-\n def commit_of(record: list[str]) -> dict:\n     \"\"\"`git log` の 1 コミット分の欄(`CommitFields` の順)から、地図のコミットを作る。\"\"\"\n-    sha, parents, date, message = record\n+    sha, parents, author, date, subject, body = record\n     merge = len(parents.split()) > 1\n     files = [] if merge else commit_files(sha)\n-    title, _, body = without_signatures(message).strip(\"\\n\").partition(\"\\n\\n\")\n-    subject = title.replace(\"\\n\", \" \")\n-    return {\"sha\": sha, \"merge\": merge, \"date\": date, \"subject\": subject, \"body\": body.lstrip(\"\\n\"), \"files\": files}\n+    return {\"sha\": sha, \"merge\": merge, \"author\": author, \"date\": date, \"subject\": subject, \"body\": body.rstrip(\"\\n\"), \"files\": files}\n \n \n def commits_between(base: str, head: str) -> list[dict]:\n     \"\"\"base..head のコミットを、親を子より前に置いたうえで古い順に返す。\n \n-    @returns コミットごとに sha・マージか(親が 2 つ以上)・作者の日時(ISO 8601)・件名・本文・変更ファイル。\n+    @returns コミットごとに sha・マージか(親が 2 つ以上)・作者・作者の日時(ISO 8601)・件名・本文・変更ファイル。\n         マージコミットは変更ファイルを持たない\n     \"\"\"\n     fields = git(\"log\", \"-z\", \"--date-order\", \"--reverse\", f\"--format={CommitFormat}\", f\"{base}..{head}\").split(\"\\0\")",
+          "patchLines": 71,
+          "truncated": false
+        },
+        {
+          "path": "docs/development.md",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "patch": "@@ -30,9 +30,9 @@ GitHub Pages の配信元は `gh-pages` ブランチのルートに設定する\n \n - 同じリポジトリの通常 PR では、変更の地図とページの枠を配置してから、解説の URL を専用の固定コメントで案内する。Storybook のプレビューと画像比較は独立して動く。フォークと Dependabot の PR からは公開しない。\n - [解説の作成手順](../.claude/skills/pr-explain/SKILL.md)に従って解説文を追加する。記録専用 PR は地図を残し、解説の案内・プレビュー・画像比較を省く。PR を閉じた後も解説ページは残る。\n-- `main` への push で Storybook と画像比較の基準を配置する。解説の一覧は `main` への push と PR Explain の完了時に作り直す。\n+- `main` への push で Storybook と画像比較の基準を配置する。解説の一覧は `main` への push 時と、同じリポジトリで `PR Explain` が完了したときに作り直す。失敗・キャンセル時も更新し、スキップ時は更新しない。\n \n-**公開前の確認**　地図の生成時に Git の作者欄と共同著者・署名などの行を除く。自由記述の個人名は自動判別できない。PR 作成・追加 push の前に、PR の題、ブランチ名、コミットの件名と本文、差分に個人名やメールアドレスを含めていないことを確認する。解説文も配置前に確認する。\n+**公開前の確認**　参考にした人物やリポジトリを特定できる記述がないか、PR 作成・追加 push の前に PR の題、ブランチ名、コミットの件名と本文、差分を確認する。解説の配置前には図やコード抜粋を含めて確認する。対象 PR へのリンク、Git の作者情報や署名、リポジトリ内のライセンスや移植元の表記はそのまま残す。\n \n 記録専用 PR の自動マージは `ENABLE_RECORD_AUTO_MERGE` が文字列 `true` の場合だけ実行する。有効にする前に `main` の必須チェックを設定し、GitHub で自動マージを許可する。\n ",
+          "patchLines": 12,
+          "truncated": false
+        }
+      ]
     }
   ],
   "dependencies": [
@@ -457,61 +486,6 @@
     {
       "from": ".claude/skills/pr-explain/templates/explain.json",
       "to": ".github/workflows/pr-explain.yml",
-      "status": "kept"
-    },
-    {
-      "from": ".claude/skills/pr-explain/templates/index.html",
-      "to": ".claude/skills/pr-explain/templates/explain.json",
-      "status": "kept"
-    },
-    {
-      "from": ".github/scripts/build-pr-change-map-cases.sh",
-      "to": ".claude/hooks/lib/cases-report.sh",
-      "status": "kept"
-    },
-    {
-      "from": ".github/scripts/build-pr-change-map-cases.sh",
-      "to": ".github/scripts/build-pr-change-map.py",
-      "status": "kept"
-    },
-    {
-      "from": ".github/scripts/build-pr-change-map.py",
-      "to": ".claude/hooks/lib/ts_sources.py",
-      "status": "kept"
-    },
-    {
-      "from": ".github/scripts/build-pr-change-map.py",
-      "to": ".github/scripts/lib/embedded_regions.py",
-      "status": "kept"
-    },
-    {
-      "from": ".github/scripts/build-pr-change-map.py",
-      "to": "AGENTS.md",
-      "status": "kept"
-    },
-    {
-      "from": ".github/scripts/build-pr-change-map.py",
-      "to": "CLAUDE.md",
-      "status": "kept"
-    },
-    {
-      "from": ".github/scripts/check-pr-explain-template-cases.sh",
-      "to": ".claude/skills/pr-explain/templates/index.html",
-      "status": "kept"
-    },
-    {
-      "from": ".github/scripts/pr-explain-core-cases.sh",
-      "to": ".claude/skills/pr-explain/templates/index.html",
-      "status": "kept"
-    },
-    {
-      "from": ".github/scripts/pr-explain-core-cases.sh",
-      "to": ".github/scripts/build-pr-change-map-cases.sh",
-      "status": "kept"
-    },
-    {
-      "from": ".github/scripts/pr-explain-pages-cases.sh",
-      "to": ".claude/skills/pr-explain/templates/index.html",
       "status": "kept"
     },
     {
@@ -537,11 +511,6 @@
     {
       "from": ".github/workflows/deploy-storybook-main.yml",
       "to": "pnpm-lock.yaml",
-      "status": "kept"
-    },
-    {
-      "from": ".github/workflows/frontend.yml",
-      "to": ".github/scripts/build-pr-change-map-cases.sh",
       "status": "kept"
     },
     {
@@ -627,11 +596,6 @@
     {
       "from": ".github/workflows/storybook-visual-regression.yml",
       "to": "pnpm-lock.yaml",
-      "status": "kept"
-    },
-    {
-      "from": "harness/githooks/pre-push",
-      "to": ".github/scripts/build-pr-change-map-cases.sh",
       "status": "kept"
     }
   ]
