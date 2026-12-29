@@ -4,7 +4,7 @@
   "headBranch": "feature/106-pr-explain",
   "baseBranch": "main",
   "mergeBase": "536e8724070ba94c8b424d21ac1d2e8bccb8f7c3f3ce6f07a894b896cc21ec66",
-  "head": "342374bf7321767b22b1315fa5b130e948775fdcb2e4e9c00574750ebbefeb78",
+  "head": "8e29d3f7883dc0366a633ffa5a1a54d00eb09cc720c335a3a899532dae59b506",
   "groups": [
     {
       "label": "docs",
@@ -153,8 +153,8 @@
           "path": ".github/workflows/pr-explain-list.yml",
           "status": "M",
           "oldPath": null,
-          "additions": 0,
-          "deletions": 2,
+          "additions": 7,
+          "deletions": 7,
           "changed": true,
           "target": null
         },
@@ -424,6 +424,25 @@
           "deletions": 4,
           "patch": "@@ -94,13 +94,15 @@ BinaryProbeBytes = 8000\n # コミットのファイルごとの差分は、この行数で切る。\n MaxPatchLines = 2000\n # コミットの読み出し。`git log -z` はコミットの間に NUL を挟むので、欄も NUL で区切って CommitFields の長さごとに読む。\n-CommitFields = (\"%H\", \"%P\", \"%aI\", \"%s\", \"%b\")\n+# %s では空行のない署名が件名と 1 行に連結されるため、署名を除くまでは改行を残す。\n+CommitFields = (\"%H\", \"%P\", \"%aI\", \"%B\")\n CommitFormat = \"%x00\".join(CommitFields)\n # -by 署名は段落を問わず、折り返しも除く。author 等は字下げした技術例にも現れるため行頭だけを見る。\n IdentityTrailer = re.compile(\n     r\"^(?:[ \\t]*[a-z][a-z0-9-]*-by|author|committer|cc)[ \\t]*:[^\\n]*(?:\\n[ \\t]+[^\\n]*)*(?:\\n|$)\",\n     re.I | re.M,\n )\n+CodeFence = re.compile(r\"^ {0,3}(`{3,}|~{3,})([^\\n]*)$\", re.M)\n # 引数の名前。どれも必須。\n Options = (\"--base\", \"--head\", \"--pr\", \"--head-branch\", \"--base-branch\")\n \n@@ -664,13 +666,33 @@ def commit_files(sha: str) -> list[dict]:\n     return sorted(({**file, **patch_of(sha, file)} for file in files), key=lambda file: file[\"path\"])\n \n \n+def without_signatures(message: str) -> str:\n+    \"\"\"閉じたコード例はそのまま残す。閉じ忘れた例の後ろにも署名があり得る。\"\"\"\n+    parts = []\n+    start = 0\n+    opening = None\n+    for fence in CodeFence.finditer(message):\n+        if opening is None:\n+            opening = fence\n+            continue\n+        if not fence[1].startswith(opening[1]) or fence[2].strip():\n+            continue\n+        parts.append(IdentityTrailer.sub(\"\", message[start : opening.start()]))\n+        parts.append(message[opening.start() : fence.end()])\n+        start = fence.end()\n+        opening = None\n+    parts.append(IdentityTrailer.sub(\"\", message[start:]))\n+    return \"\".join(parts)\n+\n+\n def commit_of(record: list[str]) -> dict:\n     \"\"\"`git log` の 1 コミット分の欄(`CommitFields` の順)から、地図のコミットを作る。\"\"\"\n-    sha, parents, date, subject, body = record\n+    sha, parents, date, message = record\n     merge = len(parents.split()) > 1\n     files = [] if merge else commit_files(sha)\n-    public_body = IdentityTrailer.sub(\"\", body).rstrip(\"\\n\")\n-    return {\"sha\": sha, \"merge\": merge, \"date\": date, \"subject\": subject, \"body\": public_body, \"files\": files}\n+    title, _, body = without_signatures(message).strip(\"\\n\").partition(\"\\n\\n\")\n+    subject = title.replace(\"\\n\", \" \")\n+    return {\"sha\": sha, \"merge\": merge, \"date\": date, \"subject\": subject, \"body\": body.lstrip(\"\\n\"), \"files\": files}\n \n \n def commits_between(base: str, head: str) -> list[dict]:",
           "patchLines": 54,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "8e29d3f7883dc0366a633ffa5a1a54d00eb09cc720c335a3a899532dae59b506",
+      "merge": false,
+      "date": "2026-12-29T11:24:30+09:00",
+      "subject": "🐛 [Bug Fix]: #106 解説の公開をスキップしたときは一覧も更新しない",
+      "body": "- 同じリポジトリの PR でも先行処理が skipped のときは一覧の生成と公開を省く\n- main への push と先行処理の失敗・キャンセル時の再生成は維持する\n\n背景\nDependabot の PR で地図を配置しなくても、完了イベントから一覧を更新できた。\n\n採用理由\n先行処理の結果を参照すれば、投稿者の判定を一覧側で重複させずに済む。\n\n代替案\n成功時だけに絞ると、地図の配置後に中断した場合に一覧から漏れる。\n\n影響とトレードオフ\n一覧のジョブがスキップされる。完了イベント自体の受信は従来どおり。\n\n参考\n#106",
+      "files": [
+        {
+          "path": ".github/workflows/pr-explain-list.yml",
+          "status": "M",
+          "oldPath": null,
+          "additions": 8,
+          "deletions": 6,
+          "patch": "@@ -4,11 +4,11 @@\n # 一覧は毎回、gh-pages の木と全件の題から作り直す(前の一覧を読まない)。下の `conclusion`・`cancel-in-progress`・\n # 再試行の判断は、どれもこの前提の帰結。\n #\n-# `PR Explain` の完了(PR のフォルダが増える)と main への push(一覧の枠と put-list が変わる)のたびに走る。\n+# `PR Explain` の完了と main への push(一覧の枠と put-list の変更)を起点にする。\n # `workflow_run` にしたのは、どちらの起点でも定義とコードが main のものになり、PR ごとの版の行き来が\n # 起きないため。対価は `PR Explain` と名前の文字列でつながることと、PR の中では確かめられないこと。\n #\n-# `conclusion` で絞らない。失敗・取り消しの後に走っても害が無く、絞ると取り消された run の分を取りこぼす。\n+# 失敗・取り消しでも、その前に gh-pages に置いた地図を取りこぼさないよう一覧を作り直す。\n name: PR Explain List\n \n on:\n@@ -29,12 +29,14 @@ concurrency:\n \n jobs:\n   list:\n-    # fork の PR では `PR Explain` が gh-pages に何も置かないので作り直さない(GraphQL の枠を共有する他の検査に残す)。\n-    # fork の PR が起点でも、この run は書き込める権限で走る。`github.event.workflow_run.*` のうち使うのは、GitHub が\n-    # 決めるリポジトリ名をここで比べることだけで、PR の側が決める値(ブランチ名・題など)は `run:` へ流さない。\n+    # 同じリポジトリでも Dependabot などで `PR Explain` がスキップされると、地図の配置はない。\n+    # fork の PR が起点でも書き込める権限で走るため、PR の側が決める値(ブランチ名・題など)は `run:` へ流さない。\n     if: >-\n       github.event_name == 'push' ||\n-      github.event.workflow_run.head_repository.full_name == github.repository\n+      (\n+        github.event.workflow_run.head_repository.full_name == github.repository &&\n+        github.event.workflow_run.conclusion != 'skipped'\n+      )\n     runs-on: ubuntu-24.04\n     timeout-minutes: 5\n     steps:",
+          "patchLines": 33,
           "truncated": false
         }
       ]
