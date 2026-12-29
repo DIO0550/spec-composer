@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "pages": [
+    {
+      "pr": 107,
+      "title": "✨ [New Feature]: #106 PR 解説の案内を Storybook から分離し、参考例の書き方を定める"
+    },
+    {
+      "pr": 105,
+      "title": "♻️ [Refactoring]: #104 ファイル入出力と外部形式の解釈を担う層を libs から infra に改名"
+    }
+  ]
+}
