@@ -1,7 +1,7 @@
 {
   "version": 1,
   "pr": 107,
-  "sha": "342374bf7321767b22b1315fa5b130e948775fdcb2e4e9c00574750ebbefeb78",
+  "sha": "8e29d3f7883dc0366a633ffa5a1a54d00eb09cc720c335a3a899532dae59b506",
   "issue": 106,
   "overview": {
     "title": "プレビューを待たずに解説へ進む",
@@ -14,6 +14,9 @@
     "after": [
       {
         "text": "解説とプレビューは各自で準備し、別々のコメントを使います。プレビューが失敗しても、地図を配置した通常の PR では解説を案内できます。"
+      },
+      {
+        "text": "解説の公開をスキップした場合、その完了通知では一覧も更新しません。"
       }
     ],
     "highlights": [
@@ -260,6 +263,16 @@
       "review": [
         "件名の次の行に署名があっても地図に残らないか",
         "設定例の内側と外側を区別できるか"
+      ]
+    },
+    {
+      "sha": "8e29d3f7883dc0366a633ffa5a1a54d00eb09cc720c335a3a899532dae59b506",
+      "phase": "revise",
+      "role": "公開をスキップした場合は一覧も更新しない",
+      "why": "同じリポジトリからの PR でも、Dependabot などで地図の公開を見送る場合があります。そのときにも完了イベントは届きます。",
+      "review": [
+        "先行処理がスキップされたときは一覧の書き込みを行わないか",
+        "地図を配置した後の失敗や取り消しでも一覧を作り直せるか"
       ]
     }
   ],
@@ -537,6 +550,43 @@
       "flows": [
         "regular"
       ]
+    },
+    {
+      "id": "list",
+      "kind": "codebase",
+      "category": "公開",
+      "label": "一覧を作り直す条件",
+      "gist": "先行処理のスキップと、処理途中の失敗を区別します。",
+      "status": "changed",
+      "passages": [
+        {
+          "kind": "text",
+          "text": "PR ごとの解説ページと、全 PR の解説を並べる一覧は別々に作ります。GitHub から先行処理の完了通知が届いても、地図が公開されたとは限りません。"
+        },
+        {
+          "kind": "rule",
+          "text": "main への push では必ず一覧を作り直します。完了通知の場合は同じリポジトリが対象で、先行処理をスキップしたときは一覧のジョブも実行しません。"
+        },
+        {
+          "kind": "excerpt",
+          "excerpt": {
+            "path": ".github/workflows/pr-explain-list.yml",
+            "start": 34,
+            "end": 39,
+            "text": "    if: >-\n      github.event_name == 'push' ||\n      (\n        github.event.workflow_run.head_repository.full_name == github.repository &&\n        github.event.workflow_run.conclusion != 'skipped'\n      )"
+          }
+        },
+        {
+          "kind": "memo",
+          "text": "たとえば、変更の地図を置いた直後にコメントの投稿が失敗しても、ページはすでにあります。成功したときだけに絞ると一覧から漏れるので、失敗や取り消しでも作り直します。"
+        }
+      ],
+      "occurrences": [
+        {
+          "path": ".github/workflows/pr-explain-list.yml",
+          "text": "一覧の生成と書き込みに進む条件を判定します。"
+        }
+      ]
     }
   ],
   "quiz": [
@@ -593,6 +643,20 @@
         {
           "kind": "file",
           "path": ".github/scripts/build-pr-change-map.py"
+        }
+      ]
+    },
+    {
+      "id": "skipped",
+      "kind": "yesno",
+      "title": "公開後の失敗",
+      "prompt": "同じリポジトリで地図を置いた後、解説リンクの投稿に失敗しました。解説一覧の更新も見送るでしょうか。",
+      "holds": false,
+      "why": "一覧は公開先の地図から作り直せます。失敗や取り消しでも一覧を更新します。先行処理そのものをスキップした場合は更新しません。",
+      "go": [
+        {
+          "kind": "file",
+          "path": ".github/workflows/pr-explain-list.yml"
         }
       ]
     }
