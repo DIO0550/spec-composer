@@ -1,11 +1,11 @@
 {
   "version": 1,
   "pr": 107,
-  "sha": "8e29d3f7883dc0366a633ffa5a1a54d00eb09cc720c335a3a899532dae59b506",
+  "sha": "bb178d80f7149bc701552a3a15de56de3956f5d711e4ea88f9c87be082e41906",
   "issue": 106,
   "overview": {
     "title": "プレビューを待たずに解説へ進む",
-    "lead": "PR を開いた後、変更の地図ができた段階で専用コメントから解説へ進めます。共同著者や署名の情報は地図を作るときに取り除きます。",
+    "lead": "地図を配置したら、プレビューを待たずに解説を案内します。変更の経緯には Git の作者情報が残ります。参考にした仕組みは、採用の理由を中心に紹介します。",
     "before": [
       {
         "text": "地図とプレビューは個別に有効化が必要でした。解説の案内はプレビューの最後にまとめて投稿していました。"
@@ -29,19 +29,19 @@
         }
       },
       {
-        "title": "何を載せないか",
-        "text": "作者欄を取得せず、本文の共同著者や署名の行を除外します。",
+        "title": "どのように参考例を紹介するか",
+        "text": "人やリポジトリを名指しせず、採用した工夫とその効果を説明します。",
         "go": {
           "kind": "file",
-          "path": ".github/scripts/build-pr-change-map.py"
+          "path": ".claude/skills/pr-explain/SKILL.md"
         }
       },
       {
-        "title": "古いデータを開く場合",
-        "text": "新しい表示枠では作者欄を読みません。",
+        "title": "一覧を更新しない場合",
+        "text": "先行処理がスキップされたら、解説の一覧もそのままです。",
         "go": {
           "kind": "file",
-          "path": ".claude/skills/pr-explain/templates/index.html"
+          "path": ".github/workflows/pr-explain-list.yml"
         }
       }
     ]
@@ -75,7 +75,7 @@
     {
       "path": ".github/scripts/build-pr-change-map.py",
       "name": "変更の地図",
-      "role": "履歴から件名、本文、日時と差分を取り出します。",
+      "role": "従来どおり Git から件名・本文・作者・日時・差分を取得します。",
       "feature": "announce"
     },
     {
@@ -87,19 +87,37 @@
     {
       "path": ".github/scripts/build-pr-change-map-cases.sh",
       "name": "地図の検証",
-      "role": "一時リポジトリを使い、実際の出力に個人情報がないか確認します。",
+      "role": "実際の履歴でコミットの作者と日時、複数行の本文を照合します。",
       "feature": "announce"
     },
     {
       "path": ".claude/skills/pr-explain/templates/index.html",
       "name": "解説の画面",
-      "role": "作者欄を使わずに、履歴を日時や差分からたどれるようにします。",
+      "role": "コミットを選ぶと作者や日時、差分が表示されます。",
       "feature": "announce"
     },
     {
       "path": ".github/scripts/upsert-sticky-comment.sh",
       "name": "案内の投稿",
       "role": "目印で同じコメントを識別して差し替えます。",
+      "feature": "announce"
+    },
+    {
+      "path": ".claude/skills/pr-explain/SKILL.md",
+      "name": "解説の執筆手順",
+      "role": "技術的な判断の説明方法と公開範囲を定めます。",
+      "feature": "announce"
+    },
+    {
+      "path": "docs/development.md",
+      "name": "公開前の確認",
+      "role": "解説本文と、自動で地図に入る記述の確認箇所を示します。",
+      "feature": "announce"
+    },
+    {
+      "path": ".github/workflows/pr-explain-list.yml",
+      "name": "解説の一覧",
+      "role": "地図のあるページをまとめ、一覧を更新します。",
       "feature": "announce"
     }
   ],
@@ -135,8 +153,7 @@
       "name": "地図を生成",
       "code": "build-pr-change-map.py",
       "via": "exec",
-      "status": "changed",
-      "returns": "作者欄を持たない地図"
+      "returns": "件名・本文・作者・日時・差分を持つ地図"
     },
     {
       "id": "put",
@@ -203,12 +220,8 @@
           "afterStep": 1
         },
         {
-          "status": "changed",
           "beforeStep": 2,
-          "afterStep": 2,
-          "beforeText": "作者欄を持つ地図を生成",
-          "afterText": "作者欄と署名のない地図を生成",
-          "change": "JSON を直接読んでも作者欄がありません。"
+          "afterStep": 2
         },
         {
           "beforeStep": 3,
@@ -236,17 +249,17 @@
     {
       "sha": "0ca6b91663b1d10c2683898bf39b52c794411ee90a71c85c9380f08d1df9947e",
       "phase": "prep",
-      "role": "公開してはいけない情報をテストで特定",
-      "why": "作者欄と本文に別々の経路があるためです。",
+      "role": "当初案の検討用テスト（後で撤回）",
+      "why": "当初は履歴の作者を非掲載にする想定でした。最終的な要件は、参考にした人物とリポジトリを解説で特定しないことです。",
       "review": [
-        "通常の説明や日時が残るか"
+        "最終版で既存の作者確認が維持されているか"
       ]
     },
     {
       "sha": "8a0135a4870b3b07fb74176a3b86b7ef2d61e500b4bf74363c30a228f4625bad",
       "phase": "core",
       "role": "公開と案内を一つの流れに変更",
-      "why": "地図が完成した時点で案内できるようにし、同時に公開する履歴の範囲を絞ります。",
+      "why": "地図の配置とリンクの投稿を同じ処理で行えば、プレビューが失敗しても解説を案内できます。この時点で加えた履歴の加工は後で撤回しました。",
       "flows": [
         "regular"
       ],
@@ -258,11 +271,10 @@
     {
       "sha": "342374bf7321767b22b1315fa5b130e948775fdcb2e4e9c00574750ebbefeb78",
       "phase": "revise",
-      "role": "署名の位置とコード例の境界を見直す",
-      "why": "Git が整形した件名では改行が空白に変わり、件名直後の共同著者を区別できないためです。",
+      "role": "署名とコード例の区別を試行（後で撤回）",
+      "why": "当初案では設定例まで削ってしまう課題がありました。最終版では Git の本文を従来どおり読み、執筆時に参考元の扱いを確認します。",
       "review": [
-        "件名の次の行に署名があっても地図に残らないか",
-        "設定例の内側と外側を区別できるか"
+        "今の実装で Git の本文に署名の除去処理が残っていないか"
       ]
     },
     {
@@ -274,23 +286,38 @@
         "先行処理がスキップされたときは一覧の書き込みを行わないか",
         "地図を配置した後の失敗や取り消しでも一覧を作り直せるか"
       ]
+    },
+    {
+      "sha": "bb178d80f7149bc701552a3a15de56de3956f5d711e4ea88f9c87be082e41906",
+      "phase": "revise",
+      "role": "履歴を保ち、参考例の書き方を定める",
+      "why": "変更を誰が記録したかは Git の事実です。一方で、設計の参考例は人やリポジトリの名前を出さずに、採用理由と効果を説明できます。",
+      "review": [
+        "変更の経緯から作者や元の本文を確認できるか",
+        "本文・図・コード抜粋・クイズから参考元を特定できないか"
+      ]
     }
   ],
   "suites": [
     {
       "id": "metadata",
-      "label": "公開用の履歴",
+      "label": "変更履歴の保持",
       "file": ".github/scripts/build-pr-change-map-cases.sh"
+    },
+    {
+      "id": "notice",
+      "label": "固定コメントの更新",
+      "file": ".github/scripts/upsert-sticky-comment-cases.sh"
     }
   ],
   "tests": [
     {
-      "id": "author",
-      "name": "全コミットの作者名を出さない",
-      "why": "画面で非表示にしても、データを直接読む人には分かってしまいます。",
-      "given": "作者とコミットした人の異なる履歴",
-      "when": "履歴から公開用の地図を作る",
-      "then": "作者欄も検査用の作者名も含まれない",
+      "id": "history",
+      "name": "コミットの作者と日時を保持する",
+      "why": "履歴の作者と記録を実行した人が異なる場合があります。",
+      "given": "作者と記録者、両者の日時が異なるコミット",
+      "when": "変更の地図を生成する",
+      "then": "元の作者・作者の日時・件名・複数行の本文が残る",
       "techniques": [
         "regression"
       ],
@@ -300,72 +327,51 @@
       "suite": "metadata",
       "excerpt": {
         "path": ".github/scripts/build-pr-change-map-cases.sh",
-        "start": 373,
-        "end": 373,
-        "text": "全コミットの作者名を出さない|all(\"author\" not in c for c in m[\"commits\"]) and all(value not in json.dumps(m, ensure_ascii=False) for value in (\"書いた人\", \"writer@example.com\", \"cases@example.com\"))"
+        "start": 321,
+        "end": 321,
+        "text": "コミットに件名・複数行の本文・作者・作者の日時(ISO 8601)が入る|(commits[first][\"subject\"], commits[first][\"body\"], commits[first][\"author\"], commits[first][\"date\"]) == (\"first\", \"本文の 1 行目\\n本文の 2 行目\", \"書いた人\", \"2026-01-02T03:04:05+09:00\")"
       }
     },
     {
-      "id": "sign",
-      "name": "署名や共同著者の行を除いて通常本文を保持する",
-      "why": "共同著者の名前は本文の末尾にも入ります。",
-      "given": "通常の説明が2行、続いて共同著者・署名・レビューの行",
-      "when": "履歴から公開用の地図を作る",
-      "then": "元の説明2行だけが残る",
+      "id": "separate",
+      "name": "目印が一致するコメントを更新する",
+      "why": "解説とプレビューで同じ投稿者を使うためです。",
+      "given": "同じボットが異なる目印のコメントを投稿済み",
+      "when": "対象の目印を指定して更新する",
+      "then": "一致するコメントだけを更新する",
       "techniques": [
         "regression"
       ],
       "targets": [
-        ".github/scripts/build-pr-change-map.py"
+        ".github/scripts/upsert-sticky-comment.sh"
       ],
-      "suite": "metadata",
+      "suite": "notice",
       "excerpt": {
-        "path": ".github/scripts/build-pr-change-map-cases.sh",
-        "start": 374,
-        "end": 374,
-        "text": "署名や共同著者の行を除いて通常本文を保持する|commits[first][\"body\"] == \"本文の 1 行目\\n本文の 2 行目\""
+        "path": ".github/scripts/upsert-sticky-comment-cases.sh",
+        "start": 172,
+        "end": 172,
+        "text": "report 'exit=0 calls=GET PATCH 202' \"$(run_upsert \"$dir\" \"${bot_post[@]}\")\" '同じ bot でも先頭行の marker が一致する投稿だけ更新'"
       }
     },
     {
-      "id": "subject",
-      "name": "件名直後の共同著者は地図のどこにも載らない",
-      "why": "件名を整形してから署名を探すと、手掛かりとなる改行が失われます。",
-      "given": "複数行からなる件名の直後に、空行なしで共同著者の記載が続く",
-      "when": "Git の実際の履歴から地図を作る",
-      "then": "名前もメールも公開用データに含まれない",
+      "id": "owner",
+      "name": "ほかの投稿者のコメントを残す",
+      "why": "同じ目印が書かれたコメントを上書きしないようにします。",
+      "given": "同じ目印を別の投稿者だけが使用",
+      "when": "ボットを指定して案内を出す",
+      "then": "既存のコメントを残して新しく投稿する",
       "techniques": [
         "regression"
       ],
       "targets": [
-        ".github/scripts/build-pr-change-map.py"
+        ".github/scripts/upsert-sticky-comment.sh"
       ],
-      "suite": "metadata",
+      "suite": "notice",
       "excerpt": {
-        "path": ".github/scripts/build-pr-change-map-cases.sh",
-        "start": 308,
-        "end": 308,
-        "text": "report holds \"$(outcome_of \"$messages\" 'all(value not in json.dumps(m, ensure_ascii=False) for value in (\"共同作成者\", \"subject@example.com\"))')\" \"件名直後の共同著者は地図のどこにも載らない\""
-      }
-    },
-    {
-      "id": "fence",
-      "name": "両種のフェンス内の技術例を残し外の署名だけを除く",
-      "why": "同じ単語が設定ファイルの項目名にも使われます。",
-      "given": "バッククォートとチルダで囲んだ二つの技術例と、その外側に二つの記名行",
-      "when": "Git の実際の履歴から地図を作る",
-      "then": "例の author と order-by は残り、外の署名は消える",
-      "techniques": [
-        "regression"
-      ],
-      "targets": [
-        ".github/scripts/build-pr-change-map.py"
-      ],
-      "suite": "metadata",
-      "excerpt": {
-        "path": ".github/scripts/build-pr-change-map-cases.sh",
-        "start": 310,
-        "end": 310,
-        "text": "report holds \"$(outcome_of \"$messages\" 'm[\"commits\"][5][\"body\"] == \"```yaml\\nauthor: null\\norder-by: date\\n  required: true\\n```\\n~~~yaml\\nauthor: null\\norder-by: date\\n  required: true\\n~~~\"')\" \"両種のフェンス内の技術例を残し外の署名だけを除く\""
+        "path": ".github/scripts/upsert-sticky-comment-cases.sh",
+        "start": 166,
+        "end": 166,
+        "text": "report 'exit=0 calls=GET POST' \"$(run_upsert \"$dir\" \"${bot_post[@]}\")\" '他者だけなら新規投稿'"
       }
     }
   ],
@@ -452,17 +458,16 @@
           "message": "link"
         },
         {
-          "text": "履歴の作者欄と共同著者・署名などの行を公開データから除きます。",
-          "message": "map"
+          "text": "参考例は、仕組みと採用理由が伝わるよう、個人やリポジトリを特定せずに説明します。"
         }
       ],
       "text": "リンクが出た時点では、詳細な解説の執筆やサイトへの反映が未完了の場合もあります。"
     },
     "kept": [
       {
-        "text": "コミットの日時と通常の説明文は引き続き参照できます。",
+        "text": "コミットの作者・日時・説明文・署名は引き続き確認できます。",
         "tests": [
-          "sign"
+          "history"
         ]
       },
       {
@@ -504,51 +509,49 @@
       ],
       "flows": [
         "regular"
+      ],
+      "tests": [
+        "separate",
+        "owner"
       ]
     },
     {
-      "id": "privacy",
+      "id": "reference",
       "kind": "codebase",
       "category": "公開",
-      "label": "作者名を残さないための二段階",
-      "gist": "元データと画面を別々に確認します。",
+      "label": "参考例と変更履歴の違い",
+      "gist": "参考例の説明では、読者が判断をたどれるようにします。",
       "status": "changed",
       "passages": [
         {
           "kind": "text",
-          "text": "Git は作者欄とは別に、コミットの説明文にも共同著者などの記名を保存できます。このため、作者欄を取得せず、本文からも該当行を取り除きます。"
+          "text": "たとえば、二つの処理が同じコメントを更新すると、後から完了した処理が先の案内を消すことがあります。この問題と、どの工夫で避けたかを説明します。"
         },
         {
-          "kind": "history",
-          "text": "レビューで、件名の直後に書いた署名が Git の件名整形で一行につながる問題を発見しました。元の改行を保ってから署名を除きます。対照的に、コードフェンスで囲んだ設定例の `author: null` は技術的な情報なので保持します。"
+          "kind": "memo",
+          "text": "記載例　解説とプレビューが互いの案内を上書きしないよう、コメントの先頭に別々の目印を付けます。実行順が入れ替わっても両方のリンクを残せます。"
         },
         {
           "kind": "rule",
-          "text": "表示枠からも作者欄を外したので、古いデータを新しい枠で開いても作者名を表示しません。"
+          "text": "参考にした人の名前、アカウント、連絡先、リポジトリ名、参照先を特定できるリンクを解説に載せません。図中のラベル、抜粋、クイズも公開前に確認します。"
         },
         {
           "kind": "caution",
-          "text": "差分や題、説明の文章に直接書いた氏名は自動で見分けられません。公開前に役割名へ置き換えます。過去の公開ファイルは書き換えません。"
+          "text": "Git の作者と署名は変更履歴の一部です。今回の変更で作者名や本文を自動削除することはありません。公開される件名や差分に参考元を特定できる記述がないかも事前に確認します。"
         }
       ],
       "occurrences": [
         {
-          "path": ".github/scripts/build-pr-change-map.py",
-          "text": "地図を作るときの処理"
+          "path": ".claude/skills/pr-explain/SKILL.md",
+          "text": "解説の書き方を決めます。"
         },
         {
-          "path": ".claude/skills/pr-explain/templates/index.html",
-          "text": "履歴を表示するときの処理"
+          "path": "docs/development.md",
+          "text": "執筆時と公開前に点検する場所を示します。"
         }
       ],
       "tests": [
-        "author",
-        "sign",
-        "subject",
-        "fence"
-      ],
-      "flows": [
-        "regular"
+        "history"
       ]
     },
     {
@@ -605,16 +608,16 @@
       ]
     },
     {
-      "id": "private",
+      "id": "reference",
       "kind": "yesno",
-      "title": "公開データを守る",
-      "prompt": "作者名を画面から消すだけで、公開用データを直接取得したときにも作者名を隠せますか。",
+      "title": "参考例の紹介",
+      "prompt": "参考にした人の名前を省けば、図に参考元のリポジトリの URL を書いてもよいでしょうか。",
       "holds": false,
-      "why": "データを取得すれば作者欄を読めます。地図の作成時にも取り除く必要があります。",
+      "why": "リンクから参考元が分かります。図には採用した仕組みと動作の違いを示します。",
       "go": [
         {
           "kind": "file",
-          "path": ".github/scripts/build-pr-change-map.py"
+          "path": ".claude/skills/pr-explain/SKILL.md"
         }
       ]
     },
@@ -633,16 +636,16 @@
       ]
     },
     {
-      "id": "yaml",
+      "id": "git",
       "kind": "yesno",
-      "title": "設定例を残す",
-      "prompt": "コードブロック内の設定例にある author という項目も、署名として消えるでしょうか。",
-      "holds": false,
-      "why": "閉じたコードブロックの例は保持します。例の中に実際の個人名を書かないことも確認してください。",
+      "title": "作者の表示",
+      "prompt": "変更の経緯でコミットを選ぶと、従来どおり Git の作者を確認できますか。",
+      "holds": true,
+      "why": "執筆時に配慮するのは、参考にした人物やリポジトリの紹介方法です。Git の作者欄は保持します。",
       "go": [
         {
           "kind": "file",
-          "path": ".github/scripts/build-pr-change-map.py"
+          "path": "docs/development.md"
         }
       ]
     },
