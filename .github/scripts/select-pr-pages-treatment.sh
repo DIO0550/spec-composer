@@ -3,7 +3,7 @@
 # PR の Storybook プレビューと VRT レポートを gh-pages に置く(`publish`)か、置いたものを消す(`remove`)かを
 # 1 語で標準出力に出す。`closed` イベントでは PR の状態を問い合わせずに `remove`、それ以外のイベントでは
 # 記録 PR(形の定義は `lib/record-pull-request.sh`)なら `remove`、そうでなければ `publish`。
-# 対象は Storybook プレビュー(`pr-preview/pr-N`)と VRT レポート(`visual-regression/pr-N`)だけで、PR 解説ページ(`pr-explain/pr-N`)は扱わない。
+# PR 解説は `publish` のときだけ固定コメントで案内する。解説ページ自体はこの判定で削除しない。
 #
 # 使い方:
 #   PR_ACTION=<イベント種別> GITHUB_REPOSITORY=<owner>/<repo> PR_NUMBER=<番号> \

@@ -59,10 +59,11 @@ gh-pages の `pr-explain/pr-<番号>/` に置くのは次の 3 ファイルだ�
 | `change-map.json` | 変更の地図 | Actions が push のたびに配置 |
 | `explain.json` | 解説 | セッションが `put-explain` で配置 |
 
-- URL は `https://dio0550.github.io/spec-composer/pr-explain/pr-<番号>/`。Storybook プレビューの固定コメントに載るため別にコメントしない（載らない PR は `.github/workflows/pr-explain.yml` の冒頭）
+- URL は `https://dio0550.github.io/spec-composer/pr-explain/pr-<番号>/`。`pr-explain.yml` が地図の配置後に解説専用の固定コメントを出すため、別に投稿しない。記録 PR は告知しない
+- 解説の本文・図・コード抜粋・クイズには、参考にした人の氏名・アカウント名・メールアドレス、参考元のリポジトリ名（`owner/repo` を含む）、これらを特定できる URL を載せない。参考にした仕組みと、そのうち何をなぜ採用したかを説明する。公開前の確認は [開発手順](../../../docs/development.md#外部への公開と自動マージ) に従う
 - **解説は PR ブランチにも main にもコミットしない**（main に溜まり Files changed にも混ざるため）
 - #1394 のマージ以降に閉じた PR は、マージ・クローズ後もフォルダを消さず同じ URL で閲覧できる
-- 解説ページの一覧は `https://dio0550.github.io/spec-composer/pr-explain/`。Actions（`pr-explain-list.yml`）が `PR Explain` 完了時と main への push 時に自動再生成するため、セッションからは触らない（`put-list` を呼ばない）。PR タイトルの変更は次の再生成 run で反映される
+- 解説ページの一覧は `https://dio0550.github.io/spec-composer/pr-explain/`。Actions（`pr-explain-list.yml`）が自動再生成するため、セッションからは触らない（`put-list` を呼ばない）。PR タイトルの変更は次の再生成 run で反映される
 
 ## いつ書くか
 

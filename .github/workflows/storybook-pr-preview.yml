@@ -24,10 +24,9 @@ jobs:
     # フォークや Dependabot の PR では GITHUB_TOKEN が read-only になり
     # gh-pages へ push できないためスキップする
     if: >-
-      vars.ENABLE_STORYBOOK_PAGES == 'true' && (
       github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]' &&
       github.actor != 'dependabot[bot]'
-      )
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -132,15 +131,8 @@ jobs:
           OWNER="${GITHUB_REPOSITORY%%/*}"
           URL="https://${OWNER}.github.io/${REPO_NAME}/pr-preview/pr-${PR_NUMBER}/"
 
-          # 解説ページは pr-explain.yml が枠と地図を置き、解説(explain.json)はセッションが書く(.claude/skills/pr-explain/)。
-          # 告知の固定コメントをもう 1 本増やさないよう、ここに相乗りする。
-          EXPLAIN_URL="https://${OWNER}.github.io/${REPO_NAME}/pr-explain/pr-${PR_NUMBER}/"
-
-          BODY_FILE=preview-comment.md
-          {
-            echo "📖 Storybook preview: ${URL}"
-            echo "📘 PR 解説: ${EXPLAIN_URL}"
-          } > "$BODY_FILE"
+          BODY_FILE="$RUNNER_TEMP/preview-comment.md"
+          echo "📖 Storybook preview: ${URL}" > "$BODY_FILE"
 
           bash .github/scripts/upsert-sticky-comment.sh \
             --marker '<!-- storybook-preview -->' \

@@ -4,7 +4,7 @@
 #
 # 解説(explain.json)はセッションが `pr-explain` スキルで書いて同じフォルダへ置く。ここが置くのは
 # git の差分だけで決まる地図(change-map.json)と、ページの枠(index.html。push のたびに置き直す)。
-# ページの URL は storybook-pr-preview.yml の固定コメントに載る(記録 PR には固定コメントを出さないので載らない)。
+# 通常 PR は地図を置いた後に解説専用の固定コメントを出す。記録 PR は地図だけを残す。
 #
 # storybook-pr-preview.yml とは別のワークフローにしてあるのは、あちらが Storybook のビルドを
 # 待つため(数分)。地図は差分だけで作れるので、ビルドを待たずに出す。
@@ -18,6 +18,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 # PR ごとに独立したグループにする(共有グループだと待機中の run が別 PR の run に置き換えられ、その PR の地図の更新が抜ける)。
 concurrency:
@@ -28,10 +29,9 @@ jobs:
   change-map:
     # フォークや Dependabot の PR では GITHUB_TOKEN が read-only になり gh-pages へ push できない
     if: >-
-      vars.ENABLE_PR_EXPLAIN == 'true' && (
       github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]' &&
       github.actor != 'dependabot[bot]'
-      )
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -59,3 +59,22 @@ jobs:
           . .github/scripts/lib/git-token-auth.sh
           export_git_token_header
           bash .github/scripts/pr-explain-pages.sh put-map "$PR" "$RUNNER_TEMP/change-map.json" .claude/skills/pr-explain/templates/index.html
+
+      - name: Comment explanation URL
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_ACTION: ${{ github.event.action }}
+          PR_NUMBER: ${{ github.event.number }}
+        run: |
+          treatment="$(bash .github/scripts/select-pr-pages-treatment.sh)"
+          if [ "$treatment" != publish ]; then
+            exit 0
+          fi
+
+          REPO_NAME="${GITHUB_REPOSITORY#*/}"
+          OWNER="${GITHUB_REPOSITORY%%/*}"
+          BODY_FILE="$RUNNER_TEMP/explain-comment.md"
+          echo "📘 PR 解説: https://${OWNER}.github.io/${REPO_NAME}/pr-explain/pr-${PR_NUMBER}/" > "$BODY_FILE"
+          bash .github/scripts/upsert-sticky-comment.sh \
+            --marker '<!-- pr-explain -->' --author 'github-actions[bot]' \
+            --body-file "$BODY_FILE" --if-missing post
