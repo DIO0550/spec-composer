@@ -2,6 +2,10 @@
   "version": 1,
   "pages": [
     {
+      "pr": 109,
+      "title": "✨ [New Feature]: #108 実装・PR 作成前と CI で Issue の個別コメントを検査する"
+    },
+    {
       "pr": 107,
       "title": "✨ [New Feature]: #106 PR 解説の案内を Storybook から分離し、参考例の書き方を定める"
     },
