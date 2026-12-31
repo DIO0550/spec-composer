@@ -56,7 +56,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_ACTION: ${{ github.event.action }}
-        run: bash .github/scripts/check-pr-closing-issue.sh
+        run: bash .github/scripts/check-pr-closing-issue.sh '' --progress
 
   duplicate-issue-pr:
     name: 同じ Issue を閉じる他の PR のチェック

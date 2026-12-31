@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Claude が自リポジトリの Issue へ送るコメントの先頭 2 行を検査する。
+"""自リポジトリの Issue 本文と経過コメントの書式を検査する。
 
 対象と限界は issue-comment-format.md を参照する。Bash の字句分割・本文の読み出しは
 issue-flow-kind-violations.py と共有する。REST の issues 経路は PR の会話にも使われるため、
@@ -39,28 +39,31 @@ HEADINGS = {
     "## 申し送り": None,
 }
 SESSION_PREFIX = "セッション: "
+NO_SESSION = SESSION_PREFIX + "URL未発行（Codex）"
 REPOSITORY = re.compile(r"([A-Za-z0-9-]+)/([A-Za-z0-9_.-]+)")
 NUMBER = r"[1-9][0-9]{0,19}"
 API_BASE = "https://api.github.com/repos/"
 LOOKUP_TIMEOUT = 8
 LOOKUP_BUDGET = 16
 LOOKUP_BYTES = 1024 * 1024
+MCP_WRITE = "mcp__github__issue_write"
 MCP_ADD = "mcp__github__add_issue_comment"
 MCP_UPDATE = "mcp__github__update_issue_comment"
 ISSUE_COMMENT_FLAGS = lexer.FlagSpec(
     names={
-        "-b": "body", "--body": "body", "-F": "body-file", "--body-file": "body-file",
-        "-R": "repo", "--repo": "repo", "-w": "web", "--web": "web",
-        "-e": "editor", "--editor": "editor", "--delete-last": "delete-last",
+        **lexer.ISSUE_CREATE_FLAGS.names,
+        "--delete-last": "delete-last",
+        **{f"--{action}-{item}": "change" for action in ("add", "remove")
+           for item in ("assignee", "label", "project")},
     },
-    valued=frozenset({"body", "body-file", "repo"}),
+    valued=lexer.ISSUE_CREATE_FLAGS.valued | {"change"},
 )
 
 
 class Target(NamedTuple):
-    """宛先の Issue 番号か、編集するコメントの ID。"""
+    """新規作成、本文編集、コメント投稿・編集の対象。"""
 
-    kind: Literal["issue", "comment"]
+    kind: Literal["issue", "comment", "create", "edit"]
     number: str
 
 
@@ -69,6 +72,14 @@ class Comment(NamedTuple):
 
     target: Target
     body: str | lexer.Unreadable | None
+
+
+class PullRequest(NamedTuple):
+    """自リポジトリに作成する PR の本文と比較元・比較先。"""
+
+    body: str | lexer.Unreadable | None
+    base: str = "main"
+    head: str = "HEAD"
 
 
 class Remote(NamedTuple):
@@ -184,7 +195,9 @@ def valid_heading(line: str) -> bool:
 
 
 def valid_session_line(line: str) -> bool:
-    """指定の接頭辞と、ホストを持つ裸の HTTP(S) URL か。"""
+    """ホスト付きの HTTP(S) URL か、未発行の定型か。"""
+    if line == NO_SESSION:
+        return True
     if not line.startswith(SESSION_PREFIX):
         return False
     url = line[len(SESSION_PREFIX):]
@@ -213,30 +226,42 @@ def interrupt_lookup(_signum: int, _frame: object) -> None:
     raise TimeoutError
 
 
-def api_object(url: str, deadline: float) -> dict | None:
-    """自リポジトリの既知の経路を認証情報なしで 1 回照会する。"""
+def api_response(url: str, deadline: float, token: str = "") -> tuple[object, bool] | None:
+    """公開 GitHub の REST を照会し、JSON と次ページの有無を返す。"""
+    if not url.startswith(API_BASE):
+        return None
     remaining = deadline - time.monotonic()
     if remaining <= 0:
         return None
     timeout = min(LOOKUP_TIMEOUT, remaining)
     request = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json"}, method="GET")
+    if token:
+        request.add_unredirected_header("Authorization", f"Bearer {token}")
+    limit = 32 * LOOKUP_BYTES if "/comments?" in url else LOOKUP_BYTES
     has_timer = hasattr(signal, "setitimer")
     previous_handler = signal.signal(signal.SIGALRM, interrupt_lookup) if has_timer else None
     try:
         if has_timer:
             signal.setitimer(signal.ITIMER_REAL, timeout)
         with urllib.request.urlopen(request, timeout=timeout) as response:
-            raw = response.read(LOOKUP_BYTES + 1)
+            raw = response.read(limit + 1)
+            link = getattr(response, "headers", {}).get("Link", "")
         if time.monotonic() > deadline:
             return None
-        payload = json.loads(raw) if len(raw) <= LOOKUP_BYTES else None
+        payload = json.loads(raw) if len(raw) <= limit else None
     except (OSError, ValueError, http.client.HTTPException):
         return None
     finally:
         if has_timer:
             signal.setitimer(signal.ITIMER_REAL, 0)
             signal.signal(signal.SIGALRM, previous_handler)
-    return payload if isinstance(payload, dict) else None
+    return payload, 'rel="next"' in link
+
+
+def api_object(url: str, deadline: float) -> dict | None:
+    """共有経路の宛先を認証情報なしで照会する。"""
+    response = api_response(url, deadline)
+    return response[0] if response and isinstance(response[0], dict) else None
 
 
 def lookup_comment_destination(repo: str, target: Target, deadline: float) -> Destination:
@@ -256,16 +281,49 @@ def lookup_comment_destination(repo: str, target: Target, deadline: float) -> De
     return Destination.PR if "pull_request" in issue else Destination.ISSUE
 
 
-def violation(repo: str, comment: Comment, deadline: float) -> str | None:
+def prose_lines(body: str):
+    """引用、コードブロック、HTML コメント以外の行を返す。"""
+    fence = ""
+    hidden = False
+    for line in body.splitlines():
+        if fence:
+            match = lexer.CODE_FENCE.fullmatch(line)
+            if match and match[1].startswith(fence) and not match[2].strip():
+                fence = ""
+            continue
+        if not hidden:
+            fence = lexer.opening_fence_marker(line)
+        if fence or lexer.BLOCK_QUOTE_PREFIX.match(line) or re.match(r"^(?: {4}| *\t)", line):
+            yield ""
+            continue
+        visible, hidden = lexer.without_html_comments(line, hidden, allow_unclosed_comment=True)
+        yield visible.strip()
+
+
+def has_progress_heading(body: str) -> bool:
+    """Issue 本文へ混入した経過の見出しがあるか。"""
+    return any(valid_heading(re.sub(r"\s+#+$", "", line)) for line in prose_lines(body))
+
+
+def violation(repo: str, comment: Comment | PullRequest, deadline: float) -> str | None:
     """正しい書式と確認済みの PR は通し、Issue と確認不能は理由を分けて止める。"""
-    if valid_header(comment.body):
+    if isinstance(comment, PullRequest):
+        return None
+    issue_body = comment.target.kind in {"create", "edit"}
+    mixed = "経過は Issue 本文に含めず、各工程を個別コメントで残してください。"
+    if issue_body:
+        if not isinstance(comment.body, str) or not has_progress_heading(comment.body):
+            return None
+        if comment.target.kind == "create":
+            return mixed
+    elif valid_header(comment.body):
         return None
     kind = lookup_comment_destination(repo, comment.target, deadline)
     if kind is Destination.PR:
         return None
     if kind is Destination.UNKNOWN:
         return "共有経路の宛先が Issue か PR か公開 API で確認できませんでした。PR 宛なら gh pr comment など、PR 専用の経路を使ってください。"
-    return "Issue コメントの先頭 2 行が指定の書式になっていません。"
+    return mixed if issue_body else "Issue コメントの先頭 2 行が指定の書式になっていません。"
 
 
 def mcp_comment(tool_name: str, payload: dict, repo: str) -> Comment | None:
@@ -277,6 +335,11 @@ def mcp_comment(tool_name: str, payload: dict, repo: str) -> Comment | None:
     is_reaction = tool_name == MCP_ADD and bool(payload.get("reaction"))
     if not isinstance(body, str) or is_reaction:
         return None
+    if tool_name == MCP_WRITE:
+        if payload.get("method") == "create":
+            return Comment(Target("create", ""), body)
+        number = numeric_github_id(payload.get("issue_number"))
+        return Comment(Target("edit", number), body) if number else None
     kind, key = ("issue", "issue_number") if tool_name == MCP_ADD else ("comment", "comment_id")
     number = numeric_github_id(payload.get(key))
     if number is None:
@@ -324,21 +387,48 @@ def issue_comment_target(
     return Target("issue", match[2])
 
 
+def cli_repository(command: lexer.GhCommand, flags: list, repositories: RepositoryContext):
+    """gh のリポジトリ指定を解決する。"""
+    selector = last_flag(flags, "repo") or gh_setting(command.env, "GH_REPO")
+    return selected_repository(selector, gh_setting(command.env, "GH_HOST"), repositories.default)
+
+
+def cli_pr_create(command: lexer.GhCommand, context: lexer.Context, repositories: RepositoryContext):
+    """gh pr create で自リポジトリへ送る本文を取り出す。"""
+    spec = lexer.ISSUE_CREATE_FLAGS
+    flags = lexer.parse_flags(command.args, lexer.FlagSpec(
+        names={**spec.names, "-B": "base", "--base": "base", "-H": "head", "--head": "head"},
+        valued=spec.valued | {"base", "head"},
+    ))
+    if next((value for key, value in flags if not key), "") != "create":
+        return None
+    if cli_repository(command, flags, repositories) != ("github.com", context.self_repo):
+        return None
+    bodies = lexer.sent_issue_body(flags, command.segment, context)
+    return PullRequest(bodies[0] if bodies else None, last_flag(flags, "base") or "main", last_flag(flags, "head") or "HEAD")
+
+
 def cli_issue_comment(
     command: lexer.GhCommand, context: lexer.Context, repositories: RepositoryContext,
 ) -> Comment | None:
-    """gh issue comment の投稿・編集を取り出す。画面で書く経路と削除は対象外。"""
+    """gh issue の作成・編集・コメントを取り出す。画面で書く経路と削除は対象外。"""
     flags = lexer.parse_flags(command.args, ISSUE_COMMENT_FLAGS)
     positionals = [value for name, value in flags if name == ""]
-    if len(positionals) != 2 or positionals[0] != "comment":
+    if not positionals or positionals[0] not in {"create", "edit", "comment"}:
         return None
     if any(last_flag(flags, name) in lexer.PFLAG_TRUE_VALUES for name in ("web", "editor", "delete-last")):
         return None
     if not any(name in {"body", "body-file"} for name, _ in flags):
         return None  # 本文を後から入力する呼び出しは、その入力を検査できない。
-    selector = last_flag(flags, "repo") or gh_setting(command.env, "GH_REPO")
-    selected = selected_repository(selector, gh_setting(command.env, "GH_HOST"), repositories.default)
-    target = issue_comment_target(positionals[1], selected, context.self_repo)
+    selected = cli_repository(command, flags, repositories)
+    if positionals[0] == "create":
+        target = Target("create", "") if selected == ("github.com", context.self_repo) else None
+    elif len(positionals) >= 2:
+        target = issue_comment_target(positionals[1], selected, context.self_repo)
+        if target and positionals[0] == "edit":
+            target = Target("edit", target.number)
+    else:
+        return None
     if target is None:
         return None
     bodies = lexer.sent_issue_body(flags, command.segment, context)
@@ -346,11 +436,10 @@ def cli_issue_comment(
 
 
 def api_comment_target(request: tuple[str, str], base_repo: str | None, repo: str | None) -> Target | None:
-    """gh api の Issue コメント投稿・編集の経路を、自リポジトリ分だけ取り出す。"""
+    """gh api の Issue 本文・コメントの書き込み経路を、自リポジトリ分だけ取り出す。"""
     method, endpoint = request
     path = endpoint.partition("?")[0]
-    suffix, kind = (rf"({NUMBER})/comments", "issue") if method == "POST" else (rf"comments/({NUMBER})", "comment")
-    match = re.fullmatch(rf"/?repos/([^/]+/[^/]+)/issues/{suffix}/?", path)
+    match = re.fullmatch(r"/?repos/([^/]+/[^/]+)/issues(?:/(.*?))?/?", path)
     if match is None:
         return None
     repository = match[1]
@@ -358,7 +447,18 @@ def api_comment_target(request: tuple[str, str], base_repo: str | None, repo: st
         owner, name = base_repo.split("/")
         for placeholder, value in (("{owner}", owner), (":owner", owner), ("{repo}", name), (":repo", name)):
             repository = repository.replace(placeholder, value)
-    return Target(kind, match[2]) if repository_name(repository) == repo else None
+    if repository_name(repository) != repo:
+        return None
+    suffix = match[2] or ""
+    if method == "POST":
+        if not suffix:
+            return Target("create", "")
+        number, _, action = suffix.partition("/")
+        return Target("issue", number) if action == "comments" and numeric_github_id(number) else None
+    if numeric_github_id(suffix):
+        return Target("edit", suffix)
+    comment = re.fullmatch(rf"comments/({NUMBER})", suffix)
+    return Target("comment", comment[1]) if comment else None
 
 
 def api_body(
@@ -402,7 +502,7 @@ def cli_api_comment(
     return Comment(target, api_body(flags, command.segment, context)) if target else None
 
 
-def bash_comments(command: str, context: lexer.Context, repositories: RepositoryContext) -> list[Comment]:
+def bash_comments(command: str, context: lexer.Context, repositories: RepositoryContext) -> list[Comment | PullRequest]:
     """既存の字句分割を使い、引用の中ではなく実際に走るコマンドを読む。"""
     scanned = lexer.scan(command)
     if isinstance(scanned, lexer.Unreadable):
@@ -419,7 +519,9 @@ def bash_comments(command: str, context: lexer.Context, repositories: Repository
             # 移動先の origin や相対本文ファイルを、移動前の cwd から読まない。
             # コマンド置換も前後の位置を確定できないので、ここでは読まない。
             return comments
-        read_comment = {("gh", "issue"): cli_issue_comment, ("gh", "api"): cli_api_comment}.get(words[:2])
+        read_comment = {
+            ("gh", "issue"): cli_issue_comment, ("gh", "api"): cli_api_comment, ("gh", "pr"): cli_pr_create,
+        }.get(words[:2])
         if read_comment is not None:
             comment = read_comment(lexer.GhCommand(env, words[2:], segment), context, repositories)
             if comment is not None:
@@ -434,22 +536,27 @@ def bash_comments(command: str, context: lexer.Context, repositories: Repository
     return comments
 
 
+def bash_writes(hook_input: dict, repo: str) -> list[Comment | PullRequest]:
+    """Bash で送る Issue と PR の本文を取得する。"""
+    command = hook_input.get("tool_input", {}).get("command")
+    if hook_input.get("tool_name") != "Bash" or not isinstance(command, str):
+        return []
+    context = lexer.context_for(hook_input, "")._replace(self_repo=repo)
+    return bash_comments(command, context, repository_context(context.base_dir))
+
+
 def first_violation(hook_input: dict, repo: str) -> str | None:
     """実際の投稿候補だけを検査する。"""
     tool, payload = hook_input.get("tool_name"), hook_input.get("tool_input")
     if not isinstance(payload, dict):
         return None
     deadline = time.monotonic() + LOOKUP_BUDGET
-    if tool in (MCP_ADD, MCP_UPDATE):
+    if tool in (MCP_ADD, MCP_UPDATE, MCP_WRITE):
         comment = mcp_comment(tool, payload, repo)
         return violation(repo, comment, deadline) if comment is not None else None
-    command = payload.get("command")
-    if tool == "Bash" and isinstance(command, str):
-        context = lexer.context_for(hook_input, "")._replace(self_repo=repo)
-        repositories = repository_context(context.base_dir)
-        for comment in bash_comments(command, context, repositories):
-            if message := violation(repo, comment, deadline):
-                return message
+    for comment in bash_writes(hook_input, repo):
+        if message := violation(repo, comment, deadline):
+            return message
     return None
 
 
@@ -473,7 +580,7 @@ def main() -> int:
         return 0
     print(f"[issue-comment-format] {message}")
     guidance = "\n".join(f"- {heading}" for heading in HEADINGS)
-    print(f"\n1 行目を次の見出しのいずれか、2 行目を {SESSION_PREFIX}<URL> にしてください。\n{guidance}")
+    print(f"\n1 行目を次の見出しのいずれか、2 行目を {SESSION_PREFIX}<URL> または {NO_SESSION} にしてください。\n{guidance}")
     print("\n書式と本文の説明: implementation-flow の issue-comment-format.md")
     return 1
 
