@@ -45,7 +45,8 @@ def comments_of(url: str, deadline: float) -> list[str]:
     page = 1
     while True:
         items, more = rest(f"{url}/comments?per_page=100&page={page}", deadline)
-        if not isinstance(items, list) or len(comments) + len(items) > count:
+        valid_page = isinstance(items, list) and len(comments) + len(items) <= count
+        if not valid_page:
             raise ValueError("コメントの取得件数が一致しません。")
         for item in items:
             belongs_to_issue = isinstance(item, dict) and str(item.get("issue_url")).lower() == url
@@ -58,7 +59,8 @@ def comments_of(url: str, deadline: float) -> list[str]:
             comments[key] = item["body"]
         if not more:
             break
-        if not items or len(comments) >= count:
+        can_continue = items and len(comments) < count
+        if not can_continue:
             raise ValueError("コメントのページ情報が不正です。")
         page += 1
     if len(comments) != count:
@@ -70,6 +72,11 @@ def accepted_none(text: str) -> bool:
     """最新の採否が採用 0 件を明示しているか。"""
     counts = [line for line in fmt.prose_lines(text) if line.startswith("採用:")]
     return counts == ["採用: 0 件"]
+
+
+def is_table_row(state: str, line: str) -> bool:
+    """確認表に続く欄のある行か。"""
+    return state != "outside" and "|" in line
 
 
 def confirmed_table(text: str) -> bool:
@@ -88,7 +95,7 @@ def confirmed_table(text: str) -> bool:
             if not separator:
                 return False
             state = "first"
-        elif state != "outside" and "|" in line:
+        elif is_table_row(state, line):
             confirmed_row = len(cells) == len(header) and all(cells) and cells[-1] == "確認済み"
             if not confirmed_row:
                 return False
@@ -118,9 +125,11 @@ def check_progress(comments: list[str], before_pr: bool) -> None:
         heading = heading.removesuffix("\r")
         if not fmt.valid_heading(heading):
             continue
-        if not fmt.valid_header(body) or fmt.has_progress_heading(text):
+        individual_post = fmt.valid_header(body) and not fmt.has_progress_heading(text)
+        if not individual_post:
             text = ""  # 書式が壊れた最新の計画・採否を無視して古い合格へ戻さない。
-        if heading == "## 着手" and has_content(text):
+        is_kickoff = heading == "## 着手" and has_content(text)
+        if is_kickoff:
             started = True
         if heading.startswith("## 計画 v"):
             started_before_plan = started
@@ -134,15 +143,18 @@ def check_progress(comments: list[str], before_pr: bool) -> None:
             verify = text
     if not has_content(plan):
         raise ValueError("計画コメントが必要です。")
-    if not four or not accepted_none(four):
+    plan_approved = four and accepted_none(four)
+    if not plan_approved:
         raise ValueError("最新計画の後に検証の採否（フェーズ 4、採用: 0 件）が必要です。")
     if not started_before_plan:
         raise ValueError("計画の前に着手コメントが必要です。")
     if not before_pr:
         return
-    if not six or not accepted_none(six):
+    implementation_approved = six and accepted_none(six)
+    if not implementation_approved:
         raise ValueError("検証の採否（フェーズ 6、採用: 0 件）が必要です。")
-    if not verify or not confirmed_table(verify):
+    verified = verify and confirmed_table(verify)
+    if not verified:
         raise ValueError("最新の採否の後に報告（フェーズ 6）で全行確認済みの表を残してください。")
 
 
@@ -150,7 +162,8 @@ def record_only(pr: fmt.PullRequest, cwd: str, repo: str) -> bool:
     """手元で比較できるブランチの差分を、CI と同じ記録 PR の定義で調べる。"""
     if fmt.repository_context(cwd).default != ("github.com", repo):
         return False
-    if not all(re.fullmatch(r"[\w./-]+", ref) and ".." not in ref for ref in (pr.base, pr.head)):
+    comparable_refs = all(re.fullmatch(r"[\w./-]+", ref) and ".." not in ref for ref in (pr.base, pr.head))
+    if not comparable_refs:
         return False
     diff = subprocess.run(
         ["git", "diff", "--name-status", "-z", "--no-renames", "--end-of-options",
@@ -158,7 +171,8 @@ def record_only(pr: fmt.PullRequest, cwd: str, repo: str) -> bool:
         cwd=cwd, capture_output=True, timeout=3,
     )
     fields = diff.stdout.split(b"\0")
-    if diff.returncode or len(fields) != 3 or fields[0] != b"A":
+    single_addition = not diff.returncode and len(fields) == 3 and fields[0] == b"A"
+    if not single_addition:
         return False
     files = {"totalCount": 1, "nodes": [{"path": fields[1].decode(), "changeType": "ADDED"}]}
     definition = Path(__file__).resolve().parents[3] / ".github/scripts/lib/record-pull-request.sh"
@@ -172,7 +186,8 @@ def record_only(pr: fmt.PullRequest, cwd: str, repo: str) -> bool:
 def hook_numbers(hook: dict, repo: str) -> list[str]:
     """実装依頼または自リポジトリに作る各 PR から対象を特定する。"""
     tool, payload = hook.get("tool_name"), hook.get("tool_input", {})
-    if tool in {"Task", "Agent"} and payload.get("subagent_type") == "implementer":
+    implementation_request = tool in {"Task", "Agent"} and payload.get("subagent_type") == "implementer"
+    if implementation_request:
         numbers = re.findall(rf"(?m)^Issue: *#({fmt.NUMBER})[ \t]*\r?$", payload.get("prompt", ""))
         if not numbers:
             raise ValueError("implementer の依頼に Issue: #<番号> の行を入れてください。")
@@ -186,7 +201,8 @@ def hook_numbers(hook: dict, repo: str) -> list[str]:
     numbers = []
     for request in requests:
         targets = closing_numbers(request.body, repo) if isinstance(request.body, str) else []
-        if not targets and not record_only(request, hook.get("cwd", "."), repo):
+        missing_closing_issue = not targets and not record_only(request, hook.get("cwd", "."), repo)
+        if missing_closing_issue:
             raise ValueError("PR 本文に Closes #<番号> を明記し、本文を読み取れる形で渡してください。")
         numbers.extend(targets)
     return numbers
@@ -199,7 +215,8 @@ def without_inline_code(block: str) -> str:
     start = 0
     parts = []
     for marker in markers:
-        if marker.start() < start or marker.start() not in ends:
+        starts_code_span = marker.start() >= start and marker.start() in ends
+        if not starts_code_span:
             continue
         parts.append(block[start:marker.start()])
         start = ends[marker.start()]
@@ -223,7 +240,8 @@ def closing_issues():
         for node in json.loads(line)["nodes"]:
             repo = fmt.repository_name(node["repository"]["nameWithOwner"])
             number = fmt.numeric_github_id(node["number"])
-            if not repo or not number:
+            resolved_target = repo and number
+            if not resolved_target:
                 raise ValueError("閉鎖先が不明です。")
             yield repo, number
 
@@ -237,7 +255,8 @@ def main() -> int:
             raise ValueError("閉鎖先を取得できません。")
     else:
         origin = fmt.remote_location(sys.argv[2])
-        if not origin or origin.host != "github.com":
+        public_github = origin and origin.host == "github.com"
+        if not public_github:
             return 0
         hook = json.load(sys.stdin)
         before_pr = hook.get("tool_name") not in {"Task", "Agent"}

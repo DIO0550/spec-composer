@@ -261,7 +261,8 @@ def api_response(url: str, deadline: float, token: str = "") -> tuple[object, bo
 def api_object(url: str, deadline: float) -> dict | None:
     """共有経路の宛先を認証情報なしで照会する。"""
     response = api_response(url, deadline)
-    return response[0] if response and isinstance(response[0], dict) else None
+    object_response = response and isinstance(response[0], dict)
+    return response[0] if object_response else None
 
 
 def lookup_comment_destination(repo: str, target: Target, deadline: float) -> Destination:
@@ -288,7 +289,8 @@ def prose_lines(body: str, *, keep_examples: bool = False):
     for line in body.splitlines():
         if fence:
             match = lexer.CODE_FENCE.fullmatch(line)
-            if match and match[1].startswith(fence) and not match[2].strip():
+            closes_fence = match and match[1].startswith(fence) and not match[2].strip()
+            if closes_fence:
                 fence = ""
             elif keep_examples:
                 yield line.strip()
@@ -296,8 +298,10 @@ def prose_lines(body: str, *, keep_examples: bool = False):
         if not hidden:
             fence = lexer.opening_fence_marker(line)
             example = lexer.BLOCK_QUOTE_PREFIX.match(line) or re.match(r"^(?: {4}| *\t)", line)
-            if fence or example:
-                yield line.strip() if keep_examples and not fence else ""
+            outside_prose = fence or example
+            if outside_prose:
+                visible_example = keep_examples and not fence
+                yield line.strip() if visible_example else ""
                 continue
         visible, hidden = lexer.without_html_comments(line, hidden, allow_unclosed_comment=True)
         yield visible.strip()
@@ -307,7 +311,8 @@ def has_progress_heading(body: str) -> bool:
     """Issue 本文へ混入した経過の見出しがあるか。"""
     for line in prose_lines(body):
         prefix = lexer.ATX_HEADING_PREFIX.match(line)
-        if prefix and prefix[1] == "##":
+        level_two_heading = prefix and prefix[1] == "##"
+        if level_two_heading:
             title = re.sub(r"[ \t]+#+$", "", line[prefix.end():]).strip()
             if valid_heading(f"## {title}"):
                 return True
@@ -321,7 +326,8 @@ def violation(repo: str, comment: Comment | PullRequest, deadline: float) -> str
     issue_body = comment.target.kind in {"create", "edit"}
     mixed = "経過は Issue 本文に含めず、各工程を個別コメントで残してください。"
     if issue_body:
-        if not isinstance(comment.body, str) or not has_progress_heading(comment.body):
+        contains_progress = isinstance(comment.body, str) and has_progress_heading(comment.body)
+        if not contains_progress:
             return None
         if comment.target.kind == "create":
             return mixed
@@ -423,7 +429,8 @@ def cli_issue_comment(
     """gh issue の作成・編集・コメントを取り出す。画面で書く経路と削除は対象外。"""
     flags = lexer.parse_flags(command.args, ISSUE_COMMENT_FLAGS)
     positionals = [value for name, value in flags if name == ""]
-    if not positionals or positionals[0] not in {"create", "edit", "comment"}:
+    writes_issue = positionals and positionals[0] in {"create", "edit", "comment"}
+    if not writes_issue:
         return None
     if any(last_flag(flags, name) in lexer.PFLAG_TRUE_VALUES for name in ("web", "editor", "delete-last")):
         return None
@@ -434,7 +441,8 @@ def cli_issue_comment(
         target = Target("create", "") if selected == ("github.com", context.self_repo) else None
     elif len(positionals) >= 2:
         target = issue_comment_target(positionals[1], selected, context.self_repo)
-        if target and positionals[0] == "edit":
+        edits_body = target and positionals[0] == "edit"
+        if edits_body:
             target = Target("edit", target.number)
     else:
         return None
@@ -463,7 +471,8 @@ def api_comment_target(request: tuple[str, str], base_repo: str | None, repo: st
         if not suffix:
             return Target("create", "")
         number, _, action = suffix.partition("/")
-        return Target("issue", number) if action == "comments" and numeric_github_id(number) else None
+        posts_comment = action == "comments" and numeric_github_id(number)
+        return Target("issue", number) if posts_comment else None
     if numeric_github_id(suffix):
         return Target("edit", suffix)
     comment = re.fullmatch(rf"comments/({NUMBER})", suffix)
@@ -513,11 +522,13 @@ def cli_api_comment(
 
 def normalize_repo_flag(words: tuple[str, ...]) -> tuple[str, ...]:
     """gh の前置 -R / --repo をサブコマンドの引数に揃える。"""
-    if len(words) < 3 or words[0] != "gh":
+    is_gh_command = len(words) >= 3 and words[0] == "gh"
+    if not is_gh_command:
         return words
     flag, inline = lexer.split_flag(words[1], ISSUE_COMMENT_FLAGS)
     index = 3 if inline is None else 2
-    if flag != "repo" or words[index:index + 1] not in {("issue",), ("pr",)}:
+    has_repo_prefix = flag == "repo" and words[index:index + 1] in {("issue",), ("pr",)}
+    if not has_repo_prefix:
         return words
     return ("gh", words[index], *words[1:index], *words[index + 1:])
 
@@ -560,7 +571,8 @@ def bash_comments(command: str, context: lexer.Context, repositories: Repository
 def bash_writes(hook_input: dict, repo: str) -> list[Comment | PullRequest]:
     """Bash で送る Issue と PR の本文を取得する。"""
     command = hook_input.get("tool_input", {}).get("command")
-    if hook_input.get("tool_name") != "Bash" or not isinstance(command, str):
+    bash_invocation = hook_input.get("tool_name") == "Bash" and isinstance(command, str)
+    if not bash_invocation:
         return []
     context = lexer.context_for(hook_input, "")._replace(self_repo=repo)
     return bash_comments(command, context, repository_context(context.base_dir))
