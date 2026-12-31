@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { YamlDocument } from "@/libs/yaml-document";
+import { YamlDocument } from "@/infra/yaml-document";
 import { Option } from "@/utils/option";
 import { Result } from "@/utils/result";
 import { SchemaVersion } from "../index";

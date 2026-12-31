@@ -203,7 +203,7 @@ grep -c $'\tsession\t' "${TMPDIR:-/tmp}/spec-composer-firings-${CLAUDE_CODE_SESS
 
 ### `.oxlintrc.json` の overrides / rules
 
-- **依存方向（`no-restricted-imports`）**: `domains/` → `libs/` は `__tests__/` のみ許可、`services/`・`components/`・`hooks/`・`utils/`・`types/`・`libs/` 間の禁止辺は `error`（`features/<x>/domains/` の同等制約は未実装）
+- **依存方向（`no-restricted-imports`）**: `domains/` → `infra/` は `__tests__/` のみ許可、`services/`・`components/`・`hooks/`・`utils/`・`types/`・`infra/` 間の禁止辺は `error`（`features/<x>/domains/` の同等制約は未実装）
 - **`.tsx` 行数制限（`max-lines: 600`）**: 空行・コメント除外で `src/**/*.tsx` 全体（テスト・ストーリー含む）に適用。`.ts` は対象外（兄弟 `.ts` への逃がしは `rules/architecture.md` で抑止）
 - **生 `<button>` 禁止（`react/forbid-elements`）**: `src/**/*.tsx` で禁止（除外一覧と理由は `.oxlintrc.json` のコメントで管理）。`error` / `off` 双方の override に `"plugins": ["react"]` が必要で、`off` は `error` より後ろに置く
 - **effect 禁止（`no-restricted-imports` の `paths`）**: `src/` 全体で `useEffect` / `useLayoutEffect` / `useInsertionEffect` と `react` default import を禁止し、`src/hooks/` の用途別フック 2 本のみ許可。`no-restricted-imports` override を足すときは `paths` を写し、許可 override は hooks を含む override より後ろに置き `patterns` も同期する

@@ -19,7 +19,7 @@
 - 在／不在・成否の判定は `Option.isSome` / `Result.isOk` を通す
 - 失敗を握りつぶして既定値へフォールバックせず、`Result.map` / `Result.flatMap` で伝播させる
 - 同一モジュール内で `throw` ベースと `Result` ベースを混在させない
-- 例外変換してよいのは外部境界（`libs/`）とテストコード（`Result.unwrap`）のみ
+- 例外変換してよいのは外部境界（`infra/`）とテストコード（`Result.unwrap`）のみ
 
 ### 例外: Context のアクセサフック
 
@@ -115,4 +115,4 @@ boolean や `Option` の組み合わせで矛盾した状態が作れるなら�
 ## 禁止事項
 
 - `any` の使用
-- `domains/` `services/` での I/O（I/O は `libs/` のみ → `rules/architecture.md`）
+- `domains/` `services/` での I/O（I/O は `infra/` のみ → `rules/architecture.md`）

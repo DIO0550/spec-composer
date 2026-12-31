@@ -148,7 +148,7 @@ put src/utils/Hub.ts 'export const Hub = 2;'
 seq 1 2500 | sed 's/^/line /' > docs/long.txt
 : > docs/empty.txt
 # テストの共有ヘルパー(テストファイルではない)。
-put src/libs/x/__tests__/fake.ts 'export const fake = 1;'
+put src/infra/x/__tests__/fake.ts 'export const fake = 1;'
 put 'src/features/editor/components/日本語/index.tsx' 'export const A = 1;'
 put .github/workflows/x.yml 'name: x'
 put harness/case-law/x.md 'x'
@@ -158,13 +158,13 @@ put src/services/node-html/index.ts 'export const NodeHtml = {};'
 printf '\x89PNG\x00\x01' > docs/x.png
 git rm --quiet src/utils/__tests__/Gone.normal.test.ts
 # テスト名ではない呼び出し(`split(` `.test(`)と、修飾付き・括弧入りの表を持つ新しいテストファイル。
-put src/libs/x/__tests__/x.normal.test.ts "test(\"新しいファイルのテスト\", () => { \"a,b\".split(\",\"); /x/.test(\"y\"); });
+put src/infra/x/__tests__/x.normal.test.ts "test(\"新しいファイルのテスト\", () => { \"a,b\".split(\",\"); /x/.test(\"y\"); });
 test.skip(\"飛ばすテスト\", () => {});
 test.each([[\"(\", 1]])(\"括弧入りの表 %s\", () => {});"
 # 読む順を確かめるために、各層へ 1 件ずつ置く。components には本体・テスト・story を並べる。
 put src/domains/unit/px/index.ts 'export const Px = {};'
 put src/domains/session/doc/index.ts 'export const Doc = {};'
-put src/libs/x/index.ts 'export const X = {};'
+put src/infra/x/index.ts 'export const X = {};'
 put src/types/T.ts 'export type T = 1;'
 put src/components/button/index.tsx 'export const Button = 1;'
 put src/components/button/__tests__/button.normal.test.tsx 'test("ボタンのテスト", () => {});'
@@ -194,7 +194,7 @@ put src/hooks/use-x/other.ts 'export const Name = "index.ts";'
 # `$repo_root/`。拾わないもの: 名前の一部だけが一致する別のパス・別のフォルダの同じ名前・自分自身・
 # 消したファイル・行末のコメント・`/* */`(JSX の中を含む)。
 put src/app/Uses.tsx 'import { Button } from "@/components/button";'
-put src/hooks/use-x/lazy.ts 'export const load = () => import("@/libs/x");'
+put src/hooks/use-x/lazy.ts 'export const load = () => import("@/infra/x");'
 put src/hooks/use-x/jsx.tsx 'export const A = () => <div>{/* docs/x.md */}</div>;
 /*
  * src/types/T.ts
@@ -272,7 +272,7 @@ head は PR の先端|m["head"] == head and m["pr"] == 12
 domains のカテゴリで分類される|label_of["src/domains/specification/node/index.ts"] == "domains / specification"
 入れ子の feature は子 feature の単位で分類される|label_of["src/features/editor/features/tokens/__tests__/token.normal.test.ts"] == "features / editor/features/tokens"
 src の外は src-tauri / docs / ハーネス に分かれる|label_of["src-tauri/src/lib.rs"] == "src-tauri" and label_of["docs/x.md"] == "docs" and all(label_of[p] == "ハーネス" for p in [".github/workflows/x.yml", "harness/case-law/x.md", "rules/x.md", ".claude/skills/x/SKILL.md"])
-読む順は内側の層から外側へ|labels == ["domains / unit", "domains / specification", "domains / session", "services", "libs", "utils", "types", "features / editor", "features / editor/features/tokens", "components", "hooks", "app", "src(その他)", "src-tauri", "docs", "ハーネス"]
+読む順は内側の層から外側へ|labels == ["domains / unit", "domains / specification", "domains / session", "services", "infra", "utils", "types", "features / editor", "features / editor/features/tokens", "components", "hooks", "app", "src(その他)", "src-tauri", "docs", "ハーネス"]
 層の中では本体 → テスト → story の順|[f["path"] for g in m["groups"] if g["label"] == "components" for f in g["files"]] == ["src/components/button/index.tsx", "src/components/button/__tests__/button.normal.test.tsx", "src/components/button/index.stories.tsx"]
 バイナリの行数は数えられないので null|files["docs/x.png"]["additions"] is None and files["docs/x.png"]["deletions"] is None and files["docs/x.md"]["additions"] == 1
 非 ASCII のパスも欠けない|"src/features/editor/components/日本語/index.tsx" in files
@@ -297,7 +297,7 @@ Markdown は使う側にしない|not any(source == "docs/ref.md" for source, _ 
 UTF-8 として読めないバイトがあっても地図を作り、そのファイルの依存も拾う|(".github/scripts/sjis.sh", ".github/scripts/tool.py") in deps
 長すぎるファイルは依存を探しに読まない|not any(source == ".github/scripts/huge.sh" for source, _ in deps)
 .tsx から、フォルダを指す import で index.tsx への依存になる|("src/app/Uses.tsx", "src/components/button/index.tsx") in deps
-動的 import(import("…"))も依存になる|("src/hooks/use-x/lazy.ts", "src/libs/x/index.ts") in deps
+動的 import(import("…"))も依存になる|("src/hooks/use-x/lazy.ts", "src/infra/x/index.ts") in deps
 ドット付きの Python の import も、最後の名前の .py への依存になる|(".github/scripts/dotted.py", ".github/scripts/helper_mod.py") in deps
 $dir/サブフォルダ/ で呼ぶのは、使う側のフォルダからの相対で依存になる|(".github/scripts/sub-call.sh", ".github/scripts/lib/inner.py") in deps
 $(dirname "$0")/ で呼ぶのは依存になる|(".github/scripts/dirname-call.sh", ".github/scripts/run-cases.sh") in deps
@@ -311,7 +311,7 @@ PR で足したファイルから消したファイルへの言及は、removed 
 /* */ の中(JSX の中を含む)の言及は依存にしない|not any(source == "src/hooks/use-x/jsx.tsx" for source, _ in deps)
 テストファイルの rename は増減に出ない|"動かすだけのテスト" not in added and "動かすだけのテスト" not in removed
 中身だけ変えたテストは増減に出ない|"中身だけ変えるテスト" not in added and "既存のテスト" not in added
-テスト名を調べたファイルは __tests__ のテストファイル(rename の新しいパスと、消したファイルを含む)だけ|sorted(m["tests"]["files"]) == ["src/components/button/__tests__/button.normal.test.tsx", "src/features/editor/features/tokens/__tests__/token.normal.test.ts", "src/libs/x/__tests__/x.normal.test.ts", "src/utils/__tests__/Body.normal.test.ts", "src/utils/__tests__/Gone.normal.test.ts", "src/utils/__tests__/Renamed.normal.test.ts"]
+テスト名を調べたファイルは __tests__ のテストファイル(rename の新しいパスと、消したファイルを含む)だけ|sorted(m["tests"]["files"]) == ["src/components/button/__tests__/button.normal.test.tsx", "src/features/editor/features/tokens/__tests__/token.normal.test.ts", "src/infra/x/__tests__/x.normal.test.ts", "src/utils/__tests__/Body.normal.test.ts", "src/utils/__tests__/Gone.normal.test.ts", "src/utils/__tests__/Renamed.normal.test.ts"]
 追加はこの 6 件だけ|added == {"足したテスト", "表で回すテスト %i", "新しいファイルのテスト", "飛ばすテスト", "括弧入りの表 %s", "ボタンのテスト"}
 コミットは PR 側の枝とマージを含めて古い順に入り、ファイルはパスを持つオブジェクト|[c["sha"] for c in m["commits"]] == [first, side, second, head] and [f["path"] for f in m["commits"][0]["files"]] == ["docs/story-before.txt", "src/domains/specification/node/index.ts", "src/features/editor/features/tokens/__tests__/token.normal.test.ts"]
 差分なしでは依存も文脈ファイルも無く、head が入って各一覧は空|m["head"] == head and m["groups"] == [] and m["tests"] == {"added": [], "removed": [], "files": []} and m["commits"] == [] and m["dependencies"] == []
@@ -331,7 +331,7 @@ PR 側の枝のマージは merge が真で、ファイルを持たない|commit
 テストの対象は __tests__ の親フォルダの index|files["src/components/button/__tests__/button.normal.test.tsx"]["target"] == "src/components/button/index.tsx"
 index を置かないフォルダでは、テストファイル名の先頭と同じ名前の .ts が対象|files["src/utils/__tests__/Body.normal.test.ts"]["target"] == "src/utils/Body.ts"
 index も同じ名前のファイルも無ければ、テストの対象は null|files["src/utils/__tests__/Renamed.normal.test.ts"]["target"] is None
-テストファイルでなければ対象は null(__tests__ の中の共有ヘルパーを含む)|files["src/libs/x/__tests__/fake.ts"]["target"] is None and files["src/domains/specification/node/index.ts"]["target"] is None
+テストファイルでなければ対象は null(__tests__ の中の共有ヘルパーを含む)|files["src/infra/x/__tests__/fake.ts"]["target"] is None and files["src/domains/specification/node/index.ts"]["target"] is None
 変えていないファイルから変更ファイルへの依存も載る|("src/services/reader/index.ts", "src/domains/specification/node/index.ts") in deps
 変更ファイルから変えていないファイルへの依存は added で載る|status.get(("src/services/uses-node/index.ts", "src/utils/Body.ts")) == "added"
 変えていないファイルどうしの依存は載らない|("src/services/reader/index.ts", "src/utils/Quiet.ts") not in deps

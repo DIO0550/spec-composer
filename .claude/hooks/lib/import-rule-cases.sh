@@ -60,7 +60,7 @@ build_tree() {
     "$editor/features/sidebar/components/layers-panel" \
     "$editor/features/tokens/__tests__" \
     "$work/src/components/type-glyph" \
-    "$work/src/libs/document-ipc/fake" \
+    "$work/src/infra/document-ipc/fake" \
     "$work/src/domains/unit/px"
   printf 'export const App = 1;\n' > "$work/src/app/App.ts"
   printf 'export const EditorScreen = 1;\n' > "$editor/index.ts"
@@ -73,8 +73,8 @@ build_tree() {
   printf 'export const setupTokens = 1;\n' > "$editor/features/tokens/__tests__/index.ts"
   printf 'export const TypeGlyph = () => null;\n' > "$work/src/components/type-glyph/index.tsx"
   printf 'export const GlyphPath = 1;\n' > "$work/src/components/type-glyph/glyph-path.ts"
-  printf 'export const DocumentIpc = 1;\n' > "$work/src/libs/document-ipc/index.ts"
-  printf 'export const FakeDocumentIpc = 1;\n' > "$work/src/libs/document-ipc/fake/index.ts"
+  printf 'export const DocumentIpc = 1;\n' > "$work/src/infra/document-ipc/index.ts"
+  printf 'export const FakeDocumentIpc = 1;\n' > "$work/src/infra/document-ipc/fake/index.ts"
   printf 'export const Px = 1;\n' > "$work/src/domains/unit/px/index.ts"
 }
 
@@ -159,7 +159,7 @@ pass|feature の外がトップレベル feature の __tests__ 公開口を読�
 pass|feature 層の直下に置いたファイルは親 feature に属する|src/features/editor/features/probe.ts>@/features/editor/features/sidebar
 pass|feature の中の features という名前の普通のフォルダは feature 層と数えない|src/features/editor/components/features/toolbar/probe.ts>@/features/editor/features/tokens
 pass|feature が自分の __tests__ の中のファイルを直接読む(__tests__ はモジュールと数えない)|src/features/editor/features/tokens/__tests__/fixture.ts>- src/features/editor/features/tokens/probe.ts>./__tests__/fixture
-pass|入れ子のモジュールの公開口は外から読める|src/features/editor/probe.ts>@/libs/document-ipc/fake
+pass|入れ子のモジュールの公開口は外から読める|src/features/editor/probe.ts>@/infra/document-ipc/fake
 pass|コメントに書いた import のパスでは止まらない|src/features/editor/probe.ts>comment:@/features/editor/features/sidebar/components/layers-panel
 pass|カテゴリの下に置いた domains のモジュールは通る|src/domains/unit/elapsed/index.ts>-
 pass|自分自身を読むファイルは閉路にしない|src/utils/probe-a.ts>./probe-a
