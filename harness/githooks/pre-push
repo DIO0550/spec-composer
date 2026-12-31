@@ -128,6 +128,7 @@ run_check "push 前の検査フックの判定表" bash .claude/hooks/lib/pre-pu
 run_check "編集時の検査フックの判定表" bash .claude/hooks/lib/edit-detector-cases.sh
 run_check "Issue の assign の拒否の判定表" bash .claude/hooks/lib/issue-assign-cases.sh
 run_check "Issue コメントの書式の判定表" bash .claude/hooks/lib/issue-comment-format-cases.sh
+run_check "Issue の経過の判定表" bash .claude/hooks/lib/issue-progress-cases.sh
 resume_checks
 
 # gh を差し替えて走る .github/scripts/ の判定表(sticky コメントを貼る・差し替える共通スクリプトと、

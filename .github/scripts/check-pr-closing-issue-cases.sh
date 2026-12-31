@@ -12,7 +12,7 @@
 #
 # **表をここへ置くのは、CI の run が流れると判定の根拠が残らないため。** 覆うのは
 # 「問い合わせ結果 → 終了コード」「5xx のときの再試行」「未反映のときの問い合わせ直し」
-# 「イベント種別が無いときに問い合わせずに落ちること」の 4 つ。GraphQL のクエリ本体
+# 「イベント種別が無いときに問い合わせずに落ちること」「全閉鎖先の経過の確認」。GraphQL のクエリ本体
 # (フィールド名)とワークフローの配線は覆えないので、そこは CI で実際に叩いて確かめる。
 #
 # **件数(`totalCount`)と中身(`nodes`)は別々に渡す。** クエリは `files(first: 1)` なので
@@ -21,8 +21,7 @@
 set -uo pipefail
 
 script="$(dirname "$0")/check-pr-closing-issue.sh"
-failed=0
-
+source "$(dirname "$0")/../../.claude/hooks/lib/cases-report.sh"
 source "$(dirname "$0")/../../.claude/hooks/lib/cases-fixtures.sh"
 
 # 問い合わせ結果を組み立てる。閉じる Issue・変更ファイルの総数・返ってきた 1 件目を差し替える
@@ -49,7 +48,7 @@ run_case() {
     return
   fi
   printf 'NG   exit=%s (期待 %s)  %s\n' "$actual" "$expected" "$label"
-  failed=1
+  cases_failed=1
 }
 
 no_issue='[]'
@@ -119,7 +118,7 @@ run_fetch_case() {
   fi
   printf 'NG   %s 呼び出し=%s (期待 %s 呼び出し=%s)  %s\n' \
     "$actual" "$calls" "$expected" "$expected_calls" "$label"
-  failed=1
+  cases_failed=1
 }
 
 PR_ACTION=synchronize run_fetch_case pass 1 '問い合わせが通れば再試行しない'
@@ -145,4 +144,44 @@ PR_ACTION=opened STUB_REPLIES='empty' STUB_FILES_TOTAL=1 \
   STUB_FILES="$record" run_fetch_case pass 1 \
   '記録 PR は PR を作った直後でも問い合わせ直さずに通す'
 
-exit "$failed"
+dir="$(mktemp -d)" || exit 1
+trap 'rm -rf -- "$dir"' EXIT
+place_gh_reply_stub "$dir" fail
+bash "$(dirname "$0")/../../.claude/hooks/lib/issue-progress-cases.sh" --rest-fixture >"$dir/sitecustomize.py" || exit 1
+
+# 閉鎖先の 2 ページ目と、各 Issue のコメントのページ送りを別々に検査する。
+progress_page() {
+  local number="$1" next="$2" files="$3"
+  result_json "[{\"number\":$number}]" 1 "$files" |
+    jq --arg repo "$GITHUB_REPOSITORY" --argjson next "$next" '
+      .data.repository.pullRequest.closingIssuesReferences |=
+      (.nodes[].repository.nameWithOwner = $repo |
+       .pageInfo = {hasNextPage: $next, endCursor: (if $next then "more" else "end" end)})'
+}
+
+run_progress_case() {
+  local expected="$1" sequence="$2" label="$3" status=0 decision
+  local -x GITHUB_REPOSITORY=DIO0550/spec-composer
+  progress_page 1 true "${STUB_FILES:-$not_record}" >"$dir/first.json" || exit 1
+  progress_page 2 false "${STUB_FILES:-$not_record}" >"$dir/second.json" || exit 1
+  echo 0 >"$dir/count"
+  PATH="$dir/bin:$PATH" STUB_COUNT_FILE="$dir/count" STUB_REPLIES="first second" STUB_DIR="$dir" \
+    PR_CLOSING_ISSUE_RETRY_WAIT=0 PR_NUMBER="${CASE_PR:-109}" PR_ACTION=synchronize \
+    PYTHONPATH="$dir" PYTHONDONTWRITEBYTECODE=1 GH_TOKEN=fixture PROGRESS_CASE="$sequence" \
+    bash "$script" '' --progress >/dev/null || status=$?
+  case "$status" in
+    0) decision=pass ;;
+    1) decision=deny ;;
+    *) decision=broken ;;
+  esac
+  report "$expected" "$decision" "$label"
+}
+
+run_progress_case deny second-missing 'GraphQL の閉鎖先 2 ページ目だけの不備を止める'
+run_progress_case deny late-plan 'REST コメント 2 ページ目だけの不備を止める'
+run_progress_case pass pages '全ページ正常なら通す'
+STUB_FILES="$record" run_progress_case pass error '記録 PR は経過検査の対象外'
+CASE_PR=101 run_progress_case pass error '導入前の PR #101 は経過検査の対象外'
+CASE_PR=105 run_progress_case pass error '導入前の PR #105 は経過検査の対象外'
+
+exit "$cases_failed"
