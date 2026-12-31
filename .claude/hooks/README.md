@@ -30,7 +30,8 @@
 | `block-parent-session-edit.sh` | `PreToolUse`（Edit/Write） | **`implementation-flow` 中の親セッション編集拒否**（`implementation-flow`「役割の分担」） |
 | `block-issue-without-flow-kind.sh` | `PreToolUse`（Bash/MCP） | **種類・共通 4 節不足の Issue 作成拒否**（`lib/issue-flow-kind-violations.py` docstring 参照） |
 | `block-issue-assign.sh` | `PreToolUse`（Bash/MCP） | **自リポジトリの Issue への assignee 付与を拒否**（`AGENTS.md`・`parallel-issue-work`。形は `lib/issue-assign-violations.py` docstring 参照） |
-| `block-issue-comment-format.sh` | `PreToolUse`（Bash/MCP） | **自リポジトリへの Issue コメントの先頭 2 行を検査**。[書式と対象](../skills/implementation-flow/issue-comment-format.md)を外れたときに拒否 |
+| `block-issue-comment-format.sh` | `PreToolUse`（Bash/MCP） | **自リポジトリの Issue 本文全体から経過見出しを検出し、個別コメントは先頭 2 行を検査**。[書式と対象](../skills/implementation-flow/issue-comment-format.md)を外れたときに拒否 |
+| `block-issue-progress.sh` | `PreToolUse`（Task/Agent/Bash/MCP） | 実装・PR 作成の前に [個別コメントの順序と内容](../skills/implementation-flow/issue-comment-format.md#工程を進める前の検査) を確認 |
 | `block-git-add-all.sh` | `PreToolUse`（Bash） | **一括ステージング禁止**（`git add -A` / `--all` / `.` / `-a` を拒否。引用符・ヒアドキュメント内は除外） |
 | `block-commit-md-heading.sh` | `PreToolUse`（Bash） | **コミット本文の行頭 `#` 禁止**（`commit` スキル「書式」） |
 | `block-protected-branch-edit.sh` | `PreToolUse`（Edit/Write/MultiEdit/NotebookEdit） | **保護ブランチでの編集禁止**（対象ブランチはフック内の `protected_branches`） |
@@ -53,17 +54,18 @@
 | `lib/added-component-story-violations.py` | `pre-push-added-component-stories.sh` / `harness/githooks/pre-push` / `frontend.yml` | base から足したコンポーネントのストーリーと印の違反を報告（種別は docstring 参照） |
 | `lib/issue-flow-kind-violations.py` | `block-issue-without-flow-kind.sh` | Issue 作成呼び出しの作業の種類と共通 4 節を検査（種別・書式は docstring と定数参照） |
 | `lib/issue-assign-violations.py` | `block-issue-assign.sh` | Issue への assignee 付与呼び出しを検出（字句分割は `issue-flow-kind-violations.py` を共有、形は docstring 参照） |
-| `lib/issue-comment-format-violations.py` | `block-issue-comment-format.sh` | 自リポジトリの Issue コメントの書式を検査。Bash の字句分割は `issue-flow-kind-violations.py` と共有し、書式不正の共有経路だけ Issue と PR を照会して区別 |
-| `lib/pre-tool-use-deny.sh` | `block-issue-without-flow-kind.sh` / `block-issue-assign.sh` / `block-issue-comment-format.sh` | `jq` を使わずに PreToolUse の拒否理由を JSON にする |
+| `lib/issue-comment-format-violations.py` | `block-issue-comment-format.sh` / `lib/issue_progress.py` | 経過を Issue 本文に書く操作は拒否し、移動先の個別コメント用に見出しとセッション行を案内。Bash の字句分割は `issue-flow-kind-violations.py` と共有し、書式不正の共有経路だけ Issue と PR を照会して区別 |
+| `lib/issue_progress.py` | `block-issue-progress.sh` / `.github/scripts/check-pr-closing-issue.sh` | 閉鎖先の本文と全コメントを照合。書式・宛先の判定は `issue-comment-format-violations.py` を使用 |
+| `lib/pre-tool-use-deny.sh` | `block-issue-without-flow-kind.sh` / `block-issue-assign.sh` / `block-issue-comment-format.sh` / `block-issue-progress.sh` | `jq` を使わずに PreToolUse の拒否理由を JSON にする |
 | `lib/pre-push-detector.sh` | `pre-push-*.sh`（検出器呼び出し 6 本） | `git push` 時のみ検出器を実行し、違反または異常終了時に deny JSON を返す（`deny_on_violations` / `deny_on_all_src_failure`） |
 | `lib/edit-detector.sh` | `block-lint-suppress.sh` / `check-doc-comments.sh` / `check-test-helper-duplication.sh` | 編集時フックの共通処理。検出器異常終了時は編集を止めず `additionalContext` で通知 |
 | `lib/hook-input.sh` | `record-firings.sh` / `track-verification-agent-activity.sh` / `block-git-during-verification-agent.sh` / `block-parent-session-edit.sh` | jq なしで標準入力 JSON から文字列値を取り出す `extract` |
 | `lib/firings-log.sh` | `record-firings.sh` / `block-parent-session-edit.sh` | 発火ログのパスを組み立てる `firings_log_path <session_id>` |
 | `lib/command-literals.sh` | `block-git-add-all.sh` / `block-commit-md-heading.sh` | `heredoc_bodies` と `command_line_outside_literals`（POSIX awk / sed 近似） |
-| `lib/cases-report.sh` | `lib/*-cases.sh`・`.github/scripts/*-cases.sh`・`harness/records/count-cases.sh`・`harness/githooks/lib/check-tally-cases.sh`（計 33 本） | 判定表の共通 5 機能（判定読取・`report` / `cases_failed`・検出器種別照合・末尾文照合・実行件数照合） |
-| `lib/cases-fixtures.sh` | 判定表 11 本 | 判定表共通のスタブ・入力生成・`report_bash_call_cases` |
+| `lib/cases-report.sh` | `lib/*-cases.sh`・`.github/scripts/*-cases.sh`・`harness/records/count-cases.sh`・`harness/githooks/lib/check-tally-cases.sh`（計 35 本） | 判定表の共通 5 機能（判定読取・`report` / `cases_failed`・検出器種別照合・末尾文照合・実行件数照合） |
+| `lib/cases-fixtures.sh` | 判定表 12 本 | 判定表共通のスタブ・入力生成・`report_bash_call_cases` |
 | `lib/issue-flow-kind-fixtures.sh` | `lib/issue-flow-kind-cases.sh` / `lib/issue-flow-kind-real-gh-cases.sh` | Issue 作成判定表 2 本の共通フィクスチャ |
-| `lib/*-cases.sh`（19 本） | `harness/githooks/pre-push` / `frontend.yml` の `rules-check`（`issue-flow-kind-real-gh-cases.sh` のみ CI 専用） | 各検出器・フック・共通部品の判定表（詳細は各ファイル冒頭コメントと下の「判定表をどの層へ置くか」を参照） |
+| `lib/*-cases.sh`（20 本） | `harness/githooks/pre-push` / `frontend.yml` の `rules-check`（`issue-flow-kind-real-gh-cases.sh` のみ CI 専用） | 各検出器・フック・共通部品の判定表（詳細は各ファイル冒頭コメントと下の「判定表をどの層へ置くか」を参照） |
 
 ## 強制力の序列 — フックが発火しない実行環境がある
 
@@ -93,7 +95,8 @@ git hooks へ移せるのは **push 前に痕跡が残る検査だけ**。下の
 | `block-parent-session-edit.sh` | **無し**（誰が編集したかはコミットに残らない） |
 | `block-issue-without-flow-kind.sh` | **無し**（Issue 作成は push と独立） |
 | `block-issue-assign.sh` | **無し**（Issue 操作は push と独立） |
-| `block-issue-comment-format.sh` | **無し**（投稿時の検査。判定表は層 1・2 でも実行するが、実際の投稿は検査しない） |
+| `block-issue-comment-format.sh` | **無し**（投稿時の検査。判定表は層 1・2 でも実行するが、投稿操作そのものは検査しない） |
+| `block-issue-progress.sh` | **あり**。`pr-closing-issue.yml` が PR の閉鎖先から経過を再検査する。実装を始めた時点の確認は手動で補う |
 | `block-git-add-all.sh` | **無し**（ステージ手段はコミットに残らない） |
 | `block-commit-md-heading.sh` | **無し**（コミット本文に残るため層 1・2 へ移設可能） |
 | `block-protected-branch-edit.sh` | **無し**（層 1・2 には無い。このフックは編集ツールだけを止め、ローカルの main へのコミットはフックが発火していても止めない。GitHub 側は main のルールセットに必須チェックがあり（一覧は `frontend.yml` の `check` ジョブのコメント）、push 時の GitHub 側の拒否は未確認） |
@@ -121,7 +124,8 @@ TypeScript 独自の if 文の判定（`&&` / `||` / 三項演算子の直書き
 | `block-parent-session-edit.sh` | 親セッションの Edit / Write 履歴を見直し、`implementation-flow` 中の直接編集がないか確認 |
 | `block-issue-without-flow-kind.sh` | AI が作成した Issue に種類指定と空でない共通 4 節があるか確認 |
 | `block-issue-assign.sh` | AI が自リポジトリの Issue へ assignee を付けていないか確認 |
-| `block-issue-comment-format.sh` | AI による自リポジトリの Issue コメントの追加・編集前に、先頭 2 行を書式と照合 |
+| `block-issue-comment-format.sh` | Issue 本文への経過の混入がないことと、コメントの先頭 2 行を確認 |
+| `block-issue-progress.sh` | 対象 Issue の本文と全コメントを取り直し、着手から最新の計画・採否・実動作の確認までを工程に合わせて照合 |
 | `block-git-add-all.sh` | `git show --stat <コミット>` で意図しないファイル混入がないか確認 |
 | `block-commit-md-heading.sh` | `git log origin/main..HEAD --format=%B \| grep -n '^#'` が空であることを確認 |
 | `block-protected-branch-edit.sh` | `git branch --show-current` が保護ブランチでなく `git log origin/main..main` が空であることを確認 |
@@ -130,7 +134,7 @@ TypeScript 独自の if 文の判定（`&&` / `||` / 三項演算子の直書き
 
 取りこぼす向きの退行は検出器本体の実行だけでは検知できないため、判定表（`*-cases.*`）を CI（層 1）と `pre-push`（層 2）で走らせる。層 2 への採否基準は `pre-push` 全体の所要時間への影響とし、層 3（`pre-push-*.sh`）には置かない。
 
-- **層 1・層 2 の両方に置く（計 39 ステップ）**: [`harness/githooks/README.md`](../../harness/githooks/README.md)「`pre-push` が呼ぶ検査一覧」の `*-cases.*` すべて（CI ジョブは原則 `rules-check`、`check-added-cases.sh` は `lint-suppress`、`check-max-params-cases.mjs`・`check-if-statement-cases.mjs`・`oxlint-config-cases.sh`・`biome-plugin-cases.sh`・`visual-parity-cases.mjs` は `check`）
+- **層 1・層 2 の両方に置く（計 40 ステップ）**: [`harness/githooks/README.md`](../../harness/githooks/README.md)「`pre-push` が呼ぶ検査一覧」の `*-cases.*` すべて（CI ジョブは原則 `rules-check`、`check-added-cases.sh` は `lint-suppress`、`check-max-params-cases.mjs`・`check-if-statement-cases.mjs`・`oxlint-config-cases.sh`・`biome-plugin-cases.sh`・`visual-parity-cases.mjs` は `check`）
 - **層 1（CI）のみに置く（計 3 本）**:
   - `.github/scripts/check-duplicate-issue-pr-cases.sh` — 再試行待ちで約 22 秒かかるため（`rules-check`）。対象変更時は手動実行する
   - `lib/issue-flow-kind-real-gh-cases.sh` — 実物の `gh` / `openssl` が必要で約 11.5 秒かかるため（`rules-check`）。対象変更時は手動実行する
@@ -219,7 +223,7 @@ grep -c $'\tsession\t' "${TMPDIR:-/tmp}/spec-composer-firings-${CLAUDE_CODE_SESS
 
 ### 判定表・全体検査（推奨）
 
-まず `pre-push` で層 2 対象の全 52 本（判定表 39 ステップを含む）を一括確認する。
+まず `pre-push` で層 2 対象の全 55 本（判定表 40 ステップを含む）を一括確認する。
 
 ```bash
 PRE_PUSH_REQUIRE_ALL=1 bash harness/githooks/pre-push; echo "exit=$?"
@@ -291,7 +295,7 @@ git rm -q --cached src/app/probe.ts; rm src/app/probe.ts
 
 | スキル | 内容 | フックとの関わり |
 | --- | --- | --- |
-| `.claude/skills/implementation-flow/` | 実装手順（計画・検証・PR・マージ後追記） | `session-url-notice.sh` / `record-firings.sh` / `block-parent-session-edit.sh` / `block-issue-without-flow-kind.sh` / `block-issue-assign.sh` / `block-issue-comment-format.sh` / `track-verification-agent-activity.sh` / `select-reviewers-cases.sh`（`select-reviewers.sh` の判定表） |
+| `.claude/skills/implementation-flow/` | 実装手順（計画・検証・PR・マージ後追記） | `session-url-notice.sh` / `record-firings.sh` / `block-parent-session-edit.sh` / `block-issue-without-flow-kind.sh` / `block-issue-assign.sh` / `block-issue-comment-format.sh` / `block-issue-progress.sh` / `track-verification-agent-activity.sh` / `select-reviewers-cases.sh`（`select-reviewers.sh` の判定表） |
 | `.claude/skills/commit/` | コミットメッセージと分割 | `block-git-add-all.sh` / `block-commit-md-heading.sh` |
 | `.claude/skills/pull-request/` | PR 作成と本文テンプレート | — |
 | `.claude/skills/harness-record/` | マージ後の評価記録 | `post-merge-review.sh`（入口）/ `record-firings.sh`（発火ログ） |

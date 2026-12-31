@@ -7,7 +7,7 @@
 # 綴りでも緑になり、閉じ忘れがそこで素通りする。規約が求めるのは本文へ
 # `Closes #<番号>` と書くことだが(AGENTS.md「着手した Issue は、その回で閉じる」)、
 # この検査が見るのは綴りではなく閉じる Issue の有無なので、GitHub の UI から
-# リンクした PR も通る。
+# リンクした Issue も経過の検査に含める。
 #
 # 閉じ忘れは push の時点でリポジトリに痕跡が残らない(PR がまだ無い)ので、git hooks には
 # 置けない。CI だけが層として使える。
@@ -16,7 +16,7 @@
 # 閉じ忘れる Issue が存在しない。記録 PR かどうかの判定は `lib/record-pull-request.sh` が持つ。
 #
 # 使い方:
-#   bash .github/scripts/check-pr-closing-issue.sh              # GitHub へ問い合わせる(CI)
+#   bash .github/scripts/check-pr-closing-issue.sh '' --progress  # 閉鎖先と経過を検査する(CI)
 #   bash .github/scripts/check-pr-closing-issue.sh <file.json>  # 問い合わせ結果を差し替える(動作確認)
 #
 # **クエリ本体は CI でしか動かせない。** 判定表(`check-pr-closing-issue-cases.sh`)は
@@ -31,15 +31,23 @@ set -euo pipefail
 # 5xx に備えて間を空けて 3 回まで試す(理由は `lib/graphql-retry.sh`)。
 # `PR_CLOSING_ISSUE_RETRY_WAIT`(既定 5)は判定表が待ちを 0 にするための差し替え口。
 fetch_pull_request() {
+  local -a after=()
+  if [ -n "${1:-}" ]; then
+    after=(-f "cursor=$1")
+  fi
   query_graphql_with_retry "${PR_CLOSING_ISSUE_RETRY_WAIT:-5}" \
+    "${after[@]}" \
     -F owner="${GITHUB_REPOSITORY%%/*}" \
     -F repo="${GITHUB_REPOSITORY##*/}" \
     -F number="${PR_NUMBER}" \
     -f query='
-      query($owner: String!, $repo: String!, $number: Int!) {
+      query($owner: String!, $repo: String!, $number: Int!, $cursor: String) {
         repository(owner: $owner, name: $repo) {
           pullRequest(number: $number) {
-            closingIssuesReferences(first: 10) { nodes { number } }
+            closingIssuesReferences(first: 100, after: $cursor) {
+              nodes { number repository { nameWithOwner } }
+              pageInfo { hasNextPage endCursor }
+            }
             '"$record_pull_request_files_selection"'
           }
         }
@@ -80,6 +88,31 @@ refetch_while_awaiting_link() {
   printf '%s' "$result"
 }
 
+# 記録 PR と導入前から作業中の PR は閉鎖先の有無だけを従来どおり調べる。
+requires_progress() {
+  [ "${2:-}" = --progress ] || return 1
+  case "${GITHUB_REPOSITORY,,}:${PR_NUMBER}" in
+    dio0550/spec-composer:101|dio0550/spec-composer:105) return 1 ;;
+  esac
+  ! is_record_pull_request "$1"
+}
+
+# ページごとに 1 行の JSON を渡す。欠けたページや循環したカーソルは失敗にする。
+closing_pages() {
+  local page="$1" cursor
+  local -A seen=()
+  while true; do
+    jq -ce 'select((.errors | length) == 0) | .data.repository.pullRequest.closingIssuesReferences
+      | select((.nodes | type == "array" and length > 0) and (.pageInfo.hasNextPage | type == "boolean"))' <<<"$page"
+    [ "$(jq -r '.data.repository.pullRequest.closingIssuesReferences.pageInfo.hasNextPage' <<<"$page")" = true ] || break
+    cursor="$(jq -er '.data.repository.pullRequest.closingIssuesReferences.pageInfo.endCursor
+      | select(type == "string" and length > 0)' <<<"$page")"
+    [ -z "${seen[$cursor]:-}" ] || return 1
+    seen[$cursor]=1
+    page="$(fetch_pull_request "$cursor")"
+  done
+}
+
 result_file="${1:-}"
 if [ -n "$result_file" ]; then
   result="$(cat "$result_file")"
@@ -94,7 +127,11 @@ fi
 closing_issues="$(closing_issues_of "$result")"
 
 if [ -n "$closing_issues" ]; then
-  echo "マージ時に閉じる Issue: ${closing_issues}"
+  if requires_progress "$result" "${2:-}"; then
+    closing_pages "$result" | python3 "$(dirname "$0")/../../.claude/hooks/lib/issue_progress.py" --progress
+  else
+    echo "マージ時に閉じる Issue: ${closing_issues}"
+  fi
   exit 0
 fi
 

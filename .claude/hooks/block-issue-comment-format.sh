@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 自リポジトリの Issue コメントの書式を検査する PreToolUse フック。
+# 自リポジトリの Issue 本文とコメントの書式を検査する PreToolUse フック。
 # 呼び出しの読み方と書式は lib/issue-comment-format-violations.py が持つ。
 set -uo pipefail
 
@@ -17,7 +17,7 @@ python3_usable || exit 0
 IFS= read -r -d '' origin_url < <(git -C "$hook_dir/../.." config --null --get-all remote.origin.url 2>/dev/null) || true
 detector="$hook_dir/lib/issue-comment-format-violations.py"
 if ! report="$(printf '%s' "$input" | detector_report '^\[' "$detector" --origin-url "$origin_url" 2>/dev/null)"; then
-  print_deny "Issue コメントの書式検査が異常終了しました。${detector} を確認してください。"
+  print_deny "Issue 本文とコメントの書式検査が異常終了しました。${detector} を確認してください。"
   exit 0
 fi
 [ -n "$report" ] || exit 0
