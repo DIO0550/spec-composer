@@ -4,7 +4,7 @@
   "headBranch": "feature/108-issue-progress",
   "baseBranch": "main",
   "mergeBase": "529bb8bf87a921421e1544bbb55fcfb7db1d15de808abd94c5ba00d5e6281801",
-  "head": "cb54a83c7ac12ff18fb70ce723298aa28aae252f601d47043c53869086979e6c",
+  "head": "b3a20f545e6835a3729bddaf097cfb7d82c946057936076f8c226dd91b273fad",
   "groups": [
     {
       "label": "ハーネス",
@@ -105,7 +105,7 @@
           "path": ".claude/hooks/lib/issue-comment-format-violations.py",
           "status": "M",
           "oldPath": null,
-          "additions": 176,
+          "additions": 181,
           "deletions": 36,
           "changed": true,
           "target": null
@@ -126,7 +126,7 @@
           "path": ".claude/hooks/lib/issue-progress-cases.sh",
           "status": "A",
           "oldPath": null,
-          "additions": 165,
+          "additions": 171,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -135,7 +135,7 @@
           "path": ".claude/hooks/lib/issue_progress.py",
           "status": "A",
           "oldPath": null,
-          "additions": 281,
+          "additions": 282,
           "deletions": 0,
           "changed": true,
           "target": null
@@ -958,6 +958,56 @@
               "new": null
             }
           ]
+        }
+      ]
+    },
+    {
+      "sha": "b3a20f545e6835a3729bddaf097cfb7d82c946057936076f8c226dd91b273fad",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2026-12-31T09:39:59+09:00",
+      "subject": "🐛 [Bug Fix]: #108 書式が崩れた再計画で古い合格を失効し、コードをまたぐ閉鎖指定を除く",
+      "body": "見た目が同じ経過見出しの末尾空白で古い採否が有効なままになった。工程の識別だけ本文検査と共用し、書式は元の行で検査する。インラインコードを消した前後の語は結合しない。",
+      "files": [
+        {
+          "path": ".claude/hooks/lib/issue-comment-format-violations.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 10,
+          "deletions": 5,
+          "patch": "@@ -307,16 +307,21 @@ def prose_lines(body: str, *, keep_examples: bool = False):\n         yield visible.strip()\n \n \n-def has_progress_heading(body: str) -> bool:\n-    \"\"\"Issue 本文へ混入した経過の見出しがあるか。\"\"\"\n+def progress_headings(body: str):\n+    \"\"\"Markdown 上の経過見出しを工程の識別用に正規化する。\"\"\"\n     for line in prose_lines(body):\n         prefix = lexer.ATX_HEADING_PREFIX.match(line)\n         level_two_heading = prefix and prefix[1] == \"##\"\n         if level_two_heading:\n             title = re.sub(r\"[ \\t]+#+$\", \"\", line[prefix.end():]).strip()\n-            if valid_heading(f\"## {title}\"):\n-                return True\n-    return False\n+            heading = f\"## {title}\"\n+            if valid_heading(heading):\n+                yield heading\n+\n+\n+def has_progress_heading(body: str) -> bool:\n+    \"\"\"Issue 本文へ混入した経過の見出しがあるか。\"\"\"\n+    return any(progress_headings(body))\n \n \n def violation(repo: str, comment: Comment | PullRequest, deadline: float) -> str | None:",
+          "patchLines": 27,
+          "truncated": false
+        },
+        {
+          "path": ".claude/hooks/lib/issue-progress-cases.sh",
+          "status": "M",
+          "oldPath": null,
+          "additions": 6,
+          "deletions": 0,
+          "patch": "@@ -44,6 +44,8 @@ posts = {\n complete = \"start plan four six verify\"\n \n def comment(key):\n+    if key.startswith(\"spaced-\"):\n+        return comment(key.removeprefix(\"spaced-\")).replace(\"\\n\", \"  \\n\", 1)\n     if key == \"invalid-session\":\n         return comment(\"plan\").replace(session, \"セッション: 不明\")\n     heading, _, text = posts[key].partition(\"\\n\")\n@@ -159,6 +161,10 @@ deny|start invalid-session four|Task|セッション行が不正な計画を止\n deny|start plan four six four verify|Bash|計画の再検証より前の実装検証を止める|gh pr create -b 'Closes #1'\n deny|start plan four|Agent|Issue 番号のない実装依頼を止める|{\"subagent_type\":\"implementer\",\"prompt\":\"実装してください\"}\n deny|start plan four six verify|Bash|閉鎖先のない通常 PR 作成を止める|gh pr create -b '変更点のみ'\n+deny|start plan four spaced-replan|Agent|見出し末尾に空白のある再計画でも古い合格を失効させる|{\"subagent_type\":\"implementer\",\"prompt\":\"Issue: #1\"}\n+deny|start plan four spaced-replan four|Task|末尾空白の再計画を正しい書式として扱わない|{\"subagent_type\":\"implementer\",\"prompt\":\"Issue: #1\"}\n+deny|start plan four six verify spaced-fix6|Bash|末尾空白の実装検証でも古い合格を失効させる|gh pr create -b 'Closes #1'\n+deny|start plan four six verify|Bash|インラインコードを挟んだ指定を閉鎖先にしない|gh pr create -b 'Closes `example` #1'\n PROGRESS\n report_cases_ran PROGRESS \"$cases_before\"\n ",
+          "patchLines": 20,
+          "truncated": false,
+          "hunkOpeningLines": [
+            {
+              "old": "  cat <<'PY'",
+              "new": "  cat <<'PY'"
+            },
+            {
+              "old": null,
+              "new": null
+            }
+          ]
+        },
+        {
+          "path": ".claude/hooks/lib/issue_progress.py",
+          "status": "M",
+          "oldPath": null,
+          "additions": 5,
+          "deletions": 4,
+          "patch": "@@ -120,10 +120,10 @@ def check_progress(comments: list[str], before_pr: bool) -> None:\n     plan = None\n     four = six = verify = None\n     for body in comments:\n-        heading, _, rest = body.partition(\"\\n\")\n+        first_line, _, rest = body.partition(\"\\n\")\n         text = rest.partition(\"\\n\")[2]\n-        heading = heading.removesuffix(\"\\r\")\n-        if not fmt.valid_heading(heading):\n+        heading = next(fmt.progress_headings(first_line), None)\n+        if heading is None:\n             continue\n         individual_post = fmt.valid_header(body) and not fmt.has_progress_heading(text)\n         if not individual_post:\n@@ -220,7 +220,8 @@ def without_inline_code(block: str) -> str:\n             continue\n         parts.append(block[start:marker.start()])\n         start = ends[marker.start()]\n-    return \" \".join([*parts, block[start:]])\n+    # コードの前後が空白だけでつながると、離れたキーワードと番号が閉鎖指定になる。\n+    return \"`\".join([*parts, block[start:]])\n \n \n def closing_numbers(body: str, repo: str) -> list[str]:",
+          "patchLines": 24,
+          "truncated": false
         }
       ]
     }
