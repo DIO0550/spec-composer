@@ -20,6 +20,11 @@ verify = """
 | 着手 | なし | 拒否 | v1 拒否 | 実測ログ | 確認済み |
 | 計画 | 更新 | 拒否 | v1 拒否 | 実測ログ | 確認済み |"""
 posts = {
+    "combined": "計画 v1\n検査を追加する。\n## 報告（フェーズ 5）\n実装済み",
+    "no-count": "検証の採否（フェーズ 4）\n指摘なし",
+    "no-evidence": "報告（フェーズ 6）\n" + verify.replace("実測ログ", "", 1),
+    "no-rows": "報告（フェーズ 6）\n" + verify.rsplit("\n", 2)[0],
+    "no-table": "報告（フェーズ 6）\n全件確認済み",
     "hidden-start": "着手\n<!-- 下書き -->",
     "hidden-plan": "計画 v1\n<!-- 下書き\n    -->",
     "code-plan": "計画 v1\n```sh\nbash check.sh\n```",
@@ -39,11 +44,15 @@ posts = {
 complete = "start plan four six verify"
 
 def comment(key):
+    if key == "invalid-session":
+        return comment("plan").replace(session, "セッション: 不明")
     heading, _, text = posts[key].partition("\n")
     return f"## {heading}\n{session}\n\n{text}"
 
 def comments(number):
     sequence = os.environ["PROGRESS_CASE"]
+    if sequence in {"mixed-body", "short-count", "other-repo"}:
+        sequence = complete
     if sequence in {"pages", "late-plan", "second-missing"}:
         if number == 2:
             return [] if sequence == "second-missing" else list(map(comment, complete.split()))
@@ -55,14 +64,24 @@ def urlopen(target, *args, **kwargs):
     url = target.full_url if isinstance(target, urllib.request.Request) else target
     parsed = urlsplit(url)
     repo = os.environ.get("GITHUB_REPOSITORY", "acme/widgets").lower()
+    scenario = os.environ["PROGRESS_CASE"]
+    other = scenario == "other-repo" and url.startswith("https://api.github.com/repos/acme/other/")
+    if other:
+        repo = "acme/other"
     base = f"https://api.github.com/repos/{repo}/issues/"
     match = re.fullmatch(re.escape(base) + r"([12])(/comments)?", url.split("?")[0].lower())
     if not match or os.environ["PROGRESS_CASE"] == "error":
         raise HTTPError(url, 503, "fixture", {}, None)
     number = int(match[1])
     bodies = comments(number)
+    if other:
+        bodies = []
     issue_url = base + str(number)
     result = {"number": number, "url": issue_url, "body": "目的", "comments": len(bodies)}
+    if scenario == "mixed-body":
+        result["body"] += "\n\n## 計画 v1"
+    if scenario == "short-count":
+        result["comments"] += 1
     page = int(parse_qs(parsed.query).get("page", ["1"])[0])
     if match[2]:
         result = [{"id": i, "body": body, "issue_url": issue_url} for i, body in enumerate(bodies, 1)]
@@ -130,6 +149,16 @@ deny|start plan four six extra-cell|Bash|確認済みの後の余分な空欄を
 pass|start plan four six verify|Bash|インラインコードの閉鎖例を無視する|gh pr create -b '例 `Closes #999` と Closes #1'
 deny|start plan|Bash|前置 -R でも PR 作成を検査する|gh -R acme/widgets pr create -b 'Closes #1'
 pass|error|Bash|前置 --repo で別 repo の PR 作成を通す|gh --repo=someone/elsewhere pr create -b 'Closes #1'
+deny|mixed-body|Agent|履歴が正常でも Issue 本文への経過混入を止める|{"subagent_type":"implementer","prompt":"Issue: #1"}
+deny|start plan no-count|Task|採用件数の記載漏れを止める|{"subagent_type":"implementer","prompt":"Issue: #1"}
+deny|start plan four six no-evidence|Bash|証拠欄が空の確認済み行を止める|gh pr create -b 'Closes #1'
+deny|start plan four six no-rows|Bash|データ行のない確認表を止める|gh pr create -b 'Closes #1'
+deny|start plan four six no-table|Bash|確認表のない報告を止める|gh pr create -b 'Closes #1'
+deny|start combined four|Agent|複数工程をまとめた計画を止める|{"subagent_type":"implementer","prompt":"Issue: #1"}
+deny|start invalid-session four|Task|セッション行が不正な計画を止める|{"subagent_type":"implementer","prompt":"Issue: #1"}
+deny|start plan four six four verify|Bash|計画の再検証より前の実装検証を止める|gh pr create -b 'Closes #1'
+deny|start plan four|Agent|Issue 番号のない実装依頼を止める|{"subagent_type":"implementer","prompt":"実装してください"}
+deny|start plan four six verify|Bash|閉鎖先のない通常 PR 作成を止める|gh pr create -b '変更点のみ'
 PROGRESS
 report_cases_ran PROGRESS "$cases_before"
 

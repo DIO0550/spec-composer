@@ -164,6 +164,15 @@ run_progress_case() {
   local -x GITHUB_REPOSITORY=DIO0550/spec-composer
   progress_page 1 true "${STUB_FILES:-$not_record}" >"$dir/first.json" || exit 1
   progress_page 2 false "${STUB_FILES:-$not_record}" >"$dir/second.json" || exit 1
+  if [ "${SAME_PAGE:-}" = yes ]; then
+    jq -s '.[1] as $last | .[0] | .data.repository.pullRequest.closingIssuesReferences |=
+      (.nodes += $last.data.repository.pullRequest.closingIssuesReferences.nodes |
+       .pageInfo.hasNextPage = false)' "$dir/first.json" "$dir/second.json" >"$dir/both.json" &&
+      mv "$dir/both.json" "$dir/first.json" || exit 1
+  fi
+  if [ "$sequence" = other-repo ]; then
+    GITHUB_REPOSITORY=acme/other progress_page 2 false "$not_record" >"$dir/second.json" || exit 1
+  fi
   echo 0 >"$dir/count"
   PATH="$dir/bin:$PATH" STUB_COUNT_FILE="$dir/count" STUB_REPLIES="first second" STUB_DIR="$dir" \
     PR_CLOSING_ISSUE_RETRY_WAIT=0 PR_NUMBER="${CASE_PR:-109}" PR_ACTION=synchronize \
@@ -177,6 +186,11 @@ run_progress_case() {
   report "$expected" "$decision" "$label"
 }
 
+run_progress_case deny mixed-body 'CI で正常履歴と混在する本文の経過見出しを止める'
+run_progress_case deny short-count 'CI でコメント総数に届かない応答を止める'
+SAME_PAGE=yes run_progress_case deny second-missing '同じページの 2 件目だけの不備を止める'
+run_progress_case deny other-repo '別 repo の閉鎖先を自 repo の同番号で代用しない'
+run_progress_case deny 'start plan four' 'CI で実装前までの記録だけなら止める'
 run_progress_case deny second-missing 'GraphQL の閉鎖先 2 ページ目だけの不備を止める'
 run_progress_case deny late-plan 'REST コメント 2 ページ目だけの不備を止める'
 run_progress_case pass pages '全ページ正常なら通す'
