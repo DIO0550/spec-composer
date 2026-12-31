@@ -120,10 +120,10 @@ def check_progress(comments: list[str], before_pr: bool) -> None:
     plan = None
     four = six = verify = None
     for body in comments:
-        heading, _, rest = body.partition("\n")
+        first_line, _, rest = body.partition("\n")
         text = rest.partition("\n")[2]
-        heading = heading.removesuffix("\r")
-        if not fmt.valid_heading(heading):
+        heading = next(fmt.progress_headings(first_line), None)
+        if heading is None:
             continue
         individual_post = fmt.valid_header(body) and not fmt.has_progress_heading(text)
         if not individual_post:
@@ -220,7 +220,8 @@ def without_inline_code(block: str) -> str:
             continue
         parts.append(block[start:marker.start()])
         start = ends[marker.start()]
-    return " ".join([*parts, block[start:]])
+    # コードの前後が空白だけでつながると、離れたキーワードと番号が閉鎖指定になる。
+    return "`".join([*parts, block[start:]])
 
 
 def closing_numbers(body: str, repo: str) -> list[str]:

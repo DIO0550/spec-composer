@@ -44,6 +44,8 @@ posts = {
 complete = "start plan four six verify"
 
 def comment(key):
+    if key.startswith("spaced-"):
+        return comment(key.removeprefix("spaced-")).replace("\n", "  \n", 1)
     if key == "invalid-session":
         return comment("plan").replace(session, "セッション: 不明")
     heading, _, text = posts[key].partition("\n")
@@ -159,6 +161,10 @@ deny|start invalid-session four|Task|セッション行が不正な計画を止�
 deny|start plan four six four verify|Bash|計画の再検証より前の実装検証を止める|gh pr create -b 'Closes #1'
 deny|start plan four|Agent|Issue 番号のない実装依頼を止める|{"subagent_type":"implementer","prompt":"実装してください"}
 deny|start plan four six verify|Bash|閉鎖先のない通常 PR 作成を止める|gh pr create -b '変更点のみ'
+deny|start plan four spaced-replan|Agent|見出し末尾に空白のある再計画でも古い合格を失効させる|{"subagent_type":"implementer","prompt":"Issue: #1"}
+deny|start plan four spaced-replan four|Task|末尾空白の再計画を正しい書式として扱わない|{"subagent_type":"implementer","prompt":"Issue: #1"}
+deny|start plan four six verify spaced-fix6|Bash|末尾空白の実装検証でも古い合格を失効させる|gh pr create -b 'Closes #1'
+deny|start plan four six verify|Bash|インラインコードを挟んだ指定を閉鎖先にしない|gh pr create -b 'Closes `example` #1'
 PROGRESS
 report_cases_ran PROGRESS "$cases_before"
 

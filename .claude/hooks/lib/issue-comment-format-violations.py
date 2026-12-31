@@ -307,16 +307,21 @@ def prose_lines(body: str, *, keep_examples: bool = False):
         yield visible.strip()
 
 
-def has_progress_heading(body: str) -> bool:
-    """Issue 本文へ混入した経過の見出しがあるか。"""
+def progress_headings(body: str):
+    """Markdown 上の経過見出しを工程の識別用に正規化する。"""
     for line in prose_lines(body):
         prefix = lexer.ATX_HEADING_PREFIX.match(line)
         level_two_heading = prefix and prefix[1] == "##"
         if level_two_heading:
             title = re.sub(r"[ \t]+#+$", "", line[prefix.end():]).strip()
-            if valid_heading(f"## {title}"):
-                return True
-    return False
+            heading = f"## {title}"
+            if valid_heading(heading):
+                yield heading
+
+
+def has_progress_heading(body: str) -> bool:
+    """Issue 本文へ混入した経過の見出しがあるか。"""
+    return any(progress_headings(body))
 
 
 def violation(repo: str, comment: Comment | PullRequest, deadline: float) -> str | None:
