@@ -281,8 +281,8 @@ def lookup_comment_destination(repo: str, target: Target, deadline: float) -> De
     return Destination.PR if "pull_request" in issue else Destination.ISSUE
 
 
-def prose_lines(body: str):
-    """引用、コードブロック、HTML コメント以外の行を返す。"""
+def prose_lines(body: str, *, keep_examples: bool = False):
+    """HTML コメントを除き、例示を含めない場合は引用・コードブロックも除く。"""
     fence = ""
     hidden = False
     for line in body.splitlines():
@@ -290,19 +290,28 @@ def prose_lines(body: str):
             match = lexer.CODE_FENCE.fullmatch(line)
             if match and match[1].startswith(fence) and not match[2].strip():
                 fence = ""
+            elif keep_examples:
+                yield line.strip()
             continue
         if not hidden:
             fence = lexer.opening_fence_marker(line)
-        if fence or lexer.BLOCK_QUOTE_PREFIX.match(line) or re.match(r"^(?: {4}| *\t)", line):
-            yield ""
-            continue
+            example = lexer.BLOCK_QUOTE_PREFIX.match(line) or re.match(r"^(?: {4}| *\t)", line)
+            if fence or example:
+                yield line.strip() if keep_examples and not fence else ""
+                continue
         visible, hidden = lexer.without_html_comments(line, hidden, allow_unclosed_comment=True)
         yield visible.strip()
 
 
 def has_progress_heading(body: str) -> bool:
     """Issue 本文へ混入した経過の見出しがあるか。"""
-    return any(valid_heading(re.sub(r"\s+#+$", "", line)) for line in prose_lines(body))
+    for line in prose_lines(body):
+        prefix = lexer.ATX_HEADING_PREFIX.match(line)
+        if prefix and prefix[1] == "##":
+            title = re.sub(r"[ \t]+#+$", "", line[prefix.end():]).strip()
+            if valid_heading(f"## {title}"):
+                return True
+    return False
 
 
 def violation(repo: str, comment: Comment | PullRequest, deadline: float) -> str | None:
@@ -502,6 +511,17 @@ def cli_api_comment(
     return Comment(target, api_body(flags, command.segment, context)) if target else None
 
 
+def normalize_repo_flag(words: tuple[str, ...]) -> tuple[str, ...]:
+    """gh の前置 -R / --repo をサブコマンドの引数に揃える。"""
+    if len(words) < 3 or words[0] != "gh":
+        return words
+    flag, inline = lexer.split_flag(words[1], ISSUE_COMMENT_FLAGS)
+    index = 3 if inline is None else 2
+    if flag != "repo" or words[index:index + 1] not in {("issue",), ("pr",)}:
+        return words
+    return ("gh", words[index], *words[1:index], *words[index + 1:])
+
+
 def bash_comments(command: str, context: lexer.Context, repositories: RepositoryContext) -> list[Comment | PullRequest]:
     """既存の字句分割を使い、引用の中ではなく実際に走るコマンドを読む。"""
     scanned = lexer.scan(command)
@@ -519,6 +539,7 @@ def bash_comments(command: str, context: lexer.Context, repositories: Repository
             # 移動先の origin や相対本文ファイルを、移動前の cwd から読まない。
             # コマンド置換も前後の位置を確定できないので、ここでは読まない。
             return comments
+        words = normalize_repo_flag(words)
         read_comment = {
             ("gh", "issue"): cli_issue_comment, ("gh", "api"): cli_api_comment, ("gh", "pr"): cli_pr_create,
         }.get(words[:2])
@@ -580,7 +601,7 @@ def main() -> int:
         return 0
     print(f"[issue-comment-format] {message}")
     guidance = "\n".join(f"- {heading}" for heading in HEADINGS)
-    print(f"\n1 行目を次の見出しのいずれか、2 行目を {SESSION_PREFIX}<URL> または {NO_SESSION} にしてください。\n{guidance}")
+    print(f"\n次の書式は Issue 本文には使わず、経過を記す個別コメントだけに使います。\n1 行目を次の見出しのいずれか、2 行目を {SESSION_PREFIX}<URL> または {NO_SESSION} にしてください。\n{guidance}")
     print("\n書式と本文の説明: implementation-flow の issue-comment-format.md")
     return 1
 

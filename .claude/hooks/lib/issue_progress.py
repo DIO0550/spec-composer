@@ -30,12 +30,14 @@ def rest(url: str, deadline: float):
 def comments_of(url: str, deadline: float) -> list[str]:
     """同じ Issue の全コメントを投稿順に読み、取得件数を本文側の件数と照合する。"""
     issue, _ = rest(url, deadline)
-    if not isinstance(issue, dict) or "pull_request" in issue or str(issue.get("url")).lower() != url:
+    is_issue = isinstance(issue, dict) and "pull_request" not in issue and str(issue.get("url")).lower() == url
+    if not is_issue:
         raise ValueError("Issue の宛先を確認できません。")
     if str(issue.get("number")) != url.rsplit("/", 1)[1]:
         raise ValueError("Issue 番号が一致しません。")
     body, count = issue.get("body"), issue.get("comments")
-    if type(count) is not int or count < 0 or not isinstance(body, str):
+    complete = type(count) is int and count >= 0 and isinstance(body, str)
+    if not complete:
         raise ValueError("Issue 本文かコメント件数を確認できません。")
     if fmt.has_progress_heading(body):
         raise ValueError("経過を Issue 本文から個別コメントへ移してください。")
@@ -46,10 +48,12 @@ def comments_of(url: str, deadline: float) -> list[str]:
         if not isinstance(items, list) or len(comments) + len(items) > count:
             raise ValueError("コメントの取得件数が一致しません。")
         for item in items:
-            if not isinstance(item, dict) or str(item.get("issue_url")).lower() != url:
+            belongs_to_issue = isinstance(item, dict) and str(item.get("issue_url")).lower() == url
+            if not belongs_to_issue:
                 raise ValueError("コメントの宛先を確認できません。")
             key = fmt.numeric_github_id(item.get("id"))
-            if not key or key in comments or not isinstance(item.get("body"), str):
+            new_comment = key and key not in comments and isinstance(item.get("body"), str)
+            if not new_comment:
                 raise ValueError("コメントが重複または欠落しています。")
             comments[key] = item["body"]
         if not more:
@@ -74,17 +78,19 @@ def confirmed_table(text: str) -> bool:
     rows = 0
     state = "outside"
     for line in fmt.prose_lines(text):
-        cells = [cell.strip() for cell in re.split(r"(?<!\\)\|", line.strip("|"))]
+        cells = [cell.strip() for cell in re.split(r"(?<!\\)\|", line.removeprefix("|").removesuffix("|"))]
         if cells == header:
-            if state == "separator" or state == "first":
+            if state in {"separator", "first"}:
                 return False
             state = "separator"
         elif state == "separator":
-            if len(cells) != len(header) or not all(re.fullmatch(r":?-+:?", cell) for cell in cells):
+            separator = len(cells) == len(header) and all(re.fullmatch(r":?-+:?", cell) for cell in cells)
+            if not separator:
                 return False
             state = "first"
-        elif state != "outside" and len(cells) > 1:
-            if len(cells) != len(header) or not all(cells) or cells[-1] != "確認済み":
+        elif state != "outside" and "|" in line:
+            confirmed_row = len(cells) == len(header) and all(cells) and cells[-1] == "確認済み"
+            if not confirmed_row:
                 return False
             rows += 1
             state = "rows"
@@ -93,6 +99,11 @@ def confirmed_table(text: str) -> bool:
         else:
             state = "outside"
     return rows > 0 and state not in {"first", "separator"}
+
+
+def has_content(text: str | None) -> bool:
+    """例示を含む表示対象の内容があるか。"""
+    return bool(text) and any(fmt.prose_lines(text, keep_examples=True))
 
 
 def check_progress(comments: list[str], before_pr: bool) -> None:
@@ -109,7 +120,7 @@ def check_progress(comments: list[str], before_pr: bool) -> None:
             continue
         if not fmt.valid_header(body) or fmt.has_progress_heading(text):
             text = ""  # 書式が壊れた最新の計画・採否を無視して古い合格へ戻さない。
-        if heading == "## 着手" and text.strip():
+        if heading == "## 着手" and has_content(text):
             started = True
         if heading.startswith("## 計画 v"):
             started_before_plan = started
@@ -121,7 +132,7 @@ def check_progress(comments: list[str], before_pr: bool) -> None:
             six, verify = text, None
         if heading == "## 報告（フェーズ 6）":
             verify = text
-    if not plan or not plan.strip():
+    if not has_content(plan):
         raise ValueError("計画コメントが必要です。")
     if not four or not accepted_none(four):
         raise ValueError("最新計画の後に検証の採否（フェーズ 4、採用: 0 件）が必要です。")
@@ -181,6 +192,20 @@ def hook_numbers(hook: dict, repo: str) -> list[str]:
     return numbers
 
 
+def without_inline_code(block: str) -> str:
+    """閉鎖例を含むインラインコードを、同じ長さのバッククォート列で区切って除く。"""
+    markers = list(fmt.lexer.MARKDOWN_INLINE_MARKER.finditer(block))
+    ends = fmt.lexer.code_span_ends(markers)
+    start = 0
+    parts = []
+    for marker in markers:
+        if marker.start() < start or marker.start() not in ends:
+            continue
+        parts.append(block[start:marker.start()])
+        start = ends[marker.start()]
+    return " ".join([*parts, block[start:]])
+
+
 def closing_numbers(body: str, repo: str) -> list[str]:
     """PR 作成前に読める閉鎖指定だけを拾う。CI の閉鎖先は GitHub が決める。"""
     pattern = re.compile(
@@ -188,7 +213,8 @@ def closing_numbers(body: str, repo: str) -> list[str]:
         rf"(?:{re.escape(repo)}#|#|https://github\.com/{re.escape(repo)}/issues/)({fmt.NUMBER})\b",
         re.IGNORECASE,
     )
-    return pattern.findall("\n".join(fmt.prose_lines(body)))
+    prose = "\n".join(fmt.prose_lines(body))
+    return [n for block in fmt.lexer.section_inline_blocks(prose) for n in pattern.findall(without_inline_code(block))]
 
 
 def closing_issues():

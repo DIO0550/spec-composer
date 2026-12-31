@@ -190,6 +190,7 @@ deny|issues/1|先頭行が空なら止める|@@## 着手@@セッション: %URL%
 deny|issues/1|報告のフェーズ番号 9 は止める|## 報告（フェーズ 9）@@セッション: %URL%
 deny|issues/1|検証の採否のフェーズ番号 5 は止める|## 検証の採否（フェーズ 5）@@セッション: %URL%
 deny|issues/1|計画 v0 は止める|## 計画 v0@@セッション: %URL%
+deny|issues/1|投稿見出しの複数空白を止める|##  着手@@セッション: %URL%
 ADDITIONS
 report_cases_ran ADDITIONS "$cases_before"
 
@@ -240,6 +241,11 @@ pass||Bash|gh api の DELETE は照会しない|gh api 'repos/{owner}/{repo}/iss
 pass||Bash|ブラウザを開くだけなら照会しない|gh issue comment 1 --web
 pass||Bash|直近のコメントの削除なら照会しない|gh issue comment 1 --delete-last --yes
 pass||Bash|他のコマンドの引数にある投稿文字列は照会しない|echo "gh api repos/{owner}/{repo}/issues/1/comments -f body=bad"
+deny|issues/1|Bash|複数空白の経過見出しを止める|gh issue edit 1 -b '##  計画 v1'
+deny|issues/1|Bash|タブ区切りの経過見出しを止める|gh issue edit 1 -b '##	着手'
+deny|issues/1|Bash|字下げした HTML コメント終端の次の見出しを止める|gh issue edit 1 -b '<!-- 説明@@    -->@@## 計画 v1'
+deny|issues/1|Bash|前置 --repo でも編集を検査する|gh --repo @OWNER/@REPO issue edit 1 -b '## 着手'
+pass||Bash|前置 -R で別 repo の編集を通す|gh -Rsomeone/elsewhere issue edit 1 -b '## 着手'
 ROUTES
 report_cases_ran ROUTES "$cases_before"
 

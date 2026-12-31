@@ -20,6 +20,11 @@ verify = """
 | 着手 | なし | 拒否 | v1 拒否 | 実測ログ | 確認済み |
 | 計画 | 更新 | 拒否 | v1 拒否 | 実測ログ | 確認済み |"""
 posts = {
+    "hidden-start": "着手\n<!-- 下書き -->",
+    "hidden-plan": "計画 v1\n<!-- 下書き\n    -->",
+    "code-plan": "計画 v1\n```sh\nbash check.sh\n```",
+    "short-row": "報告（フェーズ 6）\n" + verify + "\n| 計画 |",
+    "extra-cell": "報告（フェーズ 6）\n" + verify + "|",
     "start": "着手\nIssue の経過を検査する。",
     "plan": "計画 v1\n実装前に着手と計画の有無を調べる。",
     "empty": "計画 v1",
@@ -117,6 +122,14 @@ deny|second-missing|Bash|複数先の一部不備を止める|gh pr create -b 'C
 pass|start plan four six verify|Bash|PR 前の正順を通す|gh pr create -b 'Closes #1'
 pass|start plan four six verify|mcp__github__create_pull_request|MCP の正順を通す|{"owner":"acme","repo":"widgets","body":"Closes #1"}
 pass|error|Bash|別 repo の PR は対象外|gh pr create -R someone/elsewhere -b 'Closes #1'
+deny|hidden-start plan four|Task|HTML コメントだけの着手を止める|{"subagent_type":"implementer","prompt":"Issue: #1"}
+deny|start hidden-plan four|Agent|HTML コメントだけの計画を止める|{"subagent_type":"implementer","prompt":"Issue: #1"}
+pass|start code-plan four|Task|コード例を計画の本文として扱う|{"subagent_type":"implementer","prompt":"Issue: #1"}
+deny|start plan four six short-row|Bash|確認済みの後の欠損行を止める|gh pr create -b 'Closes #1'
+deny|start plan four six extra-cell|Bash|確認済みの後の余分な空欄を止める|gh pr create -b 'Closes #1'
+pass|start plan four six verify|Bash|インラインコードの閉鎖例を無視する|gh pr create -b '例 `Closes #999` と Closes #1'
+deny|start plan|Bash|前置 -R でも PR 作成を検査する|gh -R acme/widgets pr create -b 'Closes #1'
+pass|error|Bash|前置 --repo で別 repo の PR 作成を通す|gh --repo=someone/elsewhere pr create -b 'Closes #1'
 PROGRESS
 report_cases_ran PROGRESS "$cases_before"
 
