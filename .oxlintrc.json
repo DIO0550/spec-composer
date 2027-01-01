@@ -25,7 +25,7 @@
         "no-restricted-imports": ["error", { "patterns": [
           { "group": ["**/services/**", "@/services/**", "@/services"], "message": "domains は services を import できません（rules/architecture.md「依存方向のルール」）" },
           { "group": ["**/features/**", "@/features/**", "@/features"], "message": "domains は features を import できません（rules/architecture.md「依存方向のルール」）" },
-          { "group": ["**/libs/**", "@/libs/**", "@/libs"], "message": "domains は libs（I/O・外部フォーマットの境界）を import できません" },
+          { "group": ["**/infra/**", "@/infra/**", "@/infra"], "message": "domains は infra（I/O・外部フォーマットの境界）を import できません" },
           { "group": ["react", "react/*", "react-dom", "react-dom/*"], "message": "domains は React に依存できません" },
           { "group": ["@tauri-apps/**"], "message": "domains は Tauri API に依存できません" }
         ] }]
@@ -37,7 +37,7 @@
         "no-restricted-imports": ["error", { "patterns": [
           { "group": ["**/services/**", "@/services/**", "@/services"], "message": "domains は services を import できません（rules/architecture.md「依存方向のルール」）" },
           { "group": ["**/features/**", "@/features/**", "@/features"], "message": "domains は features を import できません（rules/architecture.md「依存方向のルール」）" },
-          { "group": ["**/libs/**", "@/libs/**", "@/libs"], "message": "domains は libs（I/O・外部フォーマットの境界）を import できません" },
+          { "group": ["**/infra/**", "@/infra/**", "@/infra"], "message": "domains は infra（I/O・外部フォーマットの境界）を import できません" },
           { "group": ["react", "react/*", "react-dom", "react-dom/*"], "message": "domains は React に依存できません" },
           { "group": ["@tauri-apps/**"], "message": "domains は Tauri API に依存できません" },
           { "group": ["**/specification/**", "@/domains/specification/**", "**/compiled/**", "@/domains/compiled/**", "**/session/**", "@/domains/session/**"], "message": "unit は他のカテゴリを import できません（rules/architecture.md「domains のカテゴリ」）" }
@@ -50,7 +50,7 @@
         "no-restricted-imports": ["error", { "patterns": [
           { "group": ["**/services/**", "@/services/**", "@/services"], "message": "domains は services を import できません（rules/architecture.md「依存方向のルール」）" },
           { "group": ["**/features/**", "@/features/**", "@/features"], "message": "domains は features を import できません（rules/architecture.md「依存方向のルール」）" },
-          { "group": ["**/libs/**", "@/libs/**", "@/libs"], "message": "domains は libs（I/O・外部フォーマットの境界）を import できません" },
+          { "group": ["**/infra/**", "@/infra/**", "@/infra"], "message": "domains は infra（I/O・外部フォーマットの境界）を import できません" },
           { "group": ["react", "react/*", "react-dom", "react-dom/*"], "message": "domains は React に依存できません" },
           { "group": ["@tauri-apps/**"], "message": "domains は Tauri API に依存できません" },
           { "group": ["**/compiled/**", "@/domains/compiled/**", "**/session/**", "@/domains/session/**"], "message": "specification が import してよいのは unit だけです（rules/architecture.md「domains のカテゴリ」）" }
@@ -63,7 +63,7 @@
         "no-restricted-imports": ["error", { "patterns": [
           { "group": ["**/services/**", "@/services/**", "@/services"], "message": "domains は services を import できません（rules/architecture.md「依存方向のルール」）" },
           { "group": ["**/features/**", "@/features/**", "@/features"], "message": "domains は features を import できません（rules/architecture.md「依存方向のルール」）" },
-          { "group": ["**/libs/**", "@/libs/**", "@/libs"], "message": "domains は libs（I/O・外部フォーマットの境界）を import できません" },
+          { "group": ["**/infra/**", "@/infra/**", "@/infra"], "message": "domains は infra（I/O・外部フォーマットの境界）を import できません" },
           { "group": ["react", "react/*", "react-dom", "react-dom/*"], "message": "domains は React に依存できません" },
           { "group": ["@tauri-apps/**"], "message": "domains は Tauri API に依存できません" },
           { "group": ["**/session/**", "@/domains/session/**"], "message": "compiled は session を import できません（rules/architecture.md「domains のカテゴリ」）" }
@@ -122,7 +122,7 @@
       "rules": {
         "no-restricted-imports": ["error", { "patterns": [
           { "group": ["**/features/**", "@/features/**", "@/features"], "message": "services は features を import できません（rules/architecture.md「依存方向のルール」）" },
-          { "group": ["**/libs/**", "@/libs/**", "@/libs"], "message": "services は libs を import できません" },
+          { "group": ["**/infra/**", "@/infra/**", "@/infra"], "message": "services は infra を import できません" },
           { "group": ["**/components/**", "@/components/**", "@/components"], "message": "services は components を import できません" },
           { "group": ["**/hooks/**", "@/hooks/**", "@/hooks"], "message": "services は hooks を import できません" },
           { "group": ["react", "react/*", "react-dom", "react-dom/*"], "message": "services は React に依存できません" },
@@ -163,13 +163,13 @@
       }
     },
     {
-      "files": ["src/libs/**/*.{ts,tsx,mts,cts}"],
+      "files": ["src/infra/**/*.{ts,tsx,mts,cts}"],
       "rules": {
         "no-restricted-imports": ["error", { "patterns": [
-          { "group": ["**/services/**", "@/services/**", "@/services"], "message": "libs は services を import できません（rules/architecture.md「依存方向のルール」）" },
-          { "group": ["**/features/**", "@/features/**", "@/features"], "message": "libs は features を import できません" },
-          { "group": ["**/components/**", "@/components/**", "@/components"], "message": "libs は components を import できません" },
-          { "group": ["**/hooks/**", "@/hooks/**", "@/hooks"], "message": "libs は hooks を import できません" }
+          { "group": ["**/services/**", "@/services/**", "@/services"], "message": "infra は services を import できません（rules/architecture.md「依存方向のルール」）" },
+          { "group": ["**/features/**", "@/features/**", "@/features"], "message": "infra は features を import できません" },
+          { "group": ["**/components/**", "@/components/**", "@/components"], "message": "infra は components を import できません" },
+          { "group": ["**/hooks/**", "@/hooks/**", "@/hooks"], "message": "infra は hooks を import できません" }
         ], "paths": [
           { "name": "react", "importNames": ["useEffect", "useLayoutEffect", "useInsertionEffect"], "message": "effect は src/hooks の用途別フックを通して使う（rules/hooks.md「useEffect: 最終手段として扱う」）" },
           { "name": "react", "importNames": ["default"], "message": "React は名前付きで import する（default の React.useEffect が effect の禁止をすり抜けるため）" }
@@ -221,8 +221,8 @@
       "plugins": ["jest"],
       "rules": {
         "jest/no-restricted-jest-methods": ["error", {
-          "mock": "vi.mock / vi.doMock でモジュールを丸ごと差し替えない。差し替えてよいのは libs/ が包む外部 I/O だけで、そのときもフェイクを渡す（rules/testing.md「モックは原則使わない」）",
-          "doMock": "vi.mock / vi.doMock でモジュールを丸ごと差し替えない。差し替えてよいのは libs/ が包む外部 I/O だけで、そのときもフェイクを渡す（rules/testing.md「モックは原則使わない」）"
+          "mock": "vi.mock / vi.doMock でモジュールを丸ごと差し替えない。差し替えてよいのは infra/ が包む外部 I/O だけで、そのときもフェイクを渡す（rules/testing.md「モックは原則使わない」）",
+          "doMock": "vi.mock / vi.doMock でモジュールを丸ごと差し替えない。差し替えてよいのは infra/ が包む外部 I/O だけで、そのときもフェイクを渡す（rules/testing.md「モックは原則使わない」）"
         }],
         "jest/no-hooks": ["error", { "allow": ["afterEach"] }],
         // jest プラグインが warn で入れる correctness 規則のうち、これだけを外す。理由は .claude/hooks/README.md（#1445 の項）
@@ -238,8 +238,8 @@
       "plugins": ["jest"],
       "rules": {
         "jest/no-restricted-jest-methods": ["error", {
-          "mock": "vi.mock / vi.doMock でモジュールを丸ごと差し替えない。差し替えてよいのは libs/ が包む外部 I/O だけで、そのときもフェイクを渡す（rules/testing.md「モックは原則使わない」）",
-          "doMock": "vi.mock / vi.doMock でモジュールを丸ごと差し替えない。差し替えてよいのは libs/ が包む外部 I/O だけで、そのときもフェイクを渡す（rules/testing.md「モックは原則使わない」）",
+          "mock": "vi.mock / vi.doMock でモジュールを丸ごと差し替えない。差し替えてよいのは infra/ が包む外部 I/O だけで、そのときもフェイクを渡す（rules/testing.md「モックは原則使わない」）",
+          "doMock": "vi.mock / vi.doMock でモジュールを丸ごと差し替えない。差し替えてよいのは infra/ が包む外部 I/O だけで、そのときもフェイクを渡す（rules/testing.md「モックは原則使わない」）",
           "fn": "domains / services のテストではモック・スタブ・スパイを使わない。純粋関数なので実物で確かめる（rules/testing.md「モックは原則使わない」）",
           "spyOn": "domains / services のテストではモック・スタブ・スパイを使わない。純粋関数なので実物で確かめる（rules/testing.md「モックは原則使わない」）",
           "stubGlobal": "domains / services のテストではモック・スタブ・スパイを使わない。純粋関数なので実物で確かめる（rules/testing.md「モックは原則使わない」）",

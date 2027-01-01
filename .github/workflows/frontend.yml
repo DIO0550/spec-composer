@@ -247,6 +247,9 @@ jobs:
       - name: Issue コメントの書式の判定表
         run: bash .claude/hooks/lib/issue-comment-format-cases.sh
 
+      - name: Issue の経過の判定表
+        run: bash .claude/hooks/lib/issue-progress-cases.sh
+
       - name: 作業ツリーを書き換えるサブエージェントの実行中フラグの判定表
         run: bash .claude/hooks/lib/verification-agent-cases.sh
 

@@ -28,7 +28,7 @@ structure-reviewer|1|src/|
 performance-reviewer|1|src/ src-tauri/|
 over-guard-reviewer|1|実行されるコード|
 ui-reviewer|1|.tsx SPEC.md|UI 案/SPEC.md
-security-reviewer|1|src/libs/ src/domains/compiled/ src-tauri/ package.json pnpm-lock.yaml .github/ .claude/hooks/ .claude/agents/ .claude/settings.json harness/githooks/|innerHTML/url(
+security-reviewer|1|src/infra/ src/domains/compiled/ src-tauri/ package.json pnpm-lock.yaml .github/ .claude/hooks/ .claude/agents/ .claude/settings.json harness/githooks/|innerHTML/url(
 harness-reviewer|1|AGENTS.md SPEC.md rules/ docs/ .claude/ .github/ harness/|
 test-reviewer|2|実行されるコード|
 REVIEWER_CONDITIONS

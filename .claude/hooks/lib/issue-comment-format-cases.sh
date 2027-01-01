@@ -169,6 +169,8 @@ while IFS='|' read -r expected paths label body; do
     '$repo | split("/") as [$owner, $name] | {owner: $owner, repo: $name, issue_number: 1, body: $body}')" || exit 1
   CASE_TOOL=mcp__github__add_issue_comment CASE_INPUT="$input" run_case "$expected" "$paths" "$label"
 done <<'ADDITIONS'
+pass||未発行の定型を通す|## 着手@@セッション: URL未発行（Codex）
+deny|issues/1|未発行に説明を足した行を止める|## 着手@@セッション: URL未発行（Codex）です
 pass||着手の見出しを通す|## 着手@@セッション: %URL%
 pass||報告の見出しを通す|## 報告（フェーズ 8）@@セッション: %URL%
 pass||計画の見出しを通す|## 計画 v12@@セッション: %URL%
@@ -188,6 +190,7 @@ deny|issues/1|先頭行が空なら止める|@@## 着手@@セッション: %URL%
 deny|issues/1|報告のフェーズ番号 9 は止める|## 報告（フェーズ 9）@@セッション: %URL%
 deny|issues/1|検証の採否のフェーズ番号 5 は止める|## 検証の採否（フェーズ 5）@@セッション: %URL%
 deny|issues/1|計画 v0 は止める|## 計画 v0@@セッション: %URL%
+deny|issues/1|投稿見出しの複数空白を止める|##  着手@@セッション: %URL%
 ADDITIONS
 report_cases_ran ADDITIONS "$cases_before"
 
@@ -202,6 +205,17 @@ while IFS='|' read -r expected paths tool label input; do
   fi
   CASE_TOOL="$tool" CASE_INPUT="$input" run_case "$expected" "$paths" "$label"
 done <<'ROUTES'
+deny||Bash|自 Issue 本文の経過見出しを止める|gh issue create -t 作業 -b '目的@@@@## 着手@@セッション: %URL%'
+deny|issues/1|Bash|編集で本文ファイルの経過見出しを止める|gh issue edit 1 -F valid.md
+deny||Bash|API の新規本文の経過見出しを止める|gh api 'repos/{owner}/{repo}/issues' -f title=作業 -f 'body=## 計画 v1'
+deny|issues/1|Bash|API の更新本文の経過見出しを止める|gh api 'repos/{owner}/{repo}/issues/1' -X PATCH -f 'body=## 中断'
+deny|issues/1|mcp__github__issue_write|MCP の更新本文の経過見出しを止める|{"method":"update","owner":"@OWNER","repo":"@REPO","issue_number":1,"body":"目的\n## 報告（フェーズ 6）"}
+deny||mcp__github__issue_write|MCP の新規本文の経過見出しを止める|{"method":"create","owner":"@OWNER","repo":"@REPO","title":"作業","body":"## 申し送り"}
+pass||Bash|通常の本文を通す|gh issue create -t 作業 -b '## 目的@@計画 v1 の例'
+pass||Bash|引用の見出しを通す|gh issue edit 1 -b '> ## 着手'
+pass||Bash|コードの見出しを通す|gh issue edit 1 -b '```md@@## 着手@@```'
+pass||Bash|別 repo の本文を通す|gh issue edit 1 -R someone/elsewhere -b '## 着手'
+pass||Bash|PR 本文を通す|gh pr edit 2 -b '## 中断'
 pass||mcp__github__add_issue_comment|CRLF の本文を通す|{"owner":"@OWNER","repo":"@REPO","issue_number":1,"body":"## 着手\r\nセッション: %URL%\r\n"}
 pass|issues/2|mcp__github__add_issue_comment|MCP の投稿が PR の会話なら書式を検査しない|{"owner":"@OWNER","repo":"@REPO","issue_number":2,"body":"不正なコメント"}
 deny|issues/comments/101,issues/1|mcp__github__update_issue_comment|MCP で Issue のコメントを書式外に編集するなら止める|{"owner":"@OWNER","repo":"@REPO","comment_id":101,"body":"不正なコメント"}
@@ -227,6 +241,11 @@ pass||Bash|gh api の DELETE は照会しない|gh api 'repos/{owner}/{repo}/iss
 pass||Bash|ブラウザを開くだけなら照会しない|gh issue comment 1 --web
 pass||Bash|直近のコメントの削除なら照会しない|gh issue comment 1 --delete-last --yes
 pass||Bash|他のコマンドの引数にある投稿文字列は照会しない|echo "gh api repos/{owner}/{repo}/issues/1/comments -f body=bad"
+deny|issues/1|Bash|複数空白の経過見出しを止める|gh issue edit 1 -b '##  計画 v1'
+deny|issues/1|Bash|タブ区切りの経過見出しを止める|gh issue edit 1 -b '##	着手'
+deny|issues/1|Bash|字下げした HTML コメント終端の次の見出しを止める|gh issue edit 1 -b '<!-- 説明@@    -->@@## 計画 v1'
+deny|issues/1|Bash|前置 --repo でも編集を検査する|gh --repo @OWNER/@REPO issue edit 1 -b '## 着手'
+pass||Bash|前置 -R で別 repo の編集を通す|gh -Rsomeone/elsewhere issue edit 1 -b '## 着手'
 ROUTES
 report_cases_ran ROUTES "$cases_before"
 

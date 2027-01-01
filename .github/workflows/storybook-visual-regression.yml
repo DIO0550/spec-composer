@@ -30,9 +30,11 @@ jobs:
     # job レベルの `if` は env コンテキストを読めず、参照すると常に空文字と
     # 比較されて承認ラベルでの再実行が起きなくなるため(GitHub の式の制約)。
     if: >-
-      vars.ENABLE_STORYBOOK_PAGES == 'true' && (
-      (github.event.action != 'labeled' && github.event.action != 'unlabeled')
-      || github.event.label.name == 'visual-approved'
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]' &&
+      github.actor != 'dependabot[bot]' && (
+        (github.event.action != 'labeled' && github.event.action != 'unlabeled')
+        || github.event.label.name == 'visual-approved'
       )
     runs-on: ubuntu-24.04
     timeout-minutes: 35

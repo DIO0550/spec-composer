@@ -60,7 +60,7 @@ from embedded_regions import has_embedding_rules, opening_lines
 # (`rules/architecture.md`「domains のカテゴリ」)の順に並べ、`src/features` を挟んで
 # 内側の層と外側の層を置く。
 DomainCategories = ("unit", "specification", "compiled", "session")
-InnerLayers = tuple((name, f"{DEFAULT_ROOT}/{name}") for name in ("services", "libs", "utils", "types"))
+InnerLayers = tuple((name, f"{DEFAULT_ROOT}/{name}") for name in ("services", "infra", "utils", "types"))
 OuterLayers = tuple((name, f"{DEFAULT_ROOT}/{name}") for name in ("components", "hooks", "app"))
 HarnessPaths = ("AGENTS.md", "CLAUDE.md", "rules/", ".claude/", ".github/", "harness/")
 

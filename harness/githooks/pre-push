@@ -113,7 +113,7 @@ run_check "行数のラチェット" bash harness/records/count.sh --ratchet
 # 上の 2 つが読んでいる数え方そのものの判定表。
 run_check "集計の判定表" bash harness/records/count-cases.sh
 
-# 層 3 のフックの判定表。ここへ置く理由は .claude/hooks/README.md「カバー範囲と残る穴」。
+# 層 3 のフックと PR の閉鎖先検査の判定表。ここへ置く理由は .claude/hooks/README.md「カバー範囲と残る穴」。
 #
 # python3 と jq のどちらかが欠けると、判定が変わっていなくてもこの区間の表は NG を出す
 # (どのケースが NG になるかは各判定表の冒頭)。判定できないことを理由に
@@ -128,15 +128,16 @@ run_check "push 前の検査フックの判定表" bash .claude/hooks/lib/pre-pu
 run_check "編集時の検査フックの判定表" bash .claude/hooks/lib/edit-detector-cases.sh
 run_check "Issue の assign の拒否の判定表" bash .claude/hooks/lib/issue-assign-cases.sh
 run_check "Issue コメントの書式の判定表" bash .claude/hooks/lib/issue-comment-format-cases.sh
+run_check "Issue の経過の判定表" bash .claude/hooks/lib/issue-progress-cases.sh
+run_check "PR が閉じる Issue の検査の判定表" bash .github/scripts/check-pr-closing-issue-cases.sh
 resume_checks
 
 # gh を差し替えて走る .github/scripts/ の判定表(sticky コメントを貼る・差し替える共通スクリプトと、
-# PR が閉じる Issue の検査と、記録 PR の auto-merge の付け外しと、Storybook プレビューと VRT レポートの置き方)と、jq で入力を組む層 3 の部品
+# 記録 PR の auto-merge の付け外しと、Storybook プレビューと VRT レポートの置き方)と、jq で入力を組む層 3 の部品
 # (一括 add・行頭 `#` の拒否)の判定表。どれも jq を使うので、jq が無い環境では判定が変わっていなくても
 # NG を出す。python3 は使わないので上の区間とは分ける。
 command -v jq >/dev/null 2>&1 || skip_following_checks "jq が無い"
 run_check "sticky コメントの投稿・差し替えの判定表" bash .github/scripts/upsert-sticky-comment-cases.sh
-run_check "PR が閉じる Issue の検査の判定表" bash .github/scripts/check-pr-closing-issue-cases.sh
 run_check "記録 PR の auto-merge の付け外しの判定表" bash .github/scripts/sync-record-auto-merge-cases.sh
 run_check "Storybook プレビューと VRT レポートの置き方の判定表" bash .github/scripts/select-pr-pages-treatment-cases.sh
 run_check "git add -A の拒否の判定表" bash .claude/hooks/lib/git-add-all-cases.sh
