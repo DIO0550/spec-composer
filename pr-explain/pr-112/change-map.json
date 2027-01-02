@@ -4,7 +4,7 @@
   "headBranch": "refactor/111-v1-only",
   "baseBranch": "main",
   "mergeBase": "401122f8007e150157130a7c88966d519e2cb8e35ea206abb5c7008403402b91",
-  "head": "d09e53ab38407e13ce4499e2148b419e0b0eb53a9ae493c04c5ff3de54087c8c",
+  "head": "b0bbf70863824f4fd358f836e519232e85cf56be7aecab05aec52ad485ade591",
   "groups": [
     {
       "label": "infra",
@@ -268,7 +268,7 @@
           "path": "src/infra/yaml-migration/__tests__/YamlMigration.edge.test.ts",
           "status": "A",
           "oldPath": null,
-          "additions": 9,
+          "additions": 22,
           "deletions": 0,
           "changed": true,
           "target": "src/infra/yaml-migration/index.ts"
@@ -338,6 +338,14 @@
       {
         "file": "src/infra/versioned-specification/__tests__/VersionedSpecification.edge.test.ts",
         "name": "移行区間は次の版がある隣接した版の組に限られる"
+      },
+      {
+        "file": "src/infra/yaml-migration/__tests__/YamlMigration.edge.test.ts",
+        "name": "安全な整数の上限を目次の版に書き込める"
+      },
+      {
+        "file": "src/infra/yaml-migration/__tests__/YamlMigration.edge.test.ts",
+        "name": "安全な整数の上限を超える %s を目次の版に書き込めない"
       },
       {
         "file": "src/infra/yaml-migration/__tests__/YamlMigration.edge.test.ts",
@@ -731,6 +739,36 @@
           "deletions": 0,
           "patch": "@@ -3,6 +3,7 @@ import { VersionedSpecification } from \"@/infra/__tests__/versioned-specificatio\n import { preservesYaml, withYamlVersion } from \"@/infra/yaml-migration\";\n import { Option } from \"@/utils/option\";\n import { Result } from \"@/utils/result\";\n+import { VersionedSpecification as Specification } from \"../index\";\n \n test(\"区間一覧から選んだ v2 から v3 への移行は v1 の入力を拒む\", () => {\n   const { stages, createStage, advanceWith } = VersionedSpecification;\n@@ -26,3 +27,34 @@ test(\"区間一覧から選んだ v2 から v3 への移行は v1 の入力を\n     }),\n   );\n });\n+\n+test(\"移行区間は次の版がある隣接した版の組に限られる\", () => {\n+  expect(Specification.forVersions([1]).stages).toEqual([]);\n+  expect(VersionedSpecification.stages).toEqual([\n+    { from: 1, to: 2 },\n+    { from: 2, to: 3 },\n+  ]);\n+});\n+\n+test(\"区間一覧から選んだ v1 から v2 への移行は v2 の入力を拒む\", () => {\n+  const { stages, createStage, advanceWith } = VersionedSpecification;\n+  const first = createStage(stages[0]);\n+  const rule = first.create(\n+    [],\n+    ({ files }) => Result.ok(files),\n+    () => Result.ok(undefined),\n+  );\n+  const migrated = first.migrate(\n+    { version: 2, files: { \"index.yaml\": \"schemaVersion: 2\" } },\n+    Option.some(rule),\n+    advanceWith(preservesYaml, withYamlVersion),\n+  );\n+  expect(migrated).toEqual(\n+    Result.err({\n+      from: 1,\n+      to: 2,\n+      kind: \"transform\",\n+      reason: \"入力版 v2 が移行元の版 v1 と一致しません。\",\n+    }),\n+  );\n+});",
           "patchLines": 43,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "b0bbf70863824f4fd358f836e519232e85cf56be7aecab05aec52ad485ade591",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2027-01-02T17:28:27+09:00",
+      "subject": "🐛 [Bug Fix]: #111 再読込できない版番号を YAML へ書き戻さない",
+      "body": "- 版の更新を正の安全な整数に限定する\n- 安全な整数の上限、その直後、指数表記になる数値を検証する\n\n背景\n整数判定だけでは 1e21 が通り、書き戻した指数表記を版判定が拒否した。\n\n採用理由\n書き込み前に扱える範囲を絞ることで、数値の丸めと指数表記を防ぐ。\n製品の対応版は v1 のまま維持する。",
+      "files": [
+        {
+          "path": "src/infra/yaml-migration/__tests__/YamlMigration.edge.test.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 13,
+          "deletions": 0,
+          "patch": "@@ -7,3 +7,16 @@ test.each([\n ])(\"正整数でない %s を目次の版に書き込めない\", (version) => {\n   expect(withYamlVersion(\"schemaVersion: 1\", version)).toEqual(Option.none);\n });\n+\n+test(\"安全な整数の上限を目次の版に書き込める\", () => {\n+  expect(withYamlVersion(\"schemaVersion: 1\", Number.MAX_SAFE_INTEGER)).toEqual(\n+    Option.some(\"schemaVersion: 9007199254740991\"),\n+  );\n+});\n+\n+test.each([\n+  Number.MAX_SAFE_INTEGER + 1,\n+  1e21,\n+])(\"安全な整数の上限を超える %s を目次の版に書き込めない\", (version) => {\n+  expect(withYamlVersion(\"schemaVersion: 1\", version)).toEqual(Option.none);\n+});",
+          "patchLines": 17,
+          "truncated": false
+        },
+        {
+          "path": "src/infra/yaml-migration/index.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "patch": "@@ -113,13 +113,13 @@ export function preservesYaml(\n  *\n  * @param source 目次の原文\n  * @param version 移行後の版\n- * @returns 更新後の目次。版が正整数でない場合や原文を保てない場合は None\n+ * @returns 更新後の目次。版が正の安全な整数でない場合や原文を保てない場合は None\n  */\n export function withYamlVersion(\n   source: string,\n   version: number,\n ): Option<string> {\n-  const validVersion = Number.isInteger(version) && version > 0;\n+  const validVersion = Number.isSafeInteger(version) && version > 0;\n   if (!validVersion) {\n     return Option.none;\n   }",
+          "patchLines": 16,
           "truncated": false
         }
       ]
