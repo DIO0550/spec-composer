@@ -6,43 +6,51 @@ export type SpecificationFiles = Readonly<
   Record<string, string> & { "index.yaml": string }
 >;
 
-/** v1 と識別された原文一式。 */
-export type SpecificationV1 = Readonly<{
-  version: 1;
-  files: SpecificationFiles;
-}>;
+/** 製品で扱う保存形式の版。 */
+export const SupportedVersions = [1] as const;
 
-/** v2 と識別された原文一式、または v1 からの移行結果。 */
-export type SpecificationV2 = Readonly<{
-  version: 2;
-  files: SpecificationFiles;
-}>;
+/** 先頭が v1 の保存形式の版列。 */
+export type VersionList = readonly [1, ...number[]];
 
-/** v3 と識別された原文一式、または v2 からの移行結果。 */
-export type SpecificationV3 = Readonly<{
-  version: 3;
-  files: SpecificationFiles;
-}>;
+/** 各位置の版番号が先頭からの個数と一致する固定長の版列。 */
+export type ConsecutiveVersions<V extends readonly number[]> =
+  V extends readonly [...infer Rest extends number[], number]
+    ? readonly [...ConsecutiveVersions<Rest>, V["length"]]
+    : readonly [];
+
+/** 次の版が存在する入力版。 */
+export type SourceVersion<V extends VersionList> = Exclude<
+  V[number],
+  V["length"]
+>;
 
 /** 保存形式の版と、その版に対応する原文一式。 */
-export type VersionedSpecification =
-  | SpecificationV1
-  | SpecificationV2
-  | SpecificationV3;
+export type VersionedSpecification<Version extends number = 1> = Readonly<{
+  version: Version;
+  files: SpecificationFiles;
+}>;
 
 /** 一段で変更を許すファイルと項目の組。 */
 type EditableFields = readonly Readonly<{ path: string; key: string }>[];
 
-/** 入力版とその版から進める区間の組。 */
-type StageInput =
-  | Readonly<{ source: SpecificationV1; stage: Readonly<{ from: 1; to: 2 }> }>
-  | Readonly<{ source: SpecificationV2; stage: Readonly<{ from: 2; to: 3 }> }>;
-
 /** 隣り合う版だけを移行できる。 */
-export type MigrationStage = StageInput["stage"];
+type MigrationStage<
+  V extends VersionList,
+  From extends SourceVersion<V> = SourceVersion<V>,
+> = {
+  [F in From]: Readonly<{ from: F; to: V[F] }>;
+}[From];
+
+/** 入力版とその版から進める区間の組。 */
+type StageInput<V extends VersionList, From extends SourceVersion<V>> = {
+  [F in From]: Readonly<{
+    source: VersionedSpecification<F>;
+    stage: MigrationStage<V, F>;
+  }>;
+}[From];
 
 /** 移行を完了できなかった段階と理由。 */
-export type StageFailure = MigrationStage &
+export type StageFailure<V extends VersionList> = MigrationStage<V> &
   (
     | Readonly<{ kind: "missing" }>
     | Readonly<{ kind: "transform" | "validation"; reason: string }>
@@ -58,9 +66,9 @@ type PreservesSource = (
   canEdit: (key: string) => boolean,
 ) => boolean;
 
-type WithVersion = (
+type WithVersion<V extends VersionList> = (
   source: string,
-  version: MigrationStage["to"],
+  version: MigrationStage<V>["to"],
 ) => Option<string>;
 
 type RunOperation = <T>(
@@ -124,9 +132,9 @@ function findUnpreservedPath(
  * @param run 外部の変換・検証で発生した例外を失敗に変換する処理
  * @returns 一段の移行後の一式または失敗した段階と原因を返す関数
  */
-function advanceWith(
+function advanceWith<V extends VersionList>(
   preserves: PreservesSource,
-  withVersion: WithVersion,
+  withVersion: WithVersion<V>,
   run: RunOperation = (operation, files) => operation(files),
 ) {
   function advance(
@@ -136,14 +144,14 @@ function advanceWith(
       editable,
     }: Readonly<{
       files: SpecificationFiles;
-      stage: MigrationStage;
+      stage: MigrationStage<V>;
       editable: EditableFields;
     }>,
     transform: (
       source: SpecificationFiles,
     ) => Result<SpecificationFiles, string>,
     validate: ValidateCandidate,
-  ): Result<SpecificationFiles, StageFailure> {
+  ): Result<SpecificationFiles, StageFailure<V>> {
     const transformed = run(transform, Object.freeze({ ...files }));
     if (!Result.isOk(transformed)) {
       return Result.err({
@@ -183,7 +191,16 @@ function advanceWith(
 }
 
 /** 原文保全と検証を経て版を進める操作。 */
-export type AdvanceVersion = ReturnType<typeof advanceWith>;
+export type AdvanceVersion<V extends VersionList> = ReturnType<
+  typeof advanceWith<V>
+>;
+
+/** 入力版に応じた規則を受け取る登録先。 */
+export type MigrationSteps<V extends VersionList> = {
+  readonly [From in V[number]]?: From extends SourceVersion<V>
+    ? ReturnType<typeof createRule<V, From>>
+    : never;
+};
 
 /**
  * 編集範囲・変換・検証を、対象の入力版に固有の移行規則として固定する。
@@ -193,17 +210,19 @@ export type AdvanceVersion = ReturnType<typeof advanceWith>;
  * @param validate 版を進める前の一式に対する検証
  * @returns 原文保全と検証を通してのみ実行できる移行規則
  */
-function createRule<Source extends SpecificationV1 | SpecificationV2>(
+function createRule<V extends VersionList, From extends SourceVersion<V>>(
   editable: EditableFields,
-  transform: (source: Source) => Result<SpecificationFiles, string>,
+  transform: (
+    source: VersionedSpecification<From>,
+  ) => Result<SpecificationFiles, string>,
   validate: ValidateCandidate,
 ) {
   const fields = editable.map(({ path, key }) => ({ path, key }));
   return Object.freeze({
     [Apply]: (
-      source: Source,
-      stage: MigrationStage,
-      advance: AdvanceVersion,
+      source: VersionedSpecification<From>,
+      stage: MigrationStage<V, From>,
+      advance: AdvanceVersion<V>,
     ) => {
       return advance(
         { files: source.files, stage, editable: fields },
@@ -215,26 +234,52 @@ function createRule<Source extends SpecificationV1 | SpecificationV2>(
 }
 
 /**
- * この段階の移行規則を適用して、検証済みの一式を返す。
+ * 版列の隣り合う区間に移行規則を結び付ける。
  *
- * @param migration 対象の段階に登録された移行規則
- * @param advance 原文保全と版更新の操作
- * @returns 移行が未登録の場合や適用できない場合は段階と原因
+ * @param versions v1 からの連番
+ * @returns 区間の一覧と一段ずつ移行する操作
  */
-function apply<Source extends SpecificationV1 | SpecificationV2>(
-  { source, stage }: StageInput & Readonly<{ source: Source }>,
-  migration: Option<ReturnType<typeof createRule<Source>>>,
-  advance: AdvanceVersion,
-): Result<SpecificationFiles, StageFailure> {
-  if (!Option.isSome(migration)) {
-    return Result.err({ ...stage, kind: "missing" });
+function forVersions<const V extends VersionList>(
+  versions: V & ConsecutiveVersions<V>,
+) {
+  const supported: V = versions;
+  const stages = supported
+    .filter((from): from is SourceVersion<V> => from < supported.length)
+    .map((from): MigrationStage<V> => ({ from, to: supported[from] }));
+
+  function apply<From extends SourceVersion<V>>(
+    { source, stage }: StageInput<V, From>,
+    migration: Option<ReturnType<typeof createRule<V, From>>>,
+    advance: AdvanceVersion<V>,
+  ): Result<SpecificationFiles, StageFailure<V>> {
+    if (!Option.isSome(migration)) {
+      return Result.err({ ...stage, kind: "missing" });
+    }
+    return migration.value[Apply](source, stage, advance);
   }
-  return migration.value[Apply](source, stage, advance);
+
+  function createStage<From extends SourceVersion<V>>(
+    stage: MigrationStage<V, From>,
+  ) {
+    function migrate(
+      source: VersionedSpecification<From>,
+      migration: Option<ReturnType<typeof createRule<V, From>>>,
+      advance: AdvanceVersion<V>,
+    ): Result<VersionedSpecification<V[From]>, StageFailure<V>> {
+      const migrated = apply<From>({ source, stage }, migration, advance);
+      return Result.map(migrated, (files) => ({ version: stage.to, files }));
+    }
+    return { create: createRule<V, From>, migrate };
+  }
+
+  return {
+    stages,
+    createRule: createRule<V, SourceVersion<V>>,
+    apply,
+    createStage,
+    advanceWith: advanceWith<V>,
+  };
 }
 
 /** 版ごとの移行で共通の原文保全と版更新。 */
-export const VersionedSpecification = {
-  createRule,
-  apply,
-  advanceWith,
-} as const;
+export const VersionedSpecification = { forVersions } as const;

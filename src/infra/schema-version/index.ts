@@ -1,3 +1,9 @@
+import {
+  type ConsecutiveVersions,
+  type SourceVersion,
+  SupportedVersions,
+  type VersionList,
+} from "@/infra/versioned-specification";
 import { YamlReference, YamlReferenceKeys } from "@/infra/yaml-reference";
 import { ObjectEx } from "@/utils/object-ex";
 import { type None, Option, type Some } from "@/utils/option";
@@ -11,9 +17,14 @@ type RootIndex = Readonly<{
 }>;
 
 /** 読み込める入力版と、編集前に移行が必要かどうか。 */
-export type SchemaVersion =
-  | Readonly<{ kind: "current"; version: 1 | 2 | 3 }>
-  | Readonly<{ kind: "migration"; version: 1 | 2 }>;
+export type SchemaVersion<V extends VersionList = typeof SupportedVersions> =
+  | Readonly<{ kind: "current"; version: V[number] }>
+  | {
+      [From in SourceVersion<V>]: Readonly<{
+        kind: "migration";
+        version: From;
+      }>;
+    }[SourceVersion<V>];
 
 /** 保存形式を安全に読み込めない理由と宣言位置。 */
 export type VersionDiagnostic = Readonly<{
@@ -81,46 +92,64 @@ function isV1Root(value: unknown): boolean {
   return books.length > 0 && books.every(isV1Book);
 }
 
-/** 仕様書一式の保存形式の判定。 */
-export const SchemaVersion = {
+/**
+ * 対応する版の範囲で入力版を判定する関数を作る。
+ *
+ * @param versions v1 からの連番
+ * @returns 目次から入力版を判定する操作
+ */
+function forVersions<const V extends VersionList>(
+  versions: V & ConsecutiveVersions<V>,
+) {
+  const supported: readonly number[] = [...versions];
+
   /**
    * ルートの版宣言または版のない既存形式から入力版を判定する。
    *
    * @param root ルートの index.yaml の解析結果
-   * @param currentVersion 現行版。移行の検証では v2・v3 を仮定できる
+   * @param currentVersion 現行版
    * @returns 現行版か移行対象の入力版。判別不能・不正・未対応なら診断
    */
-  fromRoot(
+  function fromRoot(
     root: RootIndex,
-    currentVersion: 1 | 2 | 3 = 1,
-  ): Result<SchemaVersion, VersionDiagnostic> {
+    currentVersion: V[number] = 1,
+  ): Result<SchemaVersion<V>, VersionDiagnostic> {
     const line = root.keyLine([VersionLocation.key]);
-    const declared = Option.isSome(line);
-    const unrecognized = !declared && !isV1Root(root.value);
+    const hasDeclaration = Option.isSome(line);
+    const unrecognized = !hasDeclaration && !isV1Root(root.value);
     if (unrecognized) {
       return Result.err({ ...VersionLocation, kind: "unknown", line });
     }
-
-    if (declared) {
-      const version = ObjectEx.isObject(root.value) && root.value.schemaVersion;
-      const positive = typeof version === "number" && version > 0;
+    let version = 1;
+    if (hasDeclaration) {
+      const declared =
+        ObjectEx.isObject(root.value) && root.value.schemaVersion;
+      const positive = typeof declared === "number" && declared > 0;
       const valid = positive && root.isIntegerAt([VersionLocation.key]);
       if (!valid) {
         return Result.err({ ...VersionLocation, kind: "invalid", line });
       }
-      if (version === currentVersion) {
-        return Result.ok({ kind: "current", version });
-      }
-      const previous = version === 2 && currentVersion === 3;
-      if (previous) {
-        return Result.ok({ kind: "migration", version });
-      }
-      if (version !== 1) {
+      const unsupported =
+        declared > currentVersion || !supported.includes(declared);
+      if (unsupported) {
         return Result.err({ ...VersionLocation, kind: "unsupported", line });
       }
+      version = declared;
     }
+    const previous = supported.find(
+      (candidate): candidate is SourceVersion<V> =>
+        candidate === version && candidate < currentVersion,
+    );
+    if (previous !== undefined) {
+      return Result.ok({ kind: "migration", version: previous });
+    }
+    return Result.ok({ kind: "current", version: currentVersion });
+  }
+  return { fromRoot };
+}
 
-    const kind = currentVersion === 1 ? "current" : "migration";
-    return Result.ok({ kind, version: 1 });
-  },
+/** 仕様書一式の保存形式の判定。 */
+export const SchemaVersion = {
+  ...forVersions(SupportedVersions),
+  forVersions,
 } as const;

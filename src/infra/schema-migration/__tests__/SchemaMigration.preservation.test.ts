@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
-import { MigrationV1ToV2 } from "@/infra/migration-v1-to-v2";
+import { MigrationV1ToV2 } from "@/infra/__tests__/migration-v1-to-v2";
+import { SchemaMigration } from "@/infra/__tests__/schema-migration";
 import { Result } from "@/utils/result";
-import { SchemaMigration } from "../index";
 import {
   appendTitle,
   Book,

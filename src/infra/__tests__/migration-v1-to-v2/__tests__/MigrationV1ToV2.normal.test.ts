@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import {
   type SpecificationV1,
   VersionedSpecification,
-} from "@/infra/versioned-specification";
+} from "@/infra/__tests__/versioned-specification";
 import { preservesYaml, withYamlVersion } from "@/infra/yaml-migration";
 import { Option } from "@/utils/option";
 import { Result } from "@/utils/result";

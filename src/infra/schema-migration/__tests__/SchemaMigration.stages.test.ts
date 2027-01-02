@@ -1,15 +1,15 @@
 import { expect, test } from "vitest";
-import { MigrationV1ToV2 } from "@/infra/migration-v1-to-v2";
-import { MigrationV2ToV3 } from "@/infra/migration-v2-to-v3";
+import { MigrationV1ToV2 } from "@/infra/__tests__/migration-v1-to-v2";
+import { MigrationV2ToV3 } from "@/infra/__tests__/migration-v2-to-v3";
+import { SchemaMigration } from "@/infra/__tests__/schema-migration";
 import {
   type SpecificationFiles,
   type SpecificationV1,
   type SpecificationV2,
   VersionedSpecification,
-} from "@/infra/versioned-specification";
+} from "@/infra/__tests__/versioned-specification";
 import { Option } from "@/utils/option";
 import { Result } from "@/utils/result";
-import { SchemaMigration } from "../index";
 
 const Index = "index.yaml";
 const migrateText = SchemaMigration.migrateWith(

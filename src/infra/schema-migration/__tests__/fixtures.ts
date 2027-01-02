@@ -1,10 +1,10 @@
-import { MigrationV1ToV2 } from "@/infra/migration-v1-to-v2";
-import { MigrationV2ToV3 } from "@/infra/migration-v2-to-v3";
+import { MigrationV1ToV2 } from "@/infra/__tests__/migration-v1-to-v2";
+import { MigrationV2ToV3 } from "@/infra/__tests__/migration-v2-to-v3";
 import type {
   SpecificationFiles,
   SpecificationV1,
   SpecificationV2,
-} from "@/infra/versioned-specification";
+} from "@/infra/__tests__/versioned-specification";
 import { Result } from "@/utils/result";
 
 export const Index = "index.yaml";
