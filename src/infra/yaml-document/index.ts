@@ -21,10 +21,19 @@ type YamlDiagnostic = Readonly<{
   message: string;
 }>;
 
+/** ルートのマッピングと、他の値に作用せず置換できる直接のスカラーの原文範囲。 */
+type RootMapping = Readonly<{
+  start: number;
+  flow: boolean;
+  scalars: readonly Readonly<{ key: string; start: number; end: number }>[];
+}>;
+
 /** YAML 1 文書の原文、解析値、キーの宣言行と指定位置の整数判定。 */
 export type YamlDocument = Readonly<{
   source: string;
   value: unknown;
+  /** ルートがアンカーのないマッピングなら原文の編集位置を返す。 */
+  rootMapping: () => Option<RootMapping>;
   /** キー名と配列の添字を順にたどり、末尾のキーがあれば 1 始まりの行番号を返す。 */
   keyLine: (path: readonly (string | number)[]) => Option<number>;
   /** 指定した位置の値が YAML の整数かどうかを返す。 */
@@ -200,6 +209,47 @@ function findUnresolvedAliasOffset(document: Document.Parsed): Option<number> {
   return offset;
 }
 
+/**
+ * ルートのキーを記述順にたどり、値だけを置換できる範囲を求める。
+ *
+ * @param document 解析済みの構文木
+ * @returns マッピング以外またはルート自体がアンカーなら None
+ */
+function rootMapping(document: Document.Parsed): Option<RootMapping> {
+  const root = document.contents;
+  if (!isMap<ParsedNode, ParsedNode>(root)) {
+    return Option.none;
+  }
+  if (root.anchor) {
+    return Option.none;
+  }
+  const scalars = root.items.flatMap(({ key, value }) => {
+    if (!isScalar(key)) {
+      return [];
+    }
+    if (typeof key.value !== "string") {
+      return [];
+    }
+    if (!isScalar(value)) {
+      return [];
+    }
+    // アンカーの置換は別の参照先に及び、ブロックスカラーの範囲にはコメントも入る。
+    const block =
+      value.type === "BLOCK_LITERAL" || value.type === "BLOCK_FOLDED";
+    const unsafe = block || value.anchor;
+    if (unsafe) {
+      return [];
+    }
+    const [start, end] = value.range;
+    return [{ key: key.value, start, end }];
+  });
+  return Option.some({
+    start: root.range[0],
+    flow: root.flow === true,
+    scalars,
+  });
+}
+
 /** YAML ファイルの読み込み。 */
 export const YamlDocument = {
   /**
@@ -245,6 +295,7 @@ export const YamlDocument = {
       return Result.ok({
         source,
         value: document.toJS(),
+        rootMapping: () => rootMapping(document),
         keyLine: (path) => findKeyLine(document, lines, path),
         isIntegerAt: (path) => isIntegerAt(document, path),
       });
