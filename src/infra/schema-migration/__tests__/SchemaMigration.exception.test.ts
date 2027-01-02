@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { MigrationV2ToV3 } from "@/infra/migration-v2-to-v3";
 import { Result } from "@/utils/result";
-import { previewSchemaMigration } from "../index";
+import { SchemaMigration } from "../index";
 import {
   appendTitle,
   checkTitle,
@@ -38,7 +38,7 @@ test.each([
   const files = libraryFiles(1);
   let result: unknown;
   expect(() => {
-    result = previewSchemaMigration(files, {
+    result = SchemaMigration.migrate(files, {
       currentVersion: 3,
       steps: { 1: First, 2: second },
     });

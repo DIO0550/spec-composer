@@ -19,7 +19,7 @@ try {
   const { YamlDocument } = await load("infra/yaml-document");
   const { SchemaVersion } = await load("infra/schema-version");
   const { YamlReference } = await load("infra/yaml-reference");
-  const { previewSchemaMigration } = await load("infra/schema-migration");
+  const { SchemaMigration } = await load("infra/schema-migration");
   function show(input, result) {
     const [label, output] = Result.isOk(result) ? ["OK", result.value] : ["ERR", result.error];
     console.log(JSON.stringify(input), label, JSON.stringify(output));
@@ -29,7 +29,7 @@ try {
   }
   for (const text of ["schemaVersion: 1", "title: 蔵書\nschemaVersion: 2"]) {
     show(text, Result.flatMap(YamlDocument.parse(text), doc => SchemaVersion.fromRoot(doc)));
-    show(text, previewSchemaMigration({ "index.yaml": text }));
+    show(text, SchemaMigration.migrate({ "index.yaml": text }));
   }
   for (const value of ["../intro.yaml", "../../intro.yaml"]) {
     const input = { from: "books/index.yaml", key: "src", value };
@@ -45,7 +45,7 @@ NODE
 | --- | --- | --- |
 | YAML 解析 | title が「蔵書」 | 2 行目でキー重複 |
 | ルートの版 | current、版 1 | index.yaml の schemaVersion が unsupported、2 行目 |
-| 移行プレビュー | 原文は同じで changes は空配列 | unsupported の診断のみ |
+| 仕様書の移行 | 原文は同じで changes は空配列 | unsupported の診断のみ |
 | src の解決 | file、パスは intro.yaml | ルートを越えるため拒否 |
 
 終了コードだけで判定しない。参照先の読込や保存までが条件なら、実際にファイルを開き直して内容も確かめる。

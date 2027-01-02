@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { MigrationV1ToV2 } from "@/infra/migration-v1-to-v2";
 import { Result } from "@/utils/result";
-import { previewSchemaMigration } from "../index";
+import { SchemaMigration } from "../index";
 import { Book, Index, libraryFiles } from "./fixtures";
 
 test("パスやキーにコロンがあっても別ファイルの書名の変更許可は引き継がない", () => {
@@ -20,7 +20,7 @@ test("パスやキーにコロンがあっても別ファイルの書名の変�
     ({ files }) => Result.ok({ ...files, [path]: "id: book\ntitle: 返却" }),
     () => Result.ok(undefined),
   );
-  const result = previewSchemaMigration(original, {
+  const result = SchemaMigration.migrate(original, {
     currentVersion: 2,
     steps: { 1: step },
   });
@@ -38,7 +38,7 @@ test("マージ元から取り込んだ版をルートへの追記で上書き�
     ({ files }) => Result.ok(files),
     () => Result.ok(undefined),
   );
-  const result = previewSchemaMigration(files, {
+  const result = SchemaMigration.migrate(files, {
     currentVersion: 2,
     steps: { 1: step },
   });

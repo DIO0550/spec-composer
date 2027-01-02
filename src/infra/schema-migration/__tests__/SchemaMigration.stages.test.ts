@@ -12,7 +12,7 @@ import { Result } from "@/utils/result";
 import { SchemaMigration } from "../index";
 
 const Index = "index.yaml";
-const previewText = SchemaMigration.previewWith(
+const migrateText = SchemaMigration.migrateWith(
   (source) => {
     const version = Number(source.split("|")[0]);
     return Result.ok({
@@ -56,7 +56,7 @@ test.each([
   ["1|書名", "3|書名12"],
   ["2|書名", "3|書名2"],
 ])("%s から必要な段階だけを検証し、最終版との差分だけを返す", (before, after) => {
-  const result = previewText({ [Index]: before }, ToThird);
+  const result = migrateText({ [Index]: before }, ToThird);
   expect(result).toEqual(
     Result.ok({
       files: { [Index]: after },
@@ -70,7 +70,7 @@ test("二段目を適用できないときは一段目の結果を返さない",
     ...ToThird,
     steps: { 1: First },
   };
-  expect(previewText({ [Index]: "1|書名" }, migration)).toEqual(
+  expect(migrateText({ [Index]: "1|書名" }, migration)).toEqual(
     Result.err({ from: 2, to: 3, kind: "missing" }),
   );
 });
@@ -83,7 +83,7 @@ test("表題を変更できるファイルでもファイル自体の削除は�
     ({ files }) => Result.ok({ [Index]: files[Index] }),
     validateVersion(1),
   );
-  const result = previewText(files, { currentVersion: 2, steps: { 1: rule } });
+  const result = migrateText(files, { currentVersion: 2, steps: { 1: rule } });
   expect(result).toEqual(
     Result.err({ from: 1, to: 2, kind: "preservation", path }),
   );
