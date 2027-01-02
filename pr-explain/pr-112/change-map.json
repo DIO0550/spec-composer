@@ -1,0 +1,1411 @@
+{
+  "version": 2,
+  "pr": 112,
+  "headBranch": "refactor/111-v1-only",
+  "baseBranch": "main",
+  "mergeBase": "401122f8007e150157130a7c88966d519e2cb8e35ea206abb5c7008403402b91",
+  "head": "d09e53ab38407e13ce4499e2148b419e0b0eb53a9ae493c04c5ff3de54087c8c",
+  "groups": [
+    {
+      "label": "infra",
+      "files": [
+        {
+          "path": "src/infra/migration-v1-to-v2/index.ts",
+          "status": "D",
+          "oldPath": null,
+          "additions": 0,
+          "deletions": 41,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "src/infra/migration-v2-to-v3/index.ts",
+          "status": "D",
+          "oldPath": null,
+          "additions": 0,
+          "deletions": 41,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "src/infra/schema-migration/index.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 120,
+          "deletions": 114,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "src/infra/schema-version/index.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 59,
+          "deletions": 25,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "src/infra/versioned-specification/index.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 107,
+          "deletions": 55,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "src/infra/yaml-document/index.ts",
+          "changed": false
+        },
+        {
+          "path": "src/infra/yaml-migration/index.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 8,
+          "deletions": 9,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "src/infra/yaml-reference/index.ts",
+          "changed": false
+        },
+        {
+          "path": "src/infra/__tests__/migration-v1-to-v2/__tests__/MigrationV1ToV2.normal.test.ts",
+          "status": "R",
+          "oldPath": "src/infra/migration-v1-to-v2/__tests__/MigrationV1ToV2.normal.test.ts",
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": "src/infra/__tests__/migration-v1-to-v2/index.ts"
+        },
+        {
+          "path": "src/infra/__tests__/migration-v1-to-v2/index.ts",
+          "status": "A",
+          "oldPath": null,
+          "additions": 8,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "src/infra/__tests__/migration-v2-to-v3/__tests__/MigrationV2ToV3.normal.test.ts",
+          "status": "R",
+          "oldPath": "src/infra/migration-v2-to-v3/__tests__/MigrationV2ToV3.normal.test.ts",
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": "src/infra/__tests__/migration-v2-to-v3/index.ts"
+        },
+        {
+          "path": "src/infra/__tests__/migration-v2-to-v3/index.ts",
+          "status": "A",
+          "oldPath": null,
+          "additions": 8,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "src/infra/__tests__/schema-migration/index.ts",
+          "status": "A",
+          "oldPath": null,
+          "additions": 5,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "src/infra/__tests__/schema-version/index.ts",
+          "status": "A",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "src/infra/__tests__/versioned-specification/index.ts",
+          "status": "A",
+          "oldPath": null,
+          "additions": 15,
+          "deletions": 0,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "src/infra/schema-migration/__tests__/SchemaMigration.edge.test.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 3,
+          "changed": true,
+          "target": "src/infra/schema-migration/index.ts"
+        },
+        {
+          "path": "src/infra/schema-migration/__tests__/SchemaMigration.exception.test.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "changed": true,
+          "target": "src/infra/schema-migration/index.ts"
+        },
+        {
+          "path": "src/infra/schema-migration/__tests__/SchemaMigration.input.test.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": "src/infra/schema-migration/index.ts"
+        },
+        {
+          "path": "src/infra/schema-migration/__tests__/SchemaMigration.normal.test.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 3,
+          "changed": true,
+          "target": "src/infra/schema-migration/index.ts"
+        },
+        {
+          "path": "src/infra/schema-migration/__tests__/SchemaMigration.preservation.test.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 37,
+          "deletions": 2,
+          "changed": true,
+          "target": "src/infra/schema-migration/index.ts"
+        },
+        {
+          "path": "src/infra/schema-migration/__tests__/SchemaMigration.production.test.ts",
+          "status": "A",
+          "oldPath": null,
+          "additions": 71,
+          "deletions": 0,
+          "changed": true,
+          "target": "src/infra/schema-migration/index.ts"
+        },
+        {
+          "path": "src/infra/schema-migration/__tests__/SchemaMigration.scope.test.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "changed": true,
+          "target": "src/infra/schema-migration/index.ts"
+        },
+        {
+          "path": "src/infra/schema-migration/__tests__/SchemaMigration.stages.test.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 4,
+          "changed": true,
+          "target": "src/infra/schema-migration/index.ts"
+        },
+        {
+          "path": "src/infra/schema-migration/__tests__/SchemaMigration.steps.test.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 4,
+          "changed": true,
+          "target": "src/infra/schema-migration/index.ts"
+        },
+        {
+          "path": "src/infra/schema-migration/__tests__/SchemaMigration.type.test.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": "src/infra/schema-migration/index.ts"
+        },
+        {
+          "path": "src/infra/schema-migration/__tests__/fixtures.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 3,
+          "changed": true,
+          "target": null
+        },
+        {
+          "path": "src/infra/schema-version/__tests__/SchemaVersion.edge.test.ts",
+          "changed": false
+        },
+        {
+          "path": "src/infra/schema-version/__tests__/SchemaVersion.normal.test.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": "src/infra/schema-version/index.ts"
+        },
+        {
+          "path": "src/infra/schema-version/__tests__/SchemaVersion.type.test.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "changed": true,
+          "target": "src/infra/schema-version/index.ts"
+        },
+        {
+          "path": "src/infra/versioned-specification/__tests__/VersionedSpecification.edge.test.ts",
+          "status": "A",
+          "oldPath": null,
+          "additions": 60,
+          "deletions": 0,
+          "changed": true,
+          "target": "src/infra/versioned-specification/index.ts"
+        },
+        {
+          "path": "src/infra/yaml-migration/__tests__/YamlMigration.edge.test.ts",
+          "status": "A",
+          "oldPath": null,
+          "additions": 9,
+          "deletions": 0,
+          "changed": true,
+          "target": "src/infra/yaml-migration/index.ts"
+        }
+      ]
+    },
+    {
+      "label": "utils",
+      "files": [
+        {
+          "path": "src/utils/object-ex/index.ts",
+          "changed": false
+        },
+        {
+          "path": "src/utils/option/index.ts",
+          "changed": false
+        },
+        {
+          "path": "src/utils/result/index.ts",
+          "changed": false
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "added": [
+      {
+        "file": "src/infra/schema-migration/__tests__/SchemaMigration.preservation.test.ts",
+        "name": "検証中に保全確認済みの書名を書き換えようとすると検証に失敗する"
+      },
+      {
+        "file": "src/infra/schema-migration/__tests__/SchemaMigration.preservation.test.ts",
+        "name": "登録後に許可項目を書名に変更しても書名の変更は認めない"
+      },
+      {
+        "file": "src/infra/schema-migration/__tests__/SchemaMigration.preservation.test.ts",
+        "name": "移行済みの一式は呼び出し側から書き換えられない"
+      },
+      {
+        "file": "src/infra/schema-migration/__tests__/SchemaMigration.production.test.ts",
+        "name": "対応版は v1 からの連番だけを受け付ける"
+      },
+      {
+        "file": "src/infra/schema-migration/__tests__/SchemaMigration.production.test.ts",
+        "name": "対応版は v1 から始まっても長さが未確定の版列を受け付けない"
+      },
+      {
+        "file": "src/infra/schema-migration/__tests__/SchemaMigration.production.test.ts",
+        "name": "製品の現行版は v1 に限られ、移行区間を登録できない"
+      },
+      {
+        "file": "src/infra/schema-migration/__tests__/SchemaMigration.production.test.ts",
+        "name": "製品は v2 を未対応として宣言行を示す"
+      },
+      {
+        "file": "src/infra/schema-migration/__tests__/SchemaMigration.production.test.ts",
+        "name": "製品は%sを現行版とし、子を解析せず原文と空の差分を返す"
+      },
+      {
+        "file": "src/infra/versioned-specification/__tests__/VersionedSpecification.edge.test.ts",
+        "name": "区間一覧から選んだ v1 から v2 への移行は v2 の入力を拒む"
+      },
+      {
+        "file": "src/infra/versioned-specification/__tests__/VersionedSpecification.edge.test.ts",
+        "name": "区間一覧から選んだ v2 から v3 への移行は v1 の入力を拒む"
+      },
+      {
+        "file": "src/infra/versioned-specification/__tests__/VersionedSpecification.edge.test.ts",
+        "name": "移行区間は次の版がある隣接した版の組に限られる"
+      },
+      {
+        "file": "src/infra/yaml-migration/__tests__/YamlMigration.edge.test.ts",
+        "name": "正整数でない %s を目次の版に書き込めない"
+      }
+    ],
+    "removed": [],
+    "files": [
+      "src/infra/__tests__/migration-v1-to-v2/__tests__/MigrationV1ToV2.normal.test.ts",
+      "src/infra/__tests__/migration-v2-to-v3/__tests__/MigrationV2ToV3.normal.test.ts",
+      "src/infra/schema-migration/__tests__/SchemaMigration.edge.test.ts",
+      "src/infra/schema-migration/__tests__/SchemaMigration.exception.test.ts",
+      "src/infra/schema-migration/__tests__/SchemaMigration.input.test.ts",
+      "src/infra/schema-migration/__tests__/SchemaMigration.normal.test.ts",
+      "src/infra/schema-migration/__tests__/SchemaMigration.preservation.test.ts",
+      "src/infra/schema-migration/__tests__/SchemaMigration.production.test.ts",
+      "src/infra/schema-migration/__tests__/SchemaMigration.scope.test.ts",
+      "src/infra/schema-migration/__tests__/SchemaMigration.stages.test.ts",
+      "src/infra/schema-migration/__tests__/SchemaMigration.steps.test.ts",
+      "src/infra/schema-migration/__tests__/SchemaMigration.type.test.ts",
+      "src/infra/schema-version/__tests__/SchemaVersion.normal.test.ts",
+      "src/infra/schema-version/__tests__/SchemaVersion.type.test.ts",
+      "src/infra/versioned-specification/__tests__/VersionedSpecification.edge.test.ts",
+      "src/infra/yaml-migration/__tests__/YamlMigration.edge.test.ts"
+    ]
+  },
+  "commits": [
+    {
+      "sha": "05e2d5ac6614ca551cbc52991a7a3c811e25fa64e658574dc12b90504b022abd",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2027-01-02T17:22:11+09:00",
+      "subject": "♻️ [Refactoring]: #111 保存形式を v1 に限定し、仮の移行区間をテストに移す",
+      "body": "- 製品の対応版を v1 に絞り、版判定と移行に同じ版列を渡す\n- v2・v3 と具体的な区間をテスト側で共通処理に結び付ける\n- 製品の入口と連番制約を直接確認するテストを追加する\n\n背景\n現行版は v1 だが、段階移行の検証に使う仮の区間を製品が直接参照していた。\n\n採用理由\n対応版から隣接する区間を導けば、実際に使う判定と移行の順序を保ったまま\nテスト用の版を切り離せる。既定値の変更だけでは依存が残り、走査ごと\nテスト側に移せば製品の中断や差分計算を検証できない。\n\n影響とトレードオフ\n版列と区間の対応を型で表す分だけ型定義は増える。現行版での早期終了、\n未対応版の拒否、検証に成功してから版を進める順序を維持する。",
+      "files": [
+        {
+          "path": "src/infra/__tests__/migration-v1-to-v2/__tests__/MigrationV1ToV2.normal.test.ts",
+          "status": "R",
+          "oldPath": "src/infra/migration-v1-to-v2/__tests__/MigrationV1ToV2.normal.test.ts",
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -2,7 +2,7 @@ import { expect, test } from \"vitest\";\n import {\n   type SpecificationV1,\n   VersionedSpecification,\n-} from \"@/infra/versioned-specification\";\n+} from \"@/infra/__tests__/versioned-specification\";\n import { preservesYaml, withYamlVersion } from \"@/infra/yaml-migration\";\n import { Option } from \"@/utils/option\";\n import { Result } from \"@/utils/result\";",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": "src/infra/__tests__/migration-v1-to-v2/index.ts",
+          "status": "A",
+          "oldPath": null,
+          "additions": 8,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,8 @@\n+import { VersionedSpecification } from \"@/infra/__tests__/versioned-specification\";\n+\n+/** v1 から v2 への移行。 */\n+export const MigrationV1ToV2 = VersionedSpecification.createStage({\n+  from: 1,\n+  to: 2,\n+});\n+export type MigrationV1ToV2 = ReturnType<typeof MigrationV1ToV2.create>;",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": "src/infra/__tests__/migration-v2-to-v3/__tests__/MigrationV2ToV3.normal.test.ts",
+          "status": "R",
+          "oldPath": "src/infra/migration-v2-to-v3/__tests__/MigrationV2ToV3.normal.test.ts",
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -2,7 +2,7 @@ import { expect, test } from \"vitest\";\n import {\n   type SpecificationV2,\n   VersionedSpecification,\n-} from \"@/infra/versioned-specification\";\n+} from \"@/infra/__tests__/versioned-specification\";\n import { preservesYaml, withYamlVersion } from \"@/infra/yaml-migration\";\n import { Option } from \"@/utils/option\";\n import { Result } from \"@/utils/result\";",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": "src/infra/__tests__/migration-v2-to-v3/index.ts",
+          "status": "A",
+          "oldPath": null,
+          "additions": 8,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,8 @@\n+import { VersionedSpecification } from \"@/infra/__tests__/versioned-specification\";\n+\n+/** v2 から v3 への移行。 */\n+export const MigrationV2ToV3 = VersionedSpecification.createStage({\n+  from: 2,\n+  to: 3,\n+});\n+export type MigrationV2ToV3 = ReturnType<typeof MigrationV2ToV3.create>;",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": "src/infra/__tests__/schema-migration/index.ts",
+          "status": "A",
+          "oldPath": null,
+          "additions": 5,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,5 @@\n+import { TestVersions } from \"@/infra/__tests__/versioned-specification\";\n+import { SchemaMigration as Migration } from \"@/infra/schema-migration\";\n+\n+export type SchemaMigration = Migration<typeof TestVersions>;\n+export const SchemaMigration = Migration.forVersions(TestVersions);",
+          "patchLines": 6,
+          "truncated": false
+        },
+        {
+          "path": "src/infra/__tests__/schema-version/index.ts",
+          "status": "A",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,4 @@\n+import { TestVersions } from \"@/infra/__tests__/versioned-specification\";\n+import { SchemaVersion as Version } from \"@/infra/schema-version\";\n+\n+export const SchemaVersion = Version.forVersions(TestVersions);",
+          "patchLines": 5,
+          "truncated": false
+        },
+        {
+          "path": "src/infra/__tests__/versioned-specification/index.ts",
+          "status": "A",
+          "oldPath": null,
+          "additions": 15,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,15 @@\n+import {\n+  type AdvanceVersion as Advance,\n+  type StageFailure as Failure,\n+  VersionedSpecification as Specification,\n+} from \"@/infra/versioned-specification\";\n+\n+export type { SpecificationFiles } from \"@/infra/versioned-specification\";\n+\n+export const TestVersions = [1, 2, 3] as const;\n+export type SpecificationV1 = Specification<1>;\n+export type SpecificationV2 = Specification<2>;\n+export type SpecificationV3 = Specification<3>;\n+export type AdvanceVersion = Advance<typeof TestVersions>;\n+export type StageFailure = Failure<typeof TestVersions>;\n+export const VersionedSpecification = Specification.forVersions(TestVersions);",
+          "patchLines": 16,
+          "truncated": false
+        },
+        {
+          "path": "src/infra/migration-v1-to-v2/index.ts",
+          "status": "D",
+          "oldPath": null,
+          "additions": 0,
+          "deletions": 41,
+          "patch": null,
+          "patchLines": 0,
+          "truncated": false
+        },
+        {
+          "path": "src/infra/migration-v2-to-v3/index.ts",
+          "status": "D",
+          "oldPath": null,
+          "additions": 0,
+          "deletions": 41,
+          "patch": null,
+          "patchLines": 0,
+          "truncated": false
+        },
+        {
+          "path": "src/infra/schema-migration/__tests__/SchemaMigration.edge.test.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 3,
+          "patch": "@@ -1,9 +1,9 @@\n import { expect, test } from \"vitest\";\n-import { MigrationV1ToV2 } from \"@/infra/migration-v1-to-v2\";\n-import { MigrationV2ToV3 } from \"@/infra/migration-v2-to-v3\";\n+import { MigrationV1ToV2 } from \"@/infra/__tests__/migration-v1-to-v2\";\n+import { MigrationV2ToV3 } from \"@/infra/__tests__/migration-v2-to-v3\";\n+import { SchemaMigration } from \"@/infra/__tests__/schema-migration\";\n import { Option } from \"@/utils/option\";\n import { Result } from \"@/utils/result\";\n-import { SchemaMigration } from \"../index\";\n import {\n   appendTitle,\n   Book,",
+          "patchLines": 13,
+          "truncated": false
+        },
+        {
+          "path": "src/infra/schema-migration/__tests__/SchemaMigration.exception.test.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "patch": "@@ -1,7 +1,7 @@\n import { expect, test } from \"vitest\";\n-import { MigrationV2ToV3 } from \"@/infra/migration-v2-to-v3\";\n+import { MigrationV2ToV3 } from \"@/infra/__tests__/migration-v2-to-v3\";\n+import { SchemaMigration } from \"@/infra/__tests__/schema-migration\";\n import { Result } from \"@/utils/result\";\n-import { SchemaMigration } from \"../index\";\n import {\n   appendTitle,\n   checkTitle,",
+          "patchLines": 10,
+          "truncated": false
+        },
+        {
+          "path": "src/infra/schema-migration/__tests__/SchemaMigration.input.test.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -1,6 +1,6 @@\n import { expect, test } from \"vitest\";\n+import { SchemaMigration } from \"@/infra/__tests__/schema-migration\";\n import { Result } from \"@/utils/result\";\n-import { SchemaMigration } from \"../index\";\n import { Book, libraryFiles, ToThird } from \"./fixtures\";\n \n test(\"子の構文エラーは旧版の移行前に検出し、現行版の移行判定では原文のまま返す\", () => {",
+          "patchLines": 8,
+          "truncated": false
+        },
+        {
+          "path": "src/infra/schema-migration/__tests__/SchemaMigration.normal.test.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 3,
+          "patch": "@@ -1,8 +1,8 @@\n import { expect, test } from \"vitest\";\n-import { MigrationV1ToV2 } from \"@/infra/migration-v1-to-v2\";\n-import { MigrationV2ToV3 } from \"@/infra/migration-v2-to-v3\";\n+import { MigrationV1ToV2 } from \"@/infra/__tests__/migration-v1-to-v2\";\n+import { MigrationV2ToV3 } from \"@/infra/__tests__/migration-v2-to-v3\";\n+import { SchemaMigration } from \"@/infra/__tests__/schema-migration\";\n import { Result } from \"@/utils/result\";\n-import { SchemaMigration } from \"../index\";\n import {\n   appendTitle,\n   Book,",
+          "patchLines": 12,
+          "truncated": false
+        },
+        {
+          "path": "src/infra/schema-migration/__tests__/SchemaMigration.preservation.test.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "patch": "@@ -1,7 +1,7 @@\n import { expect, test } from \"vitest\";\n-import { MigrationV1ToV2 } from \"@/infra/migration-v1-to-v2\";\n+import { MigrationV1ToV2 } from \"@/infra/__tests__/migration-v1-to-v2\";\n+import { SchemaMigration } from \"@/infra/__tests__/schema-migration\";\n import { Result } from \"@/utils/result\";\n-import { SchemaMigration } from \"../index\";\n import {\n   appendTitle,\n   Book,",
+          "patchLines": 10,
+          "truncated": false
+        },
+        {
+          "path": "src/infra/schema-migration/__tests__/SchemaMigration.production.test.ts",
+          "status": "A",
+          "oldPath": null,
+          "additions": 65,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,65 @@\n+import { expect, expectTypeOf, test } from \"vitest\";\n+import type { SchemaVersion } from \"@/infra/schema-version\";\n+import type {\n+  VersionedSpecification,\n+  VersionList,\n+} from \"@/infra/versioned-specification\";\n+import { Option } from \"@/utils/option\";\n+import { Result } from \"@/utils/result\";\n+import { SchemaMigration } from \"../index\";\n+\n+const Index = \"index.yaml\";\n+const Library = \"title: 図書館\\nbooks: [{ title: 貸出, src: book.yaml }]\\n\";\n+\n+test.each([\n+  [\"明示した v1\", `schemaVersion: 1\\n${Library}`],\n+  [\"版を省いた目次\", Library],\n+])(\"製品は%sを現行版とし、子を解析せず原文と空の差分を返す\", (_, source) => {\n+  const files = { [Index]: source, \"book.yaml\": \"title: ]\" };\n+  expect(SchemaMigration.migrate(files)).toEqual(\n+    Result.ok({ files, changes: [] }),\n+  );\n+});\n+\n+test(\"製品は v2 を未対応として宣言行を示す\", () => {\n+  expect(SchemaMigration.migrate({ [Index]: \"\\nschemaVersion: 2\" })).toEqual(\n+    Result.err({\n+      kind: \"unsupported\",\n+      path: Index,\n+      key: \"schemaVersion\",\n+      line: Option.some(2),\n+    }),\n+  );\n+});\n+\n+test(\"製品の現行版は v1 に限られ、移行区間を登録できない\", () => {\n+  type Configuration = NonNullable<\n+    Parameters<typeof SchemaMigration.migrate>[1]\n+  >;\n+  expectTypeOf<Configuration[\"currentVersion\"]>().toEqualTypeOf<1>();\n+  expectTypeOf<{ 1: unknown }>().not.toExtend<Configuration[\"steps\"]>();\n+  expectTypeOf<\n+    NonNullable<Parameters<typeof SchemaVersion.fromRoot>[1]>\n+  >().toEqualTypeOf<1>();\n+  expectTypeOf<SchemaVersion>().toEqualTypeOf<\n+    Readonly<{ kind: \"current\"; version: 1 }>\n+  >();\n+});\n+\n+type VersionArguments<V extends VersionList> =\n+  | Parameters<typeof SchemaVersion.forVersions<V>>[0]\n+  | Parameters<typeof VersionedSpecification.forVersions<V>>[0]\n+  | Parameters<typeof SchemaMigration.forVersions<V>>[0];\n+\n+test(\"対応版は v1 からの連番だけを受け付ける\", () => {\n+  expectTypeOf<readonly [1]>().toExtend<VersionArguments<readonly [1]>>();\n+  expectTypeOf<readonly [1, 2, 3]>().toExtend<\n+    VersionArguments<readonly [1, 2, 3]>\n+  >();\n+  expectTypeOf<readonly [1, 3]>().not.toExtend<\n+    VersionArguments<readonly [1, 3]>\n+  >();\n+  expectTypeOf<readonly [1, 2, 1]>().not.toExtend<\n+    VersionArguments<readonly [1, 2, 1]>\n+  >();\n+});",
+          "patchLines": 66,
+          "truncated": false
+        },
+        {
+          "path": "src/infra/schema-migration/__tests__/SchemaMigration.scope.test.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 2,
+          "deletions": 2,
+          "patch": "@@ -1,7 +1,7 @@\n import { expect, test } from \"vitest\";\n-import { MigrationV1ToV2 } from \"@/infra/migration-v1-to-v2\";\n+import { MigrationV1ToV2 } from \"@/infra/__tests__/migration-v1-to-v2\";\n+import { SchemaMigration } from \"@/infra/__tests__/schema-migration\";\n import { Result } from \"@/utils/result\";\n-import { SchemaMigration } from \"../index\";\n import { Book, Index, libraryFiles } from \"./fixtures\";\n \n test(\"パスやキーにコロンがあっても別ファイルの書名の変更許可は引き継がない\", () => {",
+          "patchLines": 10,
+          "truncated": false
+        },
+        {
+          "path": "src/infra/schema-migration/__tests__/SchemaMigration.stages.test.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 4,
+          "patch": "@@ -1,15 +1,15 @@\n import { expect, test } from \"vitest\";\n-import { MigrationV1ToV2 } from \"@/infra/migration-v1-to-v2\";\n-import { MigrationV2ToV3 } from \"@/infra/migration-v2-to-v3\";\n+import { MigrationV1ToV2 } from \"@/infra/__tests__/migration-v1-to-v2\";\n+import { MigrationV2ToV3 } from \"@/infra/__tests__/migration-v2-to-v3\";\n+import { SchemaMigration } from \"@/infra/__tests__/schema-migration\";\n import {\n   type SpecificationFiles,\n   type SpecificationV1,\n   type SpecificationV2,\n   VersionedSpecification,\n-} from \"@/infra/versioned-specification\";\n+} from \"@/infra/__tests__/versioned-specification\";\n import { Option } from \"@/utils/option\";\n import { Result } from \"@/utils/result\";\n-import { SchemaMigration } from \"../index\";\n \n const Index = \"index.yaml\";\n const migrateText = SchemaMigration.migrateWith(",
+          "patchLines": 20,
+          "truncated": false
+        },
+        {
+          "path": "src/infra/schema-migration/__tests__/SchemaMigration.steps.test.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 4,
+          "deletions": 4,
+          "patch": "@@ -1,6 +1,7 @@\n import { expectTypeOf, test } from \"vitest\";\n-import type { MigrationV1ToV2 } from \"@/infra/migration-v1-to-v2\";\n-import type { MigrationV2ToV3 } from \"@/infra/migration-v2-to-v3\";\n+import type { MigrationV1ToV2 } from \"@/infra/__tests__/migration-v1-to-v2\";\n+import type { MigrationV2ToV3 } from \"@/infra/__tests__/migration-v2-to-v3\";\n+import type { SchemaMigration } from \"@/infra/__tests__/schema-migration\";\n import type {\n   AdvanceVersion,\n   SpecificationV1,\n@@ -8,9 +9,8 @@ import type {\n   SpecificationV3,\n   StageFailure,\n   VersionedSpecification,\n-} from \"@/infra/versioned-specification\";\n+} from \"@/infra/__tests__/versioned-specification\";\n import type { Result } from \"@/utils/result\";\n-import type { SchemaMigration } from \"../index\";\n \n test(\"v1 から v2、v2 から v3 の順にだけ移行を接続できる\", () => {\n   type First = typeof MigrationV1ToV2.migrate;",
+          "patchLines": 21,
+          "truncated": false
+        },
+        {
+          "path": "src/infra/schema-migration/__tests__/SchemaMigration.type.test.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -1,5 +1,5 @@\n import { expectTypeOf, test } from \"vitest\";\n-import type { SchemaMigration } from \"../index\";\n+import type { SchemaMigration } from \"@/infra/__tests__/schema-migration\";\n \n test(\"移行失敗時は一式と差分を取得できない\", () => {\n   type Failure = Extract<",
+          "patchLines": 7,
+          "truncated": false
+        },
+        {
+          "path": "src/infra/schema-migration/__tests__/fixtures.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 3,
+          "patch": "@@ -1,10 +1,10 @@\n-import { MigrationV1ToV2 } from \"@/infra/migration-v1-to-v2\";\n-import { MigrationV2ToV3 } from \"@/infra/migration-v2-to-v3\";\n+import { MigrationV1ToV2 } from \"@/infra/__tests__/migration-v1-to-v2\";\n+import { MigrationV2ToV3 } from \"@/infra/__tests__/migration-v2-to-v3\";\n import type {\n   SpecificationFiles,\n   SpecificationV1,\n   SpecificationV2,\n-} from \"@/infra/versioned-specification\";\n+} from \"@/infra/__tests__/versioned-specification\";\n import { Result } from \"@/utils/result\";\n \n export const Index = \"index.yaml\";",
+          "patchLines": 14,
+          "truncated": false
+        },
+        {
+          "path": "src/infra/schema-migration/index.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 120,
+          "deletions": 114,
+          "patch": "@@ -1,14 +1,14 @@\n-import { MigrationV1ToV2 } from \"@/infra/migration-v1-to-v2\";\n-import { MigrationV2ToV3 } from \"@/infra/migration-v2-to-v3\";\n import { SchemaVersion, type VersionDiagnostic } from \"@/infra/schema-version\";\n import {\n   type AdvanceVersion,\n+  type ConsecutiveVersions,\n+  type MigrationSteps,\n+  type SourceVersion,\n   type SpecificationFiles,\n-  type SpecificationV1,\n-  type SpecificationV2,\n-  type SpecificationV3,\n   type StageFailure,\n+  SupportedVersions,\n   VersionedSpecification,\n+  type VersionList,\n } from \"@/infra/versioned-specification\";\n import { YamlDocument } from \"@/infra/yaml-document\";\n import { preservesYaml, withYamlVersion } from \"@/infra/yaml-migration\";\n@@ -16,10 +16,11 @@ import { Option } from \"@/utils/option\";\n import { Result } from \"@/utils/result\";\n \n /** 現行版と、入力版に対応する移行規則。 */\n-export type SchemaMigration = Readonly<{\n-  currentVersion: SchemaVersion[\"version\"];\n-  steps: Readonly<{ 1?: MigrationV1ToV2; 2?: MigrationV2ToV3 }>;\n-}>;\n+export type SchemaMigration<V extends VersionList = typeof SupportedVersions> =\n+  Readonly<{\n+    currentVersion: V[number];\n+    steps: MigrationSteps<V>;\n+  }>;\n \n const Index = \"index.yaml\";\n \n@@ -31,10 +32,10 @@ type ParseSource = (\n >;\n \n /** 入力版か構文の誤り、または失敗した移行段階。 */\n-type MigrationFailure =\n+type MigrationFailure<V extends VersionList> =\n   | VersionDiagnostic\n   | Readonly<{ kind: \"syntax\"; path: string; line: number; message: string }>\n-  | StageFailure;\n+  | StageFailure<V>;\n \n /** 全段階を終えた仕様書一式と原本から変更があるファイルの差分。 */\n type MigrationResult = Readonly<{\n@@ -42,89 +43,6 @@ type MigrationResult = Readonly<{\n   changes: readonly Readonly<{ path: string; before: string; after: string }>[];\n }>;\n \n-/**\n- * 旧版から現行版まで、必要な移行だけを順番に適用する。\n- *\n- * @param source 入力版を確認した一式\n- * @param migration 現行版と移行規則\n- * @param advance 原文保全と検証を経て版を進める操作\n- * @returns 現行版の一式。移行失敗時は段階と原因のみ\n- */\n-function migrateToCurrent(\n-  source: SpecificationV1 | SpecificationV2,\n-  migration: SchemaMigration,\n-  advance: AdvanceVersion,\n-): Result<SpecificationV2 | SpecificationV3, StageFailure> {\n-  const second =\n-    source.version === 1\n-      ? MigrationV1ToV2.migrate(\n-          source,\n-          Option.fromNullable(migration.steps[1]),\n-          advance,\n-        )\n-      : Result.ok(source);\n-  if (migration.currentVersion === 2) {\n-    return second;\n-  }\n-  return Result.flatMap(second, (v2) =>\n-    MigrationV2ToV3.migrate(\n-      v2,\n-      Option.fromNullable(migration.steps[2]),\n-      advance,\n-    ),\n-  );\n-}\n-\n-/**\n- * 原文一式の保存形式に合わせて、移行後の差分を計算する関数を作る。\n- *\n- * @param parse 原文の解析\n- * @param advance 原文保全と検証を経て版を進める操作\n- * @returns すべての移行に成功した場合に限り一式と差分を返す関数\n- */\n-function migrateWith(parse: ParseSource, advance: AdvanceVersion) {\n-  return function migrateFiles(\n-    files: SpecificationFiles,\n-    migration: SchemaMigration,\n-  ): Result<MigrationResult, MigrationFailure> {\n-    const root = parse(files[Index]);\n-    if (!Result.isOk(root)) {\n-      return Result.err({ kind: \"syntax\", path: Index, ...root.error });\n-    }\n-    const decision = SchemaVersion.fromRoot(\n-      root.value,\n-      migration.currentVersion,\n-    );\n-    if (!Result.isOk(decision)) {\n-      return decision;\n-    }\n-    if (decision.value.kind === \"current\") {\n-      return Result.ok({ files, changes: [] });\n-    }\n-    for (const [path, source] of Object.entries(files)) {\n-      if (path === Index) {\n-        continue;\n-      }\n-      const parsed = parse(source);\n-      if (!Result.isOk(parsed)) {\n-        return Result.err({ kind: \"syntax\", path, ...parsed.error });\n-      }\n-    }\n-    const completed = migrateToCurrent(\n-      { files, version: decision.value.version },\n-      migration,\n-      advance,\n-    );\n-    return Result.map(completed, ({ files: current }) => {\n-      const changes = Object.entries(files).flatMap(([path, before]) => {\n-        const after = current[path];\n-        return before === after ? [] : [{ path, before, after }];\n-      });\n-      return { files: current, changes };\n-    });\n-  };\n-}\n-\n /**\n  * 例外の理由を、文字列化やプロパティ参照の失敗を外に出さずに取り出す。\n  *\n@@ -159,31 +77,119 @@ function runOperation<T>(\n   }\n }\n \n-const migrateYaml = migrateWith(\n-  YamlDocument.parse,\n-  VersionedSpecification.advanceWith(\n-    preservesYaml,\n-    withYamlVersion,\n-    runOperation,\n-  ),\n-);\n-\n /**\n- * YAML の仕様書一式をメモリ上で現行版に移行する。\n+ * 対応する版を決め、旧版から現行版までの移行処理を作る。\n  *\n- * @param files 原本の一式\n- * @param migration 現行版と各段階の変換。既定は v1\n- * @returns 一式と差分。版の判定や移行に失敗した場合は診断のみ\n+ * @param versions v1 からの連番\n+ * @returns 仕様書一式の段階移行と差分計算の操作\n  */\n-function migrate(\n-  files: SpecificationFiles,\n-  migration: SchemaMigration = { currentVersion: 1, steps: {} },\n+function forVersions<const V extends VersionList>(\n+  versions: V & ConsecutiveVersions<V>,\n ) {\n-  const result = migrateYaml(files, migration);\n-  return Result.mapErr(result, (error) =>\n-    error.kind === \"syntax\" ? { ...error, kind: \"yaml\" as const } : error,\n+  const { fromRoot } = SchemaVersion.forVersions<V>(versions);\n+  const { stages, createStage, advanceWith } =\n+    VersionedSpecification.forVersions<V>(versions);\n+\n+  function migrateToCurrent(\n+    source: VersionedSpecification<SourceVersion<V>>,\n+    migration: SchemaMigration<V>,\n+    advance: AdvanceVersion<V>,\n+  ): Result<SpecificationFiles, StageFailure<V>> {\n+    let files = source.files;\n+    for (const stage of stages) {\n+      if (stage.from < source.version) {\n+        continue;\n+      }\n+      if (stage.from >= migration.currentVersion) {\n+        break;\n+      }\n+      const migrated = createStage(stage).migrate(\n+        { version: stage.from, files },\n+        Option.fromNullable(migration.steps[stage.from]),\n+        advance,\n+      );\n+      if (!Result.isOk(migrated)) {\n+        return migrated;\n+      }\n+      files = migrated.value.files;\n+    }\n+    return Result.ok(files);\n+  }\n+\n+  /**\n+   * 原文一式の保存形式に合わせて、移行後の差分を計算する関数を作る。\n+   *\n+   * @param parse 原文の解析\n+   * @param advance 原文保全と検証を経て版を進める操作\n+   * @returns すべての移行に成功した場合に限り一式と差分を返す関数\n+   */\n+  function migrateWith(parse: ParseSource, advance: AdvanceVersion<V>) {\n+    return function migrateFiles(\n+      files: SpecificationFiles,\n+      migration: SchemaMigration<V>,\n+    ): Result<MigrationResult, MigrationFailure<V>> {\n+      const root = parse(files[Index]);\n+      if (!Result.isOk(root)) {\n+        return Result.err({ kind: \"syntax\", path: Index, ...root.error });\n+      }\n+      const decision = fromRoot(root.value, migration.currentVersion);\n+      if (!Result.isOk(decision)) {\n+        return decision;\n+      }\n+      if (decision.value.kind === \"current\") {\n+        return Result.ok({ files, changes: [] });\n+      }\n+      for (const [path, source] of Object.entries(files)) {\n+        if (path === Index) {\n+          continue;\n+        }\n+        const parsed = parse(source);\n+        if (!Result.isOk(parsed)) {\n+          return Result.err({ kind: \"syntax\", path, ...parsed.error });\n+        }\n+      }\n+      const completed = migrateToCurrent(\n+        { files, version: decision.value.version },\n+        migration,\n+        advance,\n+      );\n+      return Result.map(completed, (current) => {\n+        const changes = Object.entries(files).flatMap(([path, before]) => {\n+          const after = current[path];\n+          return before === after ? [] : [{ path, before, after }];\n+        });\n+        return { files: current, changes };\n+      });\n+    };\n+  }\n+\n+  const migrateYaml = migrateWith(\n+    YamlDocument.parse,\n+    advanceWith(preservesYaml, withYamlVersion, runOperation),\n   );\n+\n+  /**\n+   * YAML の仕様書一式をメモリ上で現行版に移行する。\n+   *\n+   * @param files 原本の一式\n+   * @param migration 現行版と各段階の変換。既定は v1\n+   * @returns 一式と差分。版の判定や移行に失敗した場合は診断のみ\n+   */\n+  function migrate(\n+    files: SpecificationFiles,\n+    migration: SchemaMigration<V> = { currentVersion: 1, steps: {} },\n+  ) {\n+    const result = migrateYaml(files, migration);\n+    return Result.mapErr(result, (error) =>\n+      error.kind === \"syntax\" ? { ...error, kind: \"yaml\" as const } : error,\n+    );\n+  }\n+\n+  return { migrate, migrateWith };\n }\n \n /** 仕様書一式の段階移行と原本との差分の計算。 */\n-export const SchemaMigration = { migrate, migrateWith } as const;\n+export const SchemaMigration = {\n+  ...forVersions(SupportedVersions),\n+  forVersions,\n+} as const;",
+          "patchLines": 279,
+          "truncated": false
+        },
+        {
+          "path": "src/infra/schema-version/__tests__/SchemaVersion.normal.test.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -1,7 +1,7 @@\n import { expect, test } from \"vitest\";\n+import { SchemaVersion } from \"@/infra/__tests__/schema-version\";\n import { YamlDocument } from \"@/infra/yaml-document\";\n import { Result } from \"@/utils/result\";\n-import { SchemaVersion } from \"../index\";\n \n const Library = `title: 図書貸出システム\n initial: copy-model",
+          "patchLines": 9,
+          "truncated": false
+        },
+        {
+          "path": "src/infra/schema-version/__tests__/SchemaVersion.type.test.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -1,6 +1,6 @@\n import { expectTypeOf, test } from \"vitest\";\n+import type { SchemaVersion } from \"@/infra/__tests__/schema-version\";\n import type { None, Some } from \"@/utils/option\";\n-import type { SchemaVersion } from \"../index\";\n \n type Decision = ReturnType<typeof SchemaVersion.fromRoot>;\n type Diagnostic = Extract<Decision, { error: unknown }>[\"error\"];",
+          "patchLines": 8,
+          "truncated": false
+        },
+        {
+          "path": "src/infra/schema-version/index.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 55,
+          "deletions": 26,
+          "patch": "@@ -1,3 +1,9 @@\n+import {\n+  type ConsecutiveVersions,\n+  type SourceVersion,\n+  SupportedVersions,\n+  type VersionList,\n+} from \"@/infra/versioned-specification\";\n import { YamlReference, YamlReferenceKeys } from \"@/infra/yaml-reference\";\n import { ObjectEx } from \"@/utils/object-ex\";\n import { type None, Option, type Some } from \"@/utils/option\";\n@@ -11,9 +17,14 @@ type RootIndex = Readonly<{\n }>;\n \n /** 読み込める入力版と、編集前に移行が必要かどうか。 */\n-export type SchemaVersion =\n-  | Readonly<{ kind: \"current\"; version: 1 | 2 | 3 }>\n-  | Readonly<{ kind: \"migration\"; version: 1 | 2 }>;\n+export type SchemaVersion<V extends VersionList = typeof SupportedVersions> =\n+  | Readonly<{ kind: \"current\"; version: V[number] }>\n+  | {\n+      [From in SourceVersion<V>]: Readonly<{\n+        kind: \"migration\";\n+        version: From;\n+      }>;\n+    }[SourceVersion<V>];\n \n /** 保存形式を安全に読み込めない理由と宣言位置。 */\n export type VersionDiagnostic = Readonly<{\n@@ -81,46 +92,64 @@ function isV1Root(value: unknown): boolean {\n   return books.length > 0 && books.every(isV1Book);\n }\n \n-/** 仕様書一式の保存形式の判定。 */\n-export const SchemaVersion = {\n+/**\n+ * 対応する版の範囲で入力版を判定する関数を作る。\n+ *\n+ * @param versions v1 からの連番\n+ * @returns 目次から入力版を判定する操作\n+ */\n+function forVersions<const V extends VersionList>(\n+  versions: V & ConsecutiveVersions<V>,\n+) {\n+  const supported: readonly number[] = [...versions];\n+\n   /**\n    * ルートの版宣言または版のない既存形式から入力版を判定する。\n    *\n    * @param root ルートの index.yaml の解析結果\n-   * @param currentVersion 現行版。移行の検証では v2・v3 を仮定できる\n+   * @param currentVersion 現行版\n    * @returns 現行版か移行対象の入力版。判別不能・不正・未対応なら診断\n    */\n-  fromRoot(\n+  function fromRoot(\n     root: RootIndex,\n-    currentVersion: 1 | 2 | 3 = 1,\n-  ): Result<SchemaVersion, VersionDiagnostic> {\n+    currentVersion: V[number] = 1,\n+  ): Result<SchemaVersion<V>, VersionDiagnostic> {\n     const line = root.keyLine([VersionLocation.key]);\n-    const declared = Option.isSome(line);\n-    const unrecognized = !declared && !isV1Root(root.value);\n+    const hasDeclaration = Option.isSome(line);\n+    const unrecognized = !hasDeclaration && !isV1Root(root.value);\n     if (unrecognized) {\n       return Result.err({ ...VersionLocation, kind: \"unknown\", line });\n     }\n-\n-    if (declared) {\n-      const version = ObjectEx.isObject(root.value) && root.value.schemaVersion;\n-      const positive = typeof version === \"number\" && version > 0;\n+    let version = 1;\n+    if (hasDeclaration) {\n+      const declared =\n+        ObjectEx.isObject(root.value) && root.value.schemaVersion;\n+      const positive = typeof declared === \"number\" && declared > 0;\n       const valid = positive && root.isIntegerAt([VersionLocation.key]);\n       if (!valid) {\n         return Result.err({ ...VersionLocation, kind: \"invalid\", line });\n       }\n-      if (version === currentVersion) {\n-        return Result.ok({ kind: \"current\", version });\n-      }\n-      const previous = version === 2 && currentVersion === 3;\n-      if (previous) {\n-        return Result.ok({ kind: \"migration\", version });\n-      }\n-      if (version !== 1) {\n+      const unsupported =\n+        declared > currentVersion || !supported.includes(declared);\n+      if (unsupported) {\n         return Result.err({ ...VersionLocation, kind: \"unsupported\", line });\n       }\n+      version = declared;\n     }\n+    const previous = supported.find(\n+      (candidate): candidate is SourceVersion<V> =>\n+        candidate === version && candidate < currentVersion,\n+    );\n+    if (previous !== undefined) {\n+      return Result.ok({ kind: \"migration\", version: previous });\n+    }\n+    return Result.ok({ kind: \"current\", version: currentVersion });\n+  }\n+  return { fromRoot };\n+}\n \n-    const kind = currentVersion === 1 ? \"current\" : \"migration\";\n-    return Result.ok({ kind, version: 1 });\n-  },\n+/** 仕様書一式の保存形式の判定。 */\n+export const SchemaVersion = {\n+  ...forVersions(SupportedVersions),\n+  forVersions,\n } as const;",
+          "patchLines": 116,
+          "truncated": false
+        },
+        {
+          "path": "src/infra/versioned-specification/index.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 100,
+          "deletions": 55,
+          "patch": "@@ -6,43 +6,51 @@ export type SpecificationFiles = Readonly<\n   Record<string, string> & { \"index.yaml\": string }\n >;\n \n-/** v1 と識別された原文一式。 */\n-export type SpecificationV1 = Readonly<{\n-  version: 1;\n-  files: SpecificationFiles;\n-}>;\n+/** 製品で扱う保存形式の版。 */\n+export const SupportedVersions = [1] as const;\n \n-/** v2 と識別された原文一式、または v1 からの移行結果。 */\n-export type SpecificationV2 = Readonly<{\n-  version: 2;\n-  files: SpecificationFiles;\n-}>;\n+/** 先頭が v1 の保存形式の版列。 */\n+export type VersionList = readonly [1, ...number[]];\n \n-/** v3 と識別された原文一式、または v2 からの移行結果。 */\n-export type SpecificationV3 = Readonly<{\n-  version: 3;\n-  files: SpecificationFiles;\n-}>;\n+/** 各位置の版番号が先頭からの個数と一致する固定長の版列。 */\n+export type ConsecutiveVersions<V extends readonly number[]> =\n+  V extends readonly [...infer Rest extends number[], number]\n+    ? readonly [...ConsecutiveVersions<Rest>, V[\"length\"]]\n+    : readonly [];\n+\n+/** 次の版が存在する入力版。 */\n+export type SourceVersion<V extends VersionList> = Exclude<\n+  V[number],\n+  V[\"length\"]\n+>;\n \n /** 保存形式の版と、その版に対応する原文一式。 */\n-export type VersionedSpecification =\n-  | SpecificationV1\n-  | SpecificationV2\n-  | SpecificationV3;\n+export type VersionedSpecification<Version extends number = 1> = Readonly<{\n+  version: Version;\n+  files: SpecificationFiles;\n+}>;\n \n /** 一段で変更を許すファイルと項目の組。 */\n type EditableFields = readonly Readonly<{ path: string; key: string }>[];\n \n-/** 入力版とその版から進める区間の組。 */\n-type StageInput =\n-  | Readonly<{ source: SpecificationV1; stage: Readonly<{ from: 1; to: 2 }> }>\n-  | Readonly<{ source: SpecificationV2; stage: Readonly<{ from: 2; to: 3 }> }>;\n-\n /** 隣り合う版だけを移行できる。 */\n-export type MigrationStage = StageInput[\"stage\"];\n+type MigrationStage<\n+  V extends VersionList,\n+  From extends SourceVersion<V> = SourceVersion<V>,\n+> = {\n+  [F in From]: Readonly<{ from: F; to: V[F] }>;\n+}[From];\n+\n+/** 入力版とその版から進める区間の組。 */\n+type StageInput<V extends VersionList, From extends SourceVersion<V>> = {\n+  [F in From]: Readonly<{\n+    source: VersionedSpecification<F>;\n+    stage: MigrationStage<V, F>;\n+  }>;\n+}[From];\n \n /** 移行を完了できなかった段階と理由。 */\n-export type StageFailure = MigrationStage &\n+export type StageFailure<V extends VersionList> = MigrationStage<V> &\n   (\n     | Readonly<{ kind: \"missing\" }>\n     | Readonly<{ kind: \"transform\" | \"validation\"; reason: string }>\n@@ -58,9 +66,9 @@ type PreservesSource = (\n   canEdit: (key: string) => boolean,\n ) => boolean;\n \n-type WithVersion = (\n+type WithVersion<V extends VersionList> = (\n   source: string,\n-  version: MigrationStage[\"to\"],\n+  version: MigrationStage<V>[\"to\"],\n ) => Option<string>;\n \n type RunOperation = <T>(\n@@ -124,9 +132,9 @@ function findUnpreservedPath(\n  * @param run 外部の変換・検証で発生した例外を失敗に変換する処理\n  * @returns 一段の移行後の一式または失敗した段階と原因を返す関数\n  */\n-function advanceWith(\n+function advanceWith<V extends VersionList>(\n   preserves: PreservesSource,\n-  withVersion: WithVersion,\n+  withVersion: WithVersion<V>,\n   run: RunOperation = (operation, files) => operation(files),\n ) {\n   function advance(\n@@ -136,14 +144,14 @@ function advanceWith(\n       editable,\n     }: Readonly<{\n       files: SpecificationFiles;\n-      stage: MigrationStage;\n+      stage: MigrationStage<V>;\n       editable: EditableFields;\n     }>,\n     transform: (\n       source: SpecificationFiles,\n     ) => Result<SpecificationFiles, string>,\n     validate: ValidateCandidate,\n-  ): Result<SpecificationFiles, StageFailure> {\n+  ): Result<SpecificationFiles, StageFailure<V>> {\n     const transformed = run(transform, Object.freeze({ ...files }));\n     if (!Result.isOk(transformed)) {\n       return Result.err({\n@@ -183,7 +191,16 @@ function advanceWith(\n }\n \n /** 原文保全と検証を経て版を進める操作。 */\n-export type AdvanceVersion = ReturnType<typeof advanceWith>;\n+export type AdvanceVersion<V extends VersionList> = ReturnType<\n+  typeof advanceWith<V>\n+>;\n+\n+/** 入力版に応じた規則を受け取る登録先。 */\n+export type MigrationSteps<V extends VersionList> = {\n+  readonly [From in V[number]]?: From extends SourceVersion<V>\n+    ? ReturnType<typeof createRule<V, From>>\n+    : never;\n+};\n \n /**\n  * 編集範囲・変換・検証を、対象の入力版に固有の移行規則として固定する。\n@@ -193,17 +210,19 @@ export type AdvanceVersion = ReturnType<typeof advanceWith>;\n  * @param validate 版を進める前の一式に対する検証\n  * @returns 原文保全と検証を通してのみ実行できる移行規則\n  */\n-function createRule<Source extends SpecificationV1 | SpecificationV2>(\n+function createRule<V extends VersionList, From extends SourceVersion<V>>(\n   editable: EditableFields,\n-  transform: (source: Source) => Result<SpecificationFiles, string>,\n+  transform: (\n+    source: VersionedSpecification<From>,\n+  ) => Result<SpecificationFiles, string>,\n   validate: ValidateCandidate,\n ) {\n   const fields = editable.map(({ path, key }) => ({ path, key }));\n   return Object.freeze({\n     [Apply]: (\n-      source: Source,\n-      stage: MigrationStage,\n-      advance: AdvanceVersion,\n+      source: VersionedSpecification<From>,\n+      stage: MigrationStage<V, From>,\n+      advance: AdvanceVersion<V>,\n     ) => {\n       return advance(\n         { files: source.files, stage, editable: fields },\n@@ -215,26 +234,52 @@ function createRule<Source extends SpecificationV1 | SpecificationV2>(\n }\n \n /**\n- * この段階の移行規則を適用して、検証済みの一式を返す。\n+ * 版列の隣り合う区間に移行規則を結び付ける。\n  *\n- * @param migration 対象の段階に登録された移行規則\n- * @param advance 原文保全と版更新の操作\n- * @returns 移行が未登録の場合や適用できない場合は段階と原因\n+ * @param versions v1 からの連番\n+ * @returns 区間の一覧と一段ずつ移行する操作\n  */\n-function apply<Source extends SpecificationV1 | SpecificationV2>(\n-  { source, stage }: StageInput & Readonly<{ source: Source }>,\n-  migration: Option<ReturnType<typeof createRule<Source>>>,\n-  advance: AdvanceVersion,\n-): Result<SpecificationFiles, StageFailure> {\n-  if (!Option.isSome(migration)) {\n-    return Result.err({ ...stage, kind: \"missing\" });\n+function forVersions<const V extends VersionList>(\n+  versions: V & ConsecutiveVersions<V>,\n+) {\n+  const supported: V = versions;\n+  const stages = supported\n+    .filter((from): from is SourceVersion<V> => from < supported.length)\n+    .map((from): MigrationStage<V> => ({ from, to: supported[from] }));\n+\n+  function apply<From extends SourceVersion<V>>(\n+    { source, stage }: StageInput<V, From>,\n+    migration: Option<ReturnType<typeof createRule<V, From>>>,\n+    advance: AdvanceVersion<V>,\n+  ): Result<SpecificationFiles, StageFailure<V>> {\n+    if (!Option.isSome(migration)) {\n+      return Result.err({ ...stage, kind: \"missing\" });\n+    }\n+    return migration.value[Apply](source, stage, advance);\n   }\n-  return migration.value[Apply](source, stage, advance);\n+\n+  function createStage<From extends SourceVersion<V>>(\n+    stage: MigrationStage<V, From>,\n+  ) {\n+    function migrate(\n+      source: VersionedSpecification<From>,\n+      migration: Option<ReturnType<typeof createRule<V, From>>>,\n+      advance: AdvanceVersion<V>,\n+    ): Result<VersionedSpecification<V[From]>, StageFailure<V>> {\n+      const migrated = apply<From>({ source, stage }, migration, advance);\n+      return Result.map(migrated, (files) => ({ version: stage.to, files }));\n+    }\n+    return { create: createRule<V, From>, migrate };\n+  }\n+\n+  return {\n+    stages,\n+    createRule: createRule<V, SourceVersion<V>>,\n+    apply,\n+    createStage,\n+    advanceWith: advanceWith<V>,\n+  };\n }\n \n /** 版ごとの移行で共通の原文保全と版更新。 */\n-export const VersionedSpecification = {\n-  createRule,\n-  apply,\n-  advanceWith,\n-} as const;\n+export const VersionedSpecification = { forVersions } as const;",
+          "patchLines": 232,
+          "truncated": false
+        },
+        {
+          "path": "src/infra/yaml-migration/index.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 3,
+          "deletions": 8,
+          "patch": "@@ -1,11 +1,9 @@\n-import type { MigrationStage } from \"@/infra/versioned-specification\";\n import { YamlDocument } from \"@/infra/yaml-document\";\n import { ObjectEx } from \"@/utils/object-ex\";\n import { Option } from \"@/utils/option\";\n import { Result } from \"@/utils/result\";\n \n const VersionKey = \"schemaVersion\";\n-type TargetVersion = MigrationStage[\"to\"];\n \n /**\n  * 許可された値を境に、元の文字列をそのまま残す区間に分ける。\n@@ -43,7 +41,7 @@ function protectedParts(\n function insertVersion(\n   source: string,\n   { start, flow }: Readonly<{ start: number; flow: boolean }>,\n-  version: TargetVersion,\n+  version: number,\n ): string {\n   const pair = `${VersionKey}: ${version}`;\n   if (flow) {\n@@ -64,10 +62,7 @@ function insertVersion(\n  * @param version 移行後の版\n  * @returns 版だけを更新できない場合は None\n  */\n-function advanceVersion(\n-  root: YamlDocument,\n-  version: TargetVersion,\n-): Option<string> {\n+function advanceVersion(root: YamlDocument, version: number): Option<string> {\n   const mapping = root.rootMapping();\n   if (!Option.isSome(mapping)) {\n     return Option.none;\n@@ -122,7 +117,7 @@ export function preservesYaml(\n  */\n export function withYamlVersion(\n   source: string,\n-  version: TargetVersion,\n+  version: number,\n ): Option<string> {\n   const root = YamlDocument.parse(source);\n   return Result.isOk(root) ? advanceVersion(root.value, version) : Option.none;",
+          "patchLines": 42,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "a066146e99028effbcdab41c7afcaf6b311990b6b69df2bcfdadacbbe88a9caa",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2027-01-02T17:22:23+09:00",
+      "subject": "♻️ [Refactoring]: #111 区間と入力版を照合し、版判定の重複を除く",
+      "body": "- 移行元が一致しない場合と正整数以外の版の書き戻しを拒否する\n- 対応版の探索を一度にまとめ、旧版を判別する条件に名前を付ける\n\n背景\n複数の区間を同じ一覧から取り出すと、型だけでは入力版を一意に決められない。\n版更新を具体的な区間から独立させたことで、不正な数値も渡せるようになった。\n\n採用理由\n規則の実行前と YAML の版更新前に、それぞれの前提を照合する。\n製品の版を増やさず、共通処理を単独で使った場合にも誤接続を検知できる。",
+      "files": [
+        {
+          "path": "src/infra/schema-version/index.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 15,
+          "deletions": 10,
+          "patch": "@@ -101,7 +101,7 @@ function isV1Root(value: unknown): boolean {\n function forVersions<const V extends VersionList>(\n   versions: V & ConsecutiveVersions<V>,\n ) {\n-  const supported: readonly number[] = [...versions];\n+  const supported: readonly V[number][] = [...versions];\n \n   /**\n    * ルートの版宣言または版のない既存形式から入力版を判定する。\n@@ -120,7 +120,8 @@ function forVersions<const V extends VersionList>(\n     if (unrecognized) {\n       return Result.err({ ...VersionLocation, kind: \"unknown\", line });\n     }\n-    let version = 1;\n+\n+    let version: V[number] = 1;\n     if (hasDeclaration) {\n       const declared =\n         ObjectEx.isObject(root.value) && root.value.schemaVersion;\n@@ -129,19 +130,23 @@ function forVersions<const V extends VersionList>(\n       if (!valid) {\n         return Result.err({ ...VersionLocation, kind: \"invalid\", line });\n       }\n+\n+      const knownVersion = supported.find(\n+        (candidate) => candidate === declared,\n+      );\n       const unsupported =\n-        declared > currentVersion || !supported.includes(declared);\n+        knownVersion === undefined || declared > currentVersion;\n       if (unsupported) {\n         return Result.err({ ...VersionLocation, kind: \"unsupported\", line });\n       }\n-      version = declared;\n+      version = knownVersion;\n     }\n-    const previous = supported.find(\n-      (candidate): candidate is SourceVersion<V> =>\n-        candidate === version && candidate < currentVersion,\n-    );\n-    if (previous !== undefined) {\n-      return Result.ok({ kind: \"migration\", version: previous });\n+\n+    const isMigrationSource = (\n+      candidate: V[number],\n+    ): candidate is SourceVersion<V> => candidate < currentVersion;\n+    if (isMigrationSource(version)) {\n+      return Result.ok({ kind: \"migration\", version });\n     }\n     return Result.ok({ kind: \"current\", version: currentVersion });\n   }",
+          "patchLines": 51,
+          "truncated": false
+        },
+        {
+          "path": "src/infra/versioned-specification/__tests__/VersionedSpecification.edge.test.ts",
+          "status": "A",
+          "oldPath": null,
+          "additions": 28,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,28 @@\n+import { expect, test } from \"vitest\";\n+import { VersionedSpecification } from \"@/infra/__tests__/versioned-specification\";\n+import { preservesYaml, withYamlVersion } from \"@/infra/yaml-migration\";\n+import { Option } from \"@/utils/option\";\n+import { Result } from \"@/utils/result\";\n+\n+test(\"区間一覧から選んだ v2 から v3 への移行は v1 の入力を拒む\", () => {\n+  const { stages, createStage, advanceWith } = VersionedSpecification;\n+  const second = createStage(stages[1]);\n+  const rule = second.create(\n+    [],\n+    ({ files }) => Result.ok(files),\n+    () => Result.ok(undefined),\n+  );\n+  const migrated = second.migrate(\n+    { version: 1, files: { \"index.yaml\": \"schemaVersion: 1\" } },\n+    Option.some(rule),\n+    advanceWith(preservesYaml, withYamlVersion),\n+  );\n+  expect(migrated).toEqual(\n+    Result.err({\n+      from: 2,\n+      to: 3,\n+      kind: \"transform\",\n+      reason: \"入力版 v1 が移行元の版 v2 と一致しません。\",\n+    }),\n+  );\n+});",
+          "patchLines": 29,
+          "truncated": false
+        },
+        {
+          "path": "src/infra/versioned-specification/index.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 7,
+          "deletions": 0,
+          "patch": "@@ -252,6 +252,13 @@ function forVersions<const V extends VersionList>(\n     migration: Option<ReturnType<typeof createRule<V, From>>>,\n     advance: AdvanceVersion<V>,\n   ): Result<SpecificationFiles, StageFailure<V>> {\n+    if (source.version !== stage.from) {\n+      return Result.err({\n+        ...stage,\n+        kind: \"transform\",\n+        reason: `入力版 v${source.version} が移行元の版 v${stage.from} と一致しません。`,\n+      });\n+    }\n     if (!Option.isSome(migration)) {\n       return Result.err({ ...stage, kind: \"missing\" });\n     }",
+          "patchLines": 14,
+          "truncated": false
+        },
+        {
+          "path": "src/infra/yaml-migration/__tests__/YamlMigration.edge.test.ts",
+          "status": "A",
+          "oldPath": null,
+          "additions": 9,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,9 @@\n+import { expect, test } from \"vitest\";\n+import { Option } from \"@/utils/option\";\n+import { withYamlVersion } from \"../index\";\n+\n+test.each([\n+  -1, 0, 1.5,\n+])(\"正整数でない %s を目次の版に書き込めない\", (version) => {\n+  expect(withYamlVersion(\"schemaVersion: 1\", version)).toEqual(Option.none);\n+});",
+          "patchLines": 10,
+          "truncated": false
+        },
+        {
+          "path": "src/infra/yaml-migration/index.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 5,
+          "deletions": 1,
+          "patch": "@@ -113,12 +113,16 @@ export function preservesYaml(\n  *\n  * @param source 目次の原文\n  * @param version 移行後の版\n- * @returns 更新後の目次。原文を保てなければ None\n+ * @returns 更新後の目次。版が正整数でない場合や原文を保てない場合は None\n  */\n export function withYamlVersion(\n   source: string,\n   version: number,\n ): Option<string> {\n+  const validVersion = Number.isInteger(version) && version > 0;\n+  if (!validVersion) {\n+    return Option.none;\n+  }\n   const root = YamlDocument.parse(source);\n   return Result.isOk(root) ? advanceVersion(root.value, version) : Option.none;\n }",
+          "patchLines": 18,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "sha": "d09e53ab38407e13ce4499e2148b419e0b0eb53a9ae493c04c5ff3de54087c8c",
+      "merge": false,
+      "author": "DIO0550",
+      "date": "2027-01-02T17:22:32+09:00",
+      "subject": "🧪 [Tests]: #111 移行区間と原文保全の境界を検証する",
+      "body": "- 両方向の入力版のずれと末尾に余計な区間が増えるケースを検出する\n- 長さが決まらない版列と、検証中・検証後の書き換えを拒むことを確認する\n\n背景\n既存テストだけでは、片方向の版のずれや、検証後に原文を変更できる\n誤実装が残っていても検出できなかった。\n\n採用理由\n同じ誤りを隔離環境で再現し、公開された処理の結果で判定する。\n本番コードと既存の入力・期待値はそのままにした。",
+      "files": [
+        {
+          "path": "src/infra/schema-migration/__tests__/SchemaMigration.preservation.test.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 35,
+          "deletions": 0,
+          "patch": "@@ -99,3 +99,38 @@ test.each([\n     Result.err({ ...FirstStage, kind: \"preservation\", path }),\n   );\n });\n+\n+test(\"検証中に保全確認済みの書名を書き換えようとすると検証に失敗する\", () => {\n+  const step = MigrationV1ToV2.create(\n+    EditableTitle,\n+    appendTitle(\"A\"),\n+    (files) => {\n+      Object.assign(files, { [Book]: Title });\n+      return Result.ok(undefined);\n+    },\n+  );\n+  const result = SchemaMigration.migrate(libraryFiles(1), toSecond(step));\n+  expect(result).toMatchObject({\n+    error: { ...FirstStage, kind: \"validation\" },\n+  });\n+});\n+\n+test(\"移行済みの一式は呼び出し側から書き換えられない\", () => {\n+  const { files } = Result.unwrap(\n+    SchemaMigration.migrate(libraryFiles(1), toSecond()),\n+  );\n+  expect(Reflect.set(files, Book, Title)).toBe(false);\n+});\n+\n+test(\"登録後に許可項目を書名に変更しても書名の変更は認めない\", () => {\n+  const field = { path: Book, key: \"sections\" };\n+  const step = MigrationV1ToV2.create(\n+    [field],\n+    appendTitle(\"A\"),\n+    checkTitle(1, \"A\"),\n+  );\n+  field.key = \"title\";\n+  expect(SchemaMigration.migrate(libraryFiles(1), toSecond(step))).toEqual(\n+    Result.err({ ...FirstStage, kind: \"preservation\", path: Book }),\n+  );\n+});",
+          "patchLines": 39,
+          "truncated": false
+        },
+        {
+          "path": "src/infra/schema-migration/__tests__/SchemaMigration.production.test.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 6,
+          "deletions": 0,
+          "patch": "@@ -63,3 +63,9 @@ test(\"対応版は v1 からの連番だけを受け付ける\", () => {\n     VersionArguments<readonly [1, 2, 1]>\n   >();\n });\n+\n+test(\"対応版は v1 から始まっても長さが未確定の版列を受け付けない\", () => {\n+  expectTypeOf<readonly [1, ...number[]]>().not.toExtend<\n+    VersionArguments<readonly [1, ...number[]]>\n+  >();\n+});",
+          "patchLines": 10,
+          "truncated": false
+        },
+        {
+          "path": "src/infra/versioned-specification/__tests__/VersionedSpecification.edge.test.ts",
+          "status": "M",
+          "oldPath": null,
+          "additions": 32,
+          "deletions": 0,
+          "patch": "@@ -3,6 +3,7 @@ import { VersionedSpecification } from \"@/infra/__tests__/versioned-specificatio\n import { preservesYaml, withYamlVersion } from \"@/infra/yaml-migration\";\n import { Option } from \"@/utils/option\";\n import { Result } from \"@/utils/result\";\n+import { VersionedSpecification as Specification } from \"../index\";\n \n test(\"区間一覧から選んだ v2 から v3 への移行は v1 の入力を拒む\", () => {\n   const { stages, createStage, advanceWith } = VersionedSpecification;\n@@ -26,3 +27,34 @@ test(\"区間一覧から選んだ v2 から v3 への移行は v1 の入力を\n     }),\n   );\n });\n+\n+test(\"移行区間は次の版がある隣接した版の組に限られる\", () => {\n+  expect(Specification.forVersions([1]).stages).toEqual([]);\n+  expect(VersionedSpecification.stages).toEqual([\n+    { from: 1, to: 2 },\n+    { from: 2, to: 3 },\n+  ]);\n+});\n+\n+test(\"区間一覧から選んだ v1 から v2 への移行は v2 の入力を拒む\", () => {\n+  const { stages, createStage, advanceWith } = VersionedSpecification;\n+  const first = createStage(stages[0]);\n+  const rule = first.create(\n+    [],\n+    ({ files }) => Result.ok(files),\n+    () => Result.ok(undefined),\n+  );\n+  const migrated = first.migrate(\n+    { version: 2, files: { \"index.yaml\": \"schemaVersion: 2\" } },\n+    Option.some(rule),\n+    advanceWith(preservesYaml, withYamlVersion),\n+  );\n+  expect(migrated).toEqual(\n+    Result.err({\n+      from: 1,\n+      to: 2,\n+      kind: \"transform\",\n+      reason: \"入力版 v2 が移行元の版 v1 と一致しません。\",\n+    }),\n+  );\n+});",
+          "patchLines": 43,
+          "truncated": false
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "from": "src/infra/__tests__/migration-v1-to-v2/__tests__/MigrationV1ToV2.normal.test.ts",
+      "to": "src/infra/__tests__/migration-v1-to-v2/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/__tests__/migration-v1-to-v2/__tests__/MigrationV1ToV2.normal.test.ts",
+      "to": "src/infra/__tests__/versioned-specification/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/__tests__/migration-v1-to-v2/__tests__/MigrationV1ToV2.normal.test.ts",
+      "to": "src/infra/migration-v1-to-v2/index.ts",
+      "status": "removed"
+    },
+    {
+      "from": "src/infra/__tests__/migration-v1-to-v2/__tests__/MigrationV1ToV2.normal.test.ts",
+      "to": "src/infra/versioned-specification/index.ts",
+      "status": "removed"
+    },
+    {
+      "from": "src/infra/__tests__/migration-v1-to-v2/__tests__/MigrationV1ToV2.normal.test.ts",
+      "to": "src/infra/yaml-migration/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/infra/__tests__/migration-v1-to-v2/__tests__/MigrationV1ToV2.normal.test.ts",
+      "to": "src/utils/option/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/infra/__tests__/migration-v1-to-v2/__tests__/MigrationV1ToV2.normal.test.ts",
+      "to": "src/utils/result/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/infra/__tests__/migration-v1-to-v2/index.ts",
+      "to": "src/infra/__tests__/versioned-specification/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/__tests__/migration-v2-to-v3/__tests__/MigrationV2ToV3.normal.test.ts",
+      "to": "src/infra/__tests__/migration-v2-to-v3/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/__tests__/migration-v2-to-v3/__tests__/MigrationV2ToV3.normal.test.ts",
+      "to": "src/infra/__tests__/versioned-specification/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/__tests__/migration-v2-to-v3/__tests__/MigrationV2ToV3.normal.test.ts",
+      "to": "src/infra/migration-v2-to-v3/index.ts",
+      "status": "removed"
+    },
+    {
+      "from": "src/infra/__tests__/migration-v2-to-v3/__tests__/MigrationV2ToV3.normal.test.ts",
+      "to": "src/infra/versioned-specification/index.ts",
+      "status": "removed"
+    },
+    {
+      "from": "src/infra/__tests__/migration-v2-to-v3/__tests__/MigrationV2ToV3.normal.test.ts",
+      "to": "src/infra/yaml-migration/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/infra/__tests__/migration-v2-to-v3/__tests__/MigrationV2ToV3.normal.test.ts",
+      "to": "src/utils/option/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/infra/__tests__/migration-v2-to-v3/__tests__/MigrationV2ToV3.normal.test.ts",
+      "to": "src/utils/result/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/infra/__tests__/migration-v2-to-v3/index.ts",
+      "to": "src/infra/__tests__/versioned-specification/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/__tests__/schema-migration/index.ts",
+      "to": "src/infra/__tests__/versioned-specification/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/__tests__/schema-migration/index.ts",
+      "to": "src/infra/schema-migration/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/__tests__/schema-version/index.ts",
+      "to": "src/infra/__tests__/versioned-specification/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/__tests__/schema-version/index.ts",
+      "to": "src/infra/schema-version/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/__tests__/versioned-specification/index.ts",
+      "to": "src/infra/versioned-specification/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/migration-v1-to-v2/index.ts",
+      "to": "src/infra/versioned-specification/index.ts",
+      "status": "removed"
+    },
+    {
+      "from": "src/infra/migration-v1-to-v2/index.ts",
+      "to": "src/utils/option/index.ts",
+      "status": "removed"
+    },
+    {
+      "from": "src/infra/migration-v1-to-v2/index.ts",
+      "to": "src/utils/result/index.ts",
+      "status": "removed"
+    },
+    {
+      "from": "src/infra/migration-v2-to-v3/index.ts",
+      "to": "src/infra/versioned-specification/index.ts",
+      "status": "removed"
+    },
+    {
+      "from": "src/infra/migration-v2-to-v3/index.ts",
+      "to": "src/utils/option/index.ts",
+      "status": "removed"
+    },
+    {
+      "from": "src/infra/migration-v2-to-v3/index.ts",
+      "to": "src/utils/result/index.ts",
+      "status": "removed"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.edge.test.ts",
+      "to": "src/infra/__tests__/migration-v1-to-v2/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.edge.test.ts",
+      "to": "src/infra/__tests__/migration-v2-to-v3/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.edge.test.ts",
+      "to": "src/infra/__tests__/schema-migration/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.edge.test.ts",
+      "to": "src/infra/migration-v1-to-v2/index.ts",
+      "status": "removed"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.edge.test.ts",
+      "to": "src/infra/migration-v2-to-v3/index.ts",
+      "status": "removed"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.edge.test.ts",
+      "to": "src/infra/schema-migration/__tests__/fixtures.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.edge.test.ts",
+      "to": "src/infra/schema-migration/index.ts",
+      "status": "removed"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.edge.test.ts",
+      "to": "src/utils/option/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.edge.test.ts",
+      "to": "src/utils/result/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.exception.test.ts",
+      "to": "src/infra/__tests__/migration-v2-to-v3/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.exception.test.ts",
+      "to": "src/infra/__tests__/schema-migration/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.exception.test.ts",
+      "to": "src/infra/migration-v2-to-v3/index.ts",
+      "status": "removed"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.exception.test.ts",
+      "to": "src/infra/schema-migration/__tests__/fixtures.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.exception.test.ts",
+      "to": "src/infra/schema-migration/index.ts",
+      "status": "removed"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.exception.test.ts",
+      "to": "src/utils/result/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.input.test.ts",
+      "to": "src/infra/__tests__/schema-migration/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.input.test.ts",
+      "to": "src/infra/schema-migration/__tests__/fixtures.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.input.test.ts",
+      "to": "src/infra/schema-migration/index.ts",
+      "status": "removed"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.input.test.ts",
+      "to": "src/utils/result/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.normal.test.ts",
+      "to": "src/infra/__tests__/migration-v1-to-v2/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.normal.test.ts",
+      "to": "src/infra/__tests__/migration-v2-to-v3/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.normal.test.ts",
+      "to": "src/infra/__tests__/schema-migration/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.normal.test.ts",
+      "to": "src/infra/migration-v1-to-v2/index.ts",
+      "status": "removed"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.normal.test.ts",
+      "to": "src/infra/migration-v2-to-v3/index.ts",
+      "status": "removed"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.normal.test.ts",
+      "to": "src/infra/schema-migration/__tests__/fixtures.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.normal.test.ts",
+      "to": "src/infra/schema-migration/index.ts",
+      "status": "removed"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.normal.test.ts",
+      "to": "src/utils/result/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.preservation.test.ts",
+      "to": "src/infra/__tests__/migration-v1-to-v2/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.preservation.test.ts",
+      "to": "src/infra/__tests__/schema-migration/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.preservation.test.ts",
+      "to": "src/infra/migration-v1-to-v2/index.ts",
+      "status": "removed"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.preservation.test.ts",
+      "to": "src/infra/schema-migration/__tests__/fixtures.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.preservation.test.ts",
+      "to": "src/infra/schema-migration/index.ts",
+      "status": "removed"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.preservation.test.ts",
+      "to": "src/utils/result/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.production.test.ts",
+      "to": "src/infra/schema-migration/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.production.test.ts",
+      "to": "src/infra/schema-version/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.production.test.ts",
+      "to": "src/infra/versioned-specification/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.production.test.ts",
+      "to": "src/utils/option/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.production.test.ts",
+      "to": "src/utils/result/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.scope.test.ts",
+      "to": "src/infra/__tests__/migration-v1-to-v2/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.scope.test.ts",
+      "to": "src/infra/__tests__/schema-migration/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.scope.test.ts",
+      "to": "src/infra/migration-v1-to-v2/index.ts",
+      "status": "removed"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.scope.test.ts",
+      "to": "src/infra/schema-migration/__tests__/fixtures.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.scope.test.ts",
+      "to": "src/infra/schema-migration/index.ts",
+      "status": "removed"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.scope.test.ts",
+      "to": "src/utils/result/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.stages.test.ts",
+      "to": "src/infra/__tests__/migration-v1-to-v2/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.stages.test.ts",
+      "to": "src/infra/__tests__/migration-v2-to-v3/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.stages.test.ts",
+      "to": "src/infra/__tests__/schema-migration/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.stages.test.ts",
+      "to": "src/infra/__tests__/versioned-specification/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.stages.test.ts",
+      "to": "src/infra/migration-v1-to-v2/index.ts",
+      "status": "removed"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.stages.test.ts",
+      "to": "src/infra/migration-v2-to-v3/index.ts",
+      "status": "removed"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.stages.test.ts",
+      "to": "src/infra/schema-migration/index.ts",
+      "status": "removed"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.stages.test.ts",
+      "to": "src/infra/versioned-specification/index.ts",
+      "status": "removed"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.stages.test.ts",
+      "to": "src/utils/option/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.stages.test.ts",
+      "to": "src/utils/result/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.steps.test.ts",
+      "to": "src/infra/__tests__/migration-v1-to-v2/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.steps.test.ts",
+      "to": "src/infra/__tests__/migration-v2-to-v3/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.steps.test.ts",
+      "to": "src/infra/__tests__/schema-migration/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.steps.test.ts",
+      "to": "src/infra/__tests__/versioned-specification/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.steps.test.ts",
+      "to": "src/infra/migration-v1-to-v2/index.ts",
+      "status": "removed"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.steps.test.ts",
+      "to": "src/infra/migration-v2-to-v3/index.ts",
+      "status": "removed"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.steps.test.ts",
+      "to": "src/infra/schema-migration/index.ts",
+      "status": "removed"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.steps.test.ts",
+      "to": "src/infra/versioned-specification/index.ts",
+      "status": "removed"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.steps.test.ts",
+      "to": "src/utils/result/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.type.test.ts",
+      "to": "src/infra/__tests__/schema-migration/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/SchemaMigration.type.test.ts",
+      "to": "src/infra/schema-migration/index.ts",
+      "status": "removed"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/fixtures.ts",
+      "to": "src/infra/__tests__/migration-v1-to-v2/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/fixtures.ts",
+      "to": "src/infra/__tests__/migration-v2-to-v3/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/fixtures.ts",
+      "to": "src/infra/__tests__/versioned-specification/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/fixtures.ts",
+      "to": "src/infra/migration-v1-to-v2/index.ts",
+      "status": "removed"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/fixtures.ts",
+      "to": "src/infra/migration-v2-to-v3/index.ts",
+      "status": "removed"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/fixtures.ts",
+      "to": "src/infra/versioned-specification/index.ts",
+      "status": "removed"
+    },
+    {
+      "from": "src/infra/schema-migration/__tests__/fixtures.ts",
+      "to": "src/utils/result/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/infra/schema-migration/index.ts",
+      "to": "src/infra/migration-v1-to-v2/index.ts",
+      "status": "removed"
+    },
+    {
+      "from": "src/infra/schema-migration/index.ts",
+      "to": "src/infra/migration-v2-to-v3/index.ts",
+      "status": "removed"
+    },
+    {
+      "from": "src/infra/schema-migration/index.ts",
+      "to": "src/infra/schema-version/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/infra/schema-migration/index.ts",
+      "to": "src/infra/versioned-specification/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/infra/schema-migration/index.ts",
+      "to": "src/infra/yaml-document/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/infra/schema-migration/index.ts",
+      "to": "src/infra/yaml-migration/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/infra/schema-migration/index.ts",
+      "to": "src/utils/option/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/infra/schema-migration/index.ts",
+      "to": "src/utils/result/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/infra/schema-version/__tests__/SchemaVersion.edge.test.ts",
+      "to": "src/infra/schema-version/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/infra/schema-version/__tests__/SchemaVersion.normal.test.ts",
+      "to": "src/infra/__tests__/schema-version/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/schema-version/__tests__/SchemaVersion.normal.test.ts",
+      "to": "src/infra/schema-version/index.ts",
+      "status": "removed"
+    },
+    {
+      "from": "src/infra/schema-version/__tests__/SchemaVersion.normal.test.ts",
+      "to": "src/infra/yaml-document/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/infra/schema-version/__tests__/SchemaVersion.normal.test.ts",
+      "to": "src/utils/result/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/infra/schema-version/__tests__/SchemaVersion.type.test.ts",
+      "to": "src/infra/__tests__/schema-version/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/schema-version/__tests__/SchemaVersion.type.test.ts",
+      "to": "src/infra/schema-version/index.ts",
+      "status": "removed"
+    },
+    {
+      "from": "src/infra/schema-version/__tests__/SchemaVersion.type.test.ts",
+      "to": "src/utils/option/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/infra/schema-version/index.ts",
+      "to": "src/infra/versioned-specification/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/schema-version/index.ts",
+      "to": "src/infra/yaml-reference/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/infra/schema-version/index.ts",
+      "to": "src/utils/object-ex/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/infra/schema-version/index.ts",
+      "to": "src/utils/option/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/infra/schema-version/index.ts",
+      "to": "src/utils/result/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/infra/versioned-specification/__tests__/VersionedSpecification.edge.test.ts",
+      "to": "src/infra/__tests__/versioned-specification/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/versioned-specification/__tests__/VersionedSpecification.edge.test.ts",
+      "to": "src/infra/versioned-specification/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/versioned-specification/__tests__/VersionedSpecification.edge.test.ts",
+      "to": "src/infra/yaml-migration/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/versioned-specification/__tests__/VersionedSpecification.edge.test.ts",
+      "to": "src/utils/option/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/versioned-specification/__tests__/VersionedSpecification.edge.test.ts",
+      "to": "src/utils/result/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/versioned-specification/index.ts",
+      "to": "src/utils/option/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/infra/versioned-specification/index.ts",
+      "to": "src/utils/result/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/infra/yaml-migration/__tests__/YamlMigration.edge.test.ts",
+      "to": "src/infra/yaml-migration/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/yaml-migration/__tests__/YamlMigration.edge.test.ts",
+      "to": "src/utils/option/index.ts",
+      "status": "added"
+    },
+    {
+      "from": "src/infra/yaml-migration/index.ts",
+      "to": "src/infra/versioned-specification/index.ts",
+      "status": "removed"
+    },
+    {
+      "from": "src/infra/yaml-migration/index.ts",
+      "to": "src/infra/yaml-document/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/infra/yaml-migration/index.ts",
+      "to": "src/utils/object-ex/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/infra/yaml-migration/index.ts",
+      "to": "src/utils/option/index.ts",
+      "status": "kept"
+    },
+    {
+      "from": "src/infra/yaml-migration/index.ts",
+      "to": "src/utils/result/index.ts",
+      "status": "kept"
+    }
+  ]
+}
