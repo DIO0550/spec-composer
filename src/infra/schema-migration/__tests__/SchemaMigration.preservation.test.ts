@@ -99,3 +99,38 @@ test.each([
     Result.err({ ...FirstStage, kind: "preservation", path }),
   );
 });
+
+test("検証中に保全確認済みの書名を書き換えようとすると検証に失敗する", () => {
+  const step = MigrationV1ToV2.create(
+    EditableTitle,
+    appendTitle("A"),
+    (files) => {
+      Object.assign(files, { [Book]: Title });
+      return Result.ok(undefined);
+    },
+  );
+  const result = SchemaMigration.migrate(libraryFiles(1), toSecond(step));
+  expect(result).toMatchObject({
+    error: { ...FirstStage, kind: "validation" },
+  });
+});
+
+test("移行済みの一式は呼び出し側から書き換えられない", () => {
+  const { files } = Result.unwrap(
+    SchemaMigration.migrate(libraryFiles(1), toSecond()),
+  );
+  expect(Reflect.set(files, Book, Title)).toBe(false);
+});
+
+test("登録後に許可項目を書名に変更しても書名の変更は認めない", () => {
+  const field = { path: Book, key: "sections" };
+  const step = MigrationV1ToV2.create(
+    [field],
+    appendTitle("A"),
+    checkTitle(1, "A"),
+  );
+  field.key = "title";
+  expect(SchemaMigration.migrate(libraryFiles(1), toSecond(step))).toEqual(
+    Result.err({ ...FirstStage, kind: "preservation", path: Book }),
+  );
+});

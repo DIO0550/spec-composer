@@ -63,3 +63,9 @@ test("対応版は v1 からの連番だけを受け付ける", () => {
     VersionArguments<readonly [1, 2, 1]>
   >();
 });
+
+test("対応版は v1 から始まっても長さが未確定の版列を受け付けない", () => {
+  expectTypeOf<readonly [1, ...number[]]>().not.toExtend<
+    VersionArguments<readonly [1, ...number[]]>
+  >();
+});
