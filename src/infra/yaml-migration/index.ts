@@ -1,11 +1,9 @@
-import type { MigrationStage } from "@/infra/versioned-specification";
 import { YamlDocument } from "@/infra/yaml-document";
 import { ObjectEx } from "@/utils/object-ex";
 import { Option } from "@/utils/option";
 import { Result } from "@/utils/result";
 
 const VersionKey = "schemaVersion";
-type TargetVersion = MigrationStage["to"];
 
 /**
  * 許可された値を境に、元の文字列をそのまま残す区間に分ける。
@@ -43,7 +41,7 @@ function protectedParts(
 function insertVersion(
   source: string,
   { start, flow }: Readonly<{ start: number; flow: boolean }>,
-  version: TargetVersion,
+  version: number,
 ): string {
   const pair = `${VersionKey}: ${version}`;
   if (flow) {
@@ -64,10 +62,7 @@ function insertVersion(
  * @param version 移行後の版
  * @returns 版だけを更新できない場合は None
  */
-function advanceVersion(
-  root: YamlDocument,
-  version: TargetVersion,
-): Option<string> {
+function advanceVersion(root: YamlDocument, version: number): Option<string> {
   const mapping = root.rootMapping();
   if (!Option.isSome(mapping)) {
     return Option.none;
@@ -118,12 +113,16 @@ export function preservesYaml(
  *
  * @param source 目次の原文
  * @param version 移行後の版
- * @returns 更新後の目次。原文を保てなければ None
+ * @returns 更新後の目次。版が正の安全な整数でない場合や原文を保てない場合は None
  */
 export function withYamlVersion(
   source: string,
-  version: TargetVersion,
+  version: number,
 ): Option<string> {
+  const validVersion = Number.isSafeInteger(version) && version > 0;
+  if (!validVersion) {
+    return Option.none;
+  }
   const root = YamlDocument.parse(source);
   return Result.isOk(root) ? advanceVersion(root.value, version) : Option.none;
 }

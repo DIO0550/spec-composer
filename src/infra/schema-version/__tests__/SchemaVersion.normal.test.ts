@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
+import { SchemaVersion } from "@/infra/__tests__/schema-version";
 import { YamlDocument } from "@/infra/yaml-document";
 import { Result } from "@/utils/result";
-import { SchemaVersion } from "../index";
 
 const Library = `title: 図書貸出システム
 initial: copy-model

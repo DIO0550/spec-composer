@@ -1,6 +1,6 @@
 import { expectTypeOf, test } from "vitest";
+import type { SchemaVersion } from "@/infra/__tests__/schema-version";
 import type { None, Some } from "@/utils/option";
-import type { SchemaVersion } from "../index";
 
 type Decision = ReturnType<typeof SchemaVersion.fromRoot>;
 type Diagnostic = Extract<Decision, { error: unknown }>["error"];

@@ -1,6 +1,7 @@
 import { expectTypeOf, test } from "vitest";
-import type { MigrationV1ToV2 } from "@/infra/migration-v1-to-v2";
-import type { MigrationV2ToV3 } from "@/infra/migration-v2-to-v3";
+import type { MigrationV1ToV2 } from "@/infra/__tests__/migration-v1-to-v2";
+import type { MigrationV2ToV3 } from "@/infra/__tests__/migration-v2-to-v3";
+import type { SchemaMigration } from "@/infra/__tests__/schema-migration";
 import type {
   AdvanceVersion,
   SpecificationV1,
@@ -8,9 +9,8 @@ import type {
   SpecificationV3,
   StageFailure,
   VersionedSpecification,
-} from "@/infra/versioned-specification";
+} from "@/infra/__tests__/versioned-specification";
 import type { Result } from "@/utils/result";
-import type { SchemaMigration } from "../index";
 
 test("v1 から v2、v2 から v3 の順にだけ移行を接続できる", () => {
   type First = typeof MigrationV1ToV2.migrate;

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
+import { SchemaMigration } from "@/infra/__tests__/schema-migration";
 import { Result } from "@/utils/result";
-import { SchemaMigration } from "../index";
 import { Book, libraryFiles, ToThird } from "./fixtures";
 
 test("子の構文エラーは旧版の移行前に検出し、現行版の移行判定では原文のまま返す", () => {
