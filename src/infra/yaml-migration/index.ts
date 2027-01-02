@@ -113,13 +113,13 @@ export function preservesYaml(
  *
  * @param source 目次の原文
  * @param version 移行後の版
- * @returns 更新後の目次。版が正整数でない場合や原文を保てない場合は None
+ * @returns 更新後の目次。版が正の安全な整数でない場合や原文を保てない場合は None
  */
 export function withYamlVersion(
   source: string,
   version: number,
 ): Option<string> {
-  const validVersion = Number.isInteger(version) && version > 0;
+  const validVersion = Number.isSafeInteger(version) && version > 0;
   if (!validVersion) {
     return Option.none;
   }
