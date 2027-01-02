@@ -252,6 +252,13 @@ function forVersions<const V extends VersionList>(
     migration: Option<ReturnType<typeof createRule<V, From>>>,
     advance: AdvanceVersion<V>,
   ): Result<SpecificationFiles, StageFailure<V>> {
+    if (source.version !== stage.from) {
+      return Result.err({
+        ...stage,
+        kind: "transform",
+        reason: `入力版 v${source.version} が移行元の版 v${stage.from} と一致しません。`,
+      });
+    }
     if (!Option.isSome(migration)) {
       return Result.err({ ...stage, kind: "missing" });
     }

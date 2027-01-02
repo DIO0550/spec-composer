@@ -101,7 +101,7 @@ function isV1Root(value: unknown): boolean {
 function forVersions<const V extends VersionList>(
   versions: V & ConsecutiveVersions<V>,
 ) {
-  const supported: readonly number[] = [...versions];
+  const supported: readonly V[number][] = [...versions];
 
   /**
    * ルートの版宣言または版のない既存形式から入力版を判定する。
@@ -120,7 +120,8 @@ function forVersions<const V extends VersionList>(
     if (unrecognized) {
       return Result.err({ ...VersionLocation, kind: "unknown", line });
     }
-    let version = 1;
+
+    let version: V[number] = 1;
     if (hasDeclaration) {
       const declared =
         ObjectEx.isObject(root.value) && root.value.schemaVersion;
@@ -129,19 +130,23 @@ function forVersions<const V extends VersionList>(
       if (!valid) {
         return Result.err({ ...VersionLocation, kind: "invalid", line });
       }
+
+      const knownVersion = supported.find(
+        (candidate) => candidate === declared,
+      );
       const unsupported =
-        declared > currentVersion || !supported.includes(declared);
+        knownVersion === undefined || declared > currentVersion;
       if (unsupported) {
         return Result.err({ ...VersionLocation, kind: "unsupported", line });
       }
-      version = declared;
+      version = knownVersion;
     }
-    const previous = supported.find(
-      (candidate): candidate is SourceVersion<V> =>
-        candidate === version && candidate < currentVersion,
-    );
-    if (previous !== undefined) {
-      return Result.ok({ kind: "migration", version: previous });
+
+    const isMigrationSource = (
+      candidate: V[number],
+    ): candidate is SourceVersion<V> => candidate < currentVersion;
+    if (isMigrationSource(version)) {
+      return Result.ok({ kind: "migration", version });
     }
     return Result.ok({ kind: "current", version: currentVersion });
   }
